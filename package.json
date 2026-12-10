@@ -1,7 +1,7 @@
 {
   "name": "shrike",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN docs/THIRD_PARTY_NOTICES.md",
   "author": "Sumant Tirkey <st72365@gmail.com>",
   "repository": {
     "type": "git",

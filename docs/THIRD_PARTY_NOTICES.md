@@ -1,3 +1,9 @@
+# Third-party notices
+
+TRACEON incorporates upstream tracing software. The following notice applies to that incorporated code and is retained with its original copyright and permission terms. Dependencies retain their respective licenses.
+
+## Upstream tracing foundation
+
 MIT License
 
 Copyright (c) 2026 Sumant Tirkey
