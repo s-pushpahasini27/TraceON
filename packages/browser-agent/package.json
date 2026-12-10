@@ -1,0 +1,25 @@
+{
+  "name": "@shrike/browser-agent",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SumantxD/shrike.git",
+    "directory": "packages/browser-agent"
+  },
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@shrike/schema": "workspace:*"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --format=iife --target=chrome120 --outfile=dist/browser-agent.js"
+  },
+  "exports": {
+    "./bundle": "./dist/browser-agent.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

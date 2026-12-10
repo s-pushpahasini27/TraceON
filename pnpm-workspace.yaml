@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - fixtures/*
+  - fixtures/*/web
+  - design-system
+onlyBuiltDependencies:
+  - electron
+  - esbuild

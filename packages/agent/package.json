@@ -1,0 +1,21 @@
+{
+  "name": "@shrike/agent",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SumantxD/shrike.git",
+    "directory": "packages/agent"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./branches": "./src/branches.ts"
+  },
+  "dependencies": {
+    "@shrike/schema": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.20.0"
+  }
+}

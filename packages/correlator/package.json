@@ -1,0 +1,21 @@
+{
+  "name": "@shrike/correlator",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SumantxD/shrike.git",
+    "directory": "packages/correlator"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./compare": "./src/compare.ts"
+  },
+  "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.30",
+    "@shrike/schema": "workspace:*"
+  }
+}

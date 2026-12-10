@@ -1,0 +1,23 @@
+{
+  "name": "@shrike/mcp-server",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SumantxD/shrike.git",
+    "directory": "packages/mcp-server"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "zod": "^3.25.0",
+    "@shrike/schema": "workspace:*",
+    "@shrike/correlator": "workspace:*",
+    "@shrike/redact": "workspace:*"
+  }
+}

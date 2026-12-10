@@ -1,0 +1,19 @@
+{
+  "name": "@shrike/redact",
+  "version": "0.0.0",
+  "license": "MIT",
+  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SumantxD/shrike.git",
+    "directory": "packages/redact"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@shrike/schema": "workspace:*"
+  }
+}

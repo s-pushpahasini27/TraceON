@@ -1,0 +1,9 @@
+{
+  "devCommand": "npm run dev",
+  "processes": [
+    { "name": "api", "command": "node server/index.ts", "url": "http://localhost:3001" },
+    { "name": "web", "command": "node node_modules/vite/bin/vite.js --strictPort", "url": "http://localhost:5173" }
+  ],
+  "appUrl": "http://localhost:5173",
+  "serverUrl": "http://localhost:3001"
+}

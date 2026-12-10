@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>TRACEON · Execution timeline</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#0c1422;color:#e8eef8}*{box-sizing:border-box}body{margin:0}header,main{max-width:1180px;margin:auto;padding:20px}header{border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center}strong{letter-spacing:.12em}main{display:grid;grid-template-columns:minmax(180px,28%) 1fr;gap:24px}h1{font-size:24px}h2{font-size:17px}button,.upload{display:inline-block;background:#18263a;color:inherit;border:1px solid #425269;border-radius:6px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.45}aside button{display:block;width:100%;text-align:left;margin:6px 0}button[aria-current=true]{border-color:#6ba4ff}#events{padding:0;list-style:none}li{margin:8px 0;border-left:2px solid #53789f;padding:5px 12px;overflow-wrap:anywhere}small,#status{color:#a6b7ce}pre{white-space:pre-wrap;font:inherit}button:focus-visible,.upload:focus-within{outline:2px solid #83b4ff}li.error{border-color:#ff786b}@media(max-width:650px){main{display:block}aside{max-height:200px;overflow:auto}}
+</style><header><strong>TRACEON</strong><label class="upload">Import trace JSON <input id="file" type="file" accept=".json" style="max-width:130px"></label></header>
+<main><aside><h2 id="project">Recordings</h2><div id="actions"></div></aside><section><h1 id="title">Execution timeline</h1><p id="status" role="status">Open a project in TRACEON Desktop, record an interaction, then choose Open in web. You can also import a saved trace here.</p><button id="analyze" disabled>Analyze with Gemini</button> <button id="save" disabled>Export trace</button><pre id="answer" aria-live="polite"></pre><p id="diagnosis" role="status"></p><ul id="events"></ul></section></main>
+<script type="module">
+const el=id=>document.getElementById(id), fragment=new URLSearchParams(location.hash.slice(1));
+history.replaceState(null,"",location.pathname+location.search);
+const port=fragment.get("port"),token=fragment.get("token");
+const paired=/^[1-9][0-9]{0,4}$/.test(port)&&Number(port)<=65535&&/^[a-f0-9]{64}$/.test(token);
+let selected="",trace,revision=0,imported=false,analyzing=false;
+async function api(path,method="GET") {
+ const r=await fetch("http://127.0.0.1:"+port+path,{method,headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(method==="POST"?600000:55000)});
+ const data=await r.json(); if(!r.ok)throw Error(data.error||"Bridge request failed.");return data;
+}
+function render(t) {
+ trace=t;el("diagnosis").textContent=t.diagnosis ? [t.diagnosis.file ? t.diagnosis.file+" @ "+t.diagnosis.line : "",t.diagnosis.message,"Possible cause · "+t.diagnosis.possibleCause].filter(Boolean).join(" · ") : "";el("title").textContent=t.label||"Execution timeline";el("save").disabled=false;
+ el("analyze").disabled=!paired||imported||analyzing;el("events").replaceChildren();
+ for(const e of t.events){const li=document.createElement("li");li.className=e.status==="error"||e.httpStatus>=400?"error":"";if(e.id===t.diagnosis?.eventId){li.setAttribute("aria-current","true");li.style.borderWidth="4px";}
+ const name=document.createElement("b"), detail=document.createElement("small");name.textContent=e.name;
+ detail.textContent=[e.origin,e.kind,e.status,e.durationMs==null?"":Number(e.durationMs).toFixed(1)+" ms",e.file?e.file+" @ "+e.line:"",e.error||""].filter(Boolean).join(" · ");
+ li.append(name,document.createElement("br"),detail);li.title="Event "+e.id+" · Parent "+(e.parentId||"root");el("events").append(li);}
+}
+async function refresh(){
+ if(imported)return;const v=revision;
+ try{const data=await api("/actions");if(v!==revision)return;el("project").textContent=data.project;
+ el("actions").replaceChildren();if(!data.actions.some(a=>a.id===selected)){selected=data.actions[0]?.id||"";el("answer").textContent="";}
+ for(const a of data.actions){const b=document.createElement("button");b.textContent=a.label;b.setAttribute("aria-current",String(a.id===selected));b.onclick=()=>{revision++;selected=a.id;el("answer").textContent="";refresh()};el("actions").append(b);}
+ if(selected){const t=await api("/trace/"+selected);if(v!==revision)return;render(t);el("status").textContent=t.events.length+" recorded events · "+t.traceId;}
+ else el("status").textContent="Connected. Interact with the running project to record an action.";
+ }catch(e){el("status").textContent="Connection failed. Reopen this workspace from Desktop. "+e.message;}
+}
+el("analyze").onclick=async()=>{const v=revision;analyzing=true;el("analyze").disabled=true;el("answer").textContent="Review the sharing approval in TRACEON Desktop…";
+ try{const data=await api("/analysis/"+selected,"POST");if(v===revision)el("answer").textContent=data.answer;}
+ catch(e){if(v===revision)el("answer").textContent=e.message;}finally{analyzing=false;el("analyze").disabled=imported||!selected;}};
+el("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(trace,null,2)],{type:"application/json"}));a.download="traceon-recording.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+el("file").onchange=async()=>{try{const f=el("file").files[0];if(!f)return;if(f.size>10000000)throw Error("File exceeds 10 MB.");const raw=JSON.parse(await f.text());const t=Array.isArray(raw)?{events:raw,label:f.name,traceId:raw[0]?.traceId}:raw;
+ if(!Array.isArray(t.events)||!t.events.length||t.events.some(e=>!e||typeof e.name!=="string"||typeof e.id!=="string"))throw Error("Expected recorded events with names and IDs.");
+ imported=true;revision++;selected="";el("actions").replaceChildren();el("answer").textContent="";render(t);el("status").textContent="Imported locally · "+t.events.length+" events. Connect the live recording from Desktop for analysis.";
+ }catch(e){el("status").textContent=e.message;}};
+if(paired){el("status").textContent="Connecting to local recorder…";(async function poll(){await refresh();if(!imported)setTimeout(poll,2200)})();}
+</script></html>
