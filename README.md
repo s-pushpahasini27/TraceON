@@ -136,6 +136,3 @@ node --test apps/desktop/e2e/private-fix.test.ts
 
 The website smoke check adds a local test site through the sidebar and records a real request. The repair smoke check verifies sharing approval, isolated testing, and diff approval. Its default mode controls the provider response for repeatable testing; the opt-in live mode uses Gemini and requires an API key.
 
-## Attribution
-
-Copyright and license notices for incorporated upstream code are retained in [third-party notices](docs/THIRD_PARTY_NOTICES.md). Dependencies retain their own license terms.
