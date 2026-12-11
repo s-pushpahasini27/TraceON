@@ -256,7 +256,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
       await sleep(800);
       await audit("found-it");
       await waitFor("the run to finish", async () => (await win.evaluate(() => window.shrike.listRuns())).some((r) => r.status === "done"), 60_000);
-      const mcp = await mcpClient(app); // the agent's patch, over Shrike's own MCP server (as journey.test does)
+      const mcp = await mcpClient(app); // the agent's patch, over TRACEON's own MCP server (as journey.test does)
       void mcp.call("propose_patch", { files: [{ path: "server/todos.controller.ts", edits: [{ oldText: "insertTodo({ title, userId: req.body.user });", newText: "insertTodo({ title, userId: req.body.userId });" }] }], rationale: "The page sends userId, so read userId." }).catch(() => {}).finally(() => mcp.close());
       await win.getByRole("button", { name: /Apply fix/ }).waitFor({ timeout: 60_000 });
       await sleep(600);

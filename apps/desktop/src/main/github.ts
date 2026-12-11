@@ -1,6 +1,6 @@
 import type { Flow, GhIssue, PullRequest } from "@shrike/schema";
 
-// G*: everything Shrike asks GitHub goes through the `gh` CLI behind this interface, so tests use a fake.
+// G*: everything TRACEON asks GitHub goes through the `gh` CLI behind this interface, so tests use a fake.
 // The pure helpers at the bottom have no runtime imports, so the renderer (hud/Ship.tsx) imports them too.
 
 export interface ExecResult {

@@ -123,7 +123,7 @@ test("MCP add: catalog and paste write only TRACEON's files; secrets go to the k
   await hub.commit(root, pasted);
   assert.ok(!readFileSync(join(home, ".shrike", "mcp.json"), "utf8").includes("sntrys_"));
 
-  // Remove: Shrike's own only.
+  // Remove: TRACEON's own only.
   await assert.rejects(hub.remove(root, "chrome-devtools"), /never edits those/);
   await hub.remove(root, "github");
   assert.ok(!(await hub.state(root)).servers.some((s) => s.name === "github"));

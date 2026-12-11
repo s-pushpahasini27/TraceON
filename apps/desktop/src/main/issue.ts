@@ -92,7 +92,7 @@ export async function exportIssue(deps: IssueDeps): Promise<{ markdown: string; 
   return { markdown, ...(clipPath ? { clipPath } : {}) };
 }
 
-/** Reveals a file Shrike wrote under the project's .shrike folder; nothing else. */
+/** Reveals a file TRACEON wrote under the project's .shrike folder; nothing else. */
 export async function showInFolder(root: string, path: string): Promise<void> {
   const allowed = realpathSync(join(root, ".shrike"));
   const r = relative(allowed, realpathSync(path));

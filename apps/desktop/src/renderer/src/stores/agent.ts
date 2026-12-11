@@ -377,7 +377,7 @@ export function useAgentBridge(): void {
     void call((x) => x.watchedBy(), "Couldn't load who is watching").then((w) => w && set({ watched: Object.fromEntries(w.map((x) => [x.client, x.actionIds])) }));
     void a.getMemory().then((memory) => set({ memory }), () => {}); // no project yet: memory:update arrives on open
 
-    // O9: a trip that lands while you're in another app, or while you're busy elsewhere in Shrike, is unread until you focus it.
+    // O9: a trip that lands while you're in another app, or while you're busy elsewhere in TRACEON, is unread until you focus it.
     const mark = (id: string, kind: "trip" | "agent") => set((s) => (s.unread[id] === "agent" ? {} : { unread: { ...s.unread, [id]: kind } }));
     let seen = new Set(useActions.getState().order);
     offs.push(

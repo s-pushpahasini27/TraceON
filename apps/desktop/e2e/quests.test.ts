@@ -1,4 +1,4 @@
-// QB1–QB9 and L8–L15 in the built app with a recorded Claude Code stream (fake-quest.mjs, for real over Shrike's MCP tools):
+// QB1–QB9 and L8–L15 in the built app with a recorded Claude Code stream (fake-quest.mjs, for real over TRACEON's MCP tools):
 // "Plan this: edit a todo" in the composer, the scope as option cards, the plan on the quest board (Not this, then Start this
 // quest), objectives ghosted until their flows pass, Check it checks them off, the quest completes, plan-feature levels up in
 // the project, the Build rail follows it, Open as GitHub issue goes through an approval (fake gh), and an issue imports.

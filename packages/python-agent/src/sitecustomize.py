@@ -1,4 +1,4 @@
-# Loaded by Python at startup because Shrike puts this folder first on PYTHONPATH. Inert unless Shrike started this process.
+# Loaded by Python at startup because TRACEON puts this folder first on PYTHONPATH. Inert unless TRACEON started this process.
 import os
 import sys
 

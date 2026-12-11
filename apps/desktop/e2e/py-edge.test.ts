@@ -1,5 +1,5 @@
 // fixtures/py-edge in the BUILT app: FastAPI with httpx to an outside API (a local stub), SQLAlchemy on Postgres (Docker,
-// else SQLite), a background task and asyncio.gather. Shrike never claims "nothing changed" where it can't see.
+// else SQLite), a background task and asyncio.gather. TRACEON never claims "nothing changed" where it can't see.
 // Run `pnpm build` first. Uses ports 4620/4621 (and 4622 for Postgres). Skips without app/.venv.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -32,7 +32,7 @@ function postgres(dir: string): boolean {
 
 test("py-edge: httpx calls in the outside lane, ORM writes with their rows in the declared Postgres lane, background task and gather nest right", { timeout: 300_000, skip: !ready && "needs fixtures/py-edge/app/.venv (see its README)" }, async () => {
   assert.equal(listening([...PORTS, 4622]), "", "py-edge ports must be free");
-  const dir = fixtureCopy("py-edge"); // a temp copy: Shrike runs nothing under a .claude folder, and worktrees live in one
+  const dir = fixtureCopy("py-edge"); // a temp copy: TRACEON runs nothing under a .claude folder, and worktrees live in one
   const pg = postgres(dir);
   const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: dir });
   try {

@@ -136,7 +136,7 @@ export interface StoredLesson {
   spot: string;
   fix: string[];
   items: string[];
-  since: number; // when Shrike first learned it
+  since: number; // when TRACEON first learned it
   learnedAt: number; // when its fix steps were last written
   notWorking?: boolean; // flagged again after its fix was written
   rewrite?: boolean; // the brain still has to rewrite its fix
@@ -155,7 +155,7 @@ export function clusterAsk(o: { guide: string; repo: string; viewer: string; les
     const fix = i.fix ? ` | fixed by ${i.fix.sha.slice(0, 7)} "${i.fix.headline}"${i.fix.patch ? `\n    patch: ${clip(oneLine(i.fix.patch), 400)}` : ""}` : "";
     return `[${a}]${o.learn.has(i.id) ? " LEARN" : ""} #${i.pr} ${day(i.at)} @${i.reviewer}${i.bot ? " (bot)" : ""} ${i.severity}${where}: ${clip(oneLine(i.body), 420)}${i.reply ? `\n    your reply: ${clip(oneLine(i.reply), 160)}` : ""}${fix}`;
   };
-  const guide = /## How Shrike clusters[\s\S]*/.exec(o.guide)?.[0] ?? o.guide;
+  const guide = /## How TRACEON clusters[\s\S]*/.exec(o.guide)?.[0] ?? o.guide;
   const lessons = o.lessons.length
     ? o.lessons.map((l) => `- id: ${l.id} | ${l.title} | written ${day(l.learnedAt)} | ${l.items.length} comments${l.rewrite ? " | NOT WORKING YET: rewrite its fix" : ""}\n  spot: ${l.spot}\n  fix: ${l.fix.join(" / ")}`).join("\n")
     : "(none yet)";
@@ -254,7 +254,7 @@ export function allItems(c: Cache): Item[] {
 }
 
 interface Stat extends ReviewLesson {
-  afterLearn: number; // reviewed PRs opened after both its last time and when Shrike learned it
+  afterLearn: number; // reviewed PRs opened after both its last time and when TRACEON learned it
 }
 
 export function lessonStats(c: Cache, items: ReadonlyMap<string, Item>): Stat[] {
@@ -272,7 +272,7 @@ export function lessonStats(c: Cache, items: ReadonlyMap<string, Item>): Stat[] 
       const counts = new Map<string, number>();
       for (const i of its) counts.set(i.reviewer, (counts.get(i.reviewer) ?? 0) + 1);
       const spark = recent.map((p) => its.filter((i) => i.pr === p.number).length);
-      const mastered = afterLearn >= MASTER_AT; // RL9: only quiet since Shrike learned it counts, like the window
+      const mastered = afterLearn >= MASTER_AT; // RL9: only quiet since TRACEON learned it counts, like the window
       return {
         id: l.id, title: l.title, spot: l.spot, fix: l.fix, count: its.length, prs, reviewers: [...counts].sort((a, b) => b[1] - a[1]).map(([r]) => r),
         trend: trendOf(spark), spark, clean, rank: rankOfClean(clean), status: mastered ? "mastered" : l.notWorking ? "not-working" : "learning", ...(pending.has(l.id) ? { pending: true } : {}),

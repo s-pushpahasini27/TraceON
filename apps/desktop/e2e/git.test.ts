@@ -106,7 +106,7 @@ test("git: ship a fix behind approvals, a real conflict, the rail walks spot to 
     await sleep(400);
     await shot(app, "git-01-rail-before-ship", "v5");
 
-    // G1: Ship shows the changed file (Shrike's fix) and a commit message; push + PR wait for Allow.
+    // G1: Ship shows the changed file (TRACEON's fix) and a commit message; push + PR wait for Allow.
     await key(win, "s");
     const sheet = win.getByRole("dialog", { name: "Ship" });
     await sheet.getByText("server/todos.controller.ts").waitFor({ timeout: 20_000 });

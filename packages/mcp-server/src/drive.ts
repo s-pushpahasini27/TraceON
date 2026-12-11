@@ -3,8 +3,8 @@ import { z } from "zod";
 import type { ShapeOutput } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import type { Flow, ShrikeDriver, ShrikeHost } from "@shrike/schema";
 
-// B5: Shrike as MCP tools, so an outside agent (Claude Code with chrome-devtools, Cursor) can operate Shrike itself.
-// Registered only for outside clients: Shrike's own brain never gets them.
+// B5: TRACEON as MCP tools, so an outside agent (Claude Code with chrome-devtools, Cursor) can operate TRACEON itself.
+// Registered only for outside clients: TRACEON's own brain never gets them.
 
 type Tool = <S extends z.ZodRawShape>(name: string, description: string, inputSchema: S, run: (args: ShapeOutput<S>) => Promise<string>) => void;
 
@@ -21,7 +21,7 @@ export function registerDriveTools(tool: Tool, host: ShrikeHost, d: ShrikeDriver
 
   tool(
     "open_project",
-    "Open a project folder in Shrike (like Open a folder on its welcome screen). Pass the folder's absolute path.",
+    "Open a project folder in TRACEON (like Open a folder on its welcome screen). Pass the folder's absolute path.",
     { path: z.string().min(1).max(4096).describe("Absolute path of the project folder") },
     async ({ path: p }) => {
       if (!path.isAbsolute(p)) throw new Error("Pass the project folder's absolute path.");
@@ -31,17 +31,17 @@ export function registerDriveTools(tool: Tool, host: ShrikeHost, d: ShrikeDriver
     },
   );
 
-  tool("run_app", "Start the open project's app in Shrike (its dev command, recorded). Waits until it is up or fails.", {}, async () => {
+  tool("run_app", "Start the open project's app in TRACEON (its dev command, recorded). Waits until it is up or fails.", {}, async () => {
     const s = await d.run();
     if (s.state === "error") throw new Error(s.error ?? "The app didn't start.");
     return `The app is ${s.state}${s.url ? ` at ${s.url}` : ""}.`;
   });
 
-  tool("stop_app", "Stop the app running in Shrike.", {}, async () => `The app is ${(await d.stop()).state}.`);
+  tool("stop_app", "Stop the app running in TRACEON.", {}, async () => `The app is ${(await d.stop()).state}.`);
 
   tool(
     "list_trips",
-    "List the trips Shrike recorded (each click, page load or request and everything it caused), newest first, as shown in Shrike's Thread. status keeps only trips that broke, were slow or worked; match keeps only trips whose label contains the text.",
+    "List the trips TRACEON recorded (each click, page load or request and everything it caused), newest first, as shown in TRACEON's Thread. status keeps only trips that broke, were slow or worked; match keeps only trips whose label contains the text.",
     {
       limit: z.number().int().min(1).max(100).optional().describe("How many to return (default 20)"),
       status: z.enum(["broke", "slow", "worked"]).optional().describe("Keep only trips with this status, the words this tool prints"),
@@ -66,13 +66,13 @@ export function registerDriveTools(tool: Tool, host: ShrikeHost, d: ShrikeDriver
 
   tool(
     "focus_trip",
-    "Show one trip in Shrike's Thread, landing on its failure if it broke. The user sees it move there.",
+    "Show one trip in TRACEON's Thread, landing on its failure if it broke. The user sees it move there.",
     { tripId: z.string().min(1).max(64).describe("Trip id from list_trips") },
     async ({ tripId }) => {
       const a = host.getAction(tripId);
       if (!a) throw new Error(`No trip "${tripId}". Use list_trips.`);
       d.focusTrip(a.id);
-      return `Showing "${a.label}" in Shrike.`;
+      return `Showing "${a.label}" in TRACEON.`;
     },
   );
 
@@ -109,18 +109,18 @@ export function registerDriveTools(tool: Tool, host: ShrikeHost, d: ShrikeDriver
 
   tool(
     "open_file",
-    "Open a project file in Shrike's file view at a line.",
+    "Open a project file in TRACEON's file view at a line.",
     { path: z.string().min(1).describe("Path relative to the project root"), line: z.number().int().min(1).optional() },
     async ({ path: p, line }) => {
       const rel = await safePath(p);
       d.openFile(rel, line ?? 1);
-      return `Opened ${rel}:${line ?? 1} in Shrike.`;
+      return `Opened ${rel}:${line ?? 1} in TRACEON.`;
     },
   );
 
   tool(
     "ask_agent",
-    "Ask Shrike's own agent a question about the app (it reads the recordings). Waits for its answer, up to 10 minutes.",
+    "Ask TRACEON's own agent a question about the app (it reads the recordings). Waits for its answer, up to 10 minutes.",
     { goal: z.string().min(1).max(4000) },
     async ({ goal }) => {
       const r = await d.askAgent(goal);

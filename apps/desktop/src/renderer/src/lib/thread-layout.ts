@@ -41,7 +41,7 @@ export interface Station {
   ms: number;
   caption: string;
   count?: number; // coil: repeated N times; express: N collapsed steps
-  opaque?: boolean; // a project service that got the request but that Shrike can't see inside
+  opaque?: boolean; // a project service that got the request but that TRACEON can't see inside
   live?: boolean; // T22: a live project's server, not visible from the browser (also opaque)
   snap?: boolean; // the thread breaks here
   cache?: "hit" | "miss" | "set"; // T15 bounce, T16 pass-through, and the later fill
@@ -674,7 +674,7 @@ function serverTiming(e: DebugEvent): string | undefined {
   return parts.length ? clip(parts.join(", "), 48) : undefined;
 }
 
-/** T22 words: what answered, its status and time, and why Shrike can't show more. */
+/** T22 words: what answered, its status and time, and why TRACEON can't show more. */
 function unseen(e: DebugEvent, rendered: boolean): Pick<Station, "label" | "where" | "caption" | "chip"> {
   const h = e.http;
   const where = h?.status ? statusWords(h.status) : rendered && !h ? "page load" : undefined;

@@ -268,7 +268,7 @@ export interface Captured {
   reqBody?: string;
 }
 
-/** AP1: a captured call as an editable request. Values Shrike redacted stay redacted. */
+/** AP1: a captured call as an editable request. Values TRACEON redacted stay redacted. */
 export function fromCapture(c: Captured): Req {
   const headers = Object.entries(c.reqHeaders ?? {})
     .filter(([k]) => !DROP.has(k.toLowerCase()) && !k.toLowerCase().startsWith("sec-"))
@@ -330,7 +330,7 @@ export function scrubReq(r: Req): Req {
   return { ...r, headers: rows(r.headers), vars: rows(r.vars), auth: { ...r.auth, token: hide("token", r.auth.token), password: hide("password", r.auth.password), value: hide(r.auth.key?.toLowerCase() || "key", r.auth.value) } };
 }
 
-/** A secret field still holding Shrike's placeholder: saving it would overwrite the real value in the file. */
+/** A secret field still holding TRACEON's placeholder: saving it would overwrite the real value in the file. */
 export const hiddenSecret = (r: Req): boolean => [r.auth.token, r.auth.password, r.auth.value, ...r.headers.filter((h) => looksSecret(h.name)).map((h) => h.value)].some(isRedacted);
 
 // ---------- To and from main's ApiRequest ----------

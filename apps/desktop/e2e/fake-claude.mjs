@@ -17,12 +17,12 @@ if (/^Get .+ running in TRACEON/.test(goal) || /ended with a skill|still ends wi
   await import("./fake-start.mjs");
   await new Promise(() => {}); // fake-start exits
 }
-// "Show me options" (M6): the options stream, for real over Shrike's tools (ask_options, propose_patch, propose_skill_update).
+// "Show me options" (M6): the options stream, for real over TRACEON's tools (ask_options, propose_patch, propose_skill_update).
 if (/answer with ask_options/.test(goal)) {
   await import("./fake-options.mjs");
   await new Promise(() => {}); // fake-options exits
 }
-// "Plan this: …" (QB): the plan-feature stream, for real over Shrike's tools (ask_options, propose_quest, link_flow).
+// "Plan this: …" (QB): the plan-feature stream, for real over TRACEON's tools (ask_options, propose_quest, link_flow).
 if (/Load the plan-feature playbook/.test(goal) && !opt("--resume")) {
   await import("./fake-quest.mjs");
   await new Promise(() => {}); // fake-quest exits
@@ -41,7 +41,7 @@ const sessions = join(dir, "sessions");
 mkdirSync(sessions, { recursive: true });
 const file = join(sessions, `${session}.jsonl`);
 if (fork && existsSync(join(sessions, `${resume}.jsonl`))) copyFileSync(join(sessions, `${resume}.jsonl`), file);
-// MCP6: the user's own servers come as extra --mcp-config files after Shrike's JSON; record their names, the allowed tools and the prompt's one line.
+// MCP6: the user's own servers come as extra --mcp-config files after TRACEON's JSON; record their names, the allowed tools and the prompt's one line.
 const mine = [];
 for (let i = args.indexOf("--mcp-config") + 2; i > 1 && i < args.length && !args[i].startsWith("-"); i++) mine.push(...Object.keys(JSON.parse(readFileSync(args[i], "utf8")).mcpServers ?? {}));
 const promptFile = opt("--append-system-prompt-file");

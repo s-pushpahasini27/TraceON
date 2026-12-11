@@ -7,7 +7,7 @@ import { Spinner } from "../components/ui.tsx";
 import { Appearance, useTheme } from "../themes/index.ts";
 import { Frame } from "./Shell.tsx";
 import { slot, SLOTS } from "./Sdlc.tsx";
-import { ShrikeBust } from "../brand/index.ts";
+import { TraceonBust } from "../brand/index.ts";
 import { isMac } from "../lib/platform.ts";
 
 const PickUpCard = slot(SLOTS.pickUp); // flows engineer's "Pick up where you left off"
@@ -26,7 +26,7 @@ export function Welcome() {
       </div>
       <main className="relative flex flex-1 items-center justify-center overflow-auto px-6 pb-16">
         <div className="rise flex w-full max-w-[420px] flex-col items-center text-center">
-          <ShrikeBust width={300} drawIn />
+          <TraceonBust width={300} drawIn />
           <p className="mt-6 font-display text-[18px] font-medium text-ink">See what your code actually did.</p>
 
           <div className="mt-9 flex w-full flex-col gap-2">

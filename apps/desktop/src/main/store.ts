@@ -19,7 +19,7 @@ export const MAX_TRIPS = 500;
 export const MAX_EVENTS = 100_000;
 const MAX_BODY_CHARS = 64 * 1024; // docs/04: bodies are at most 64KB
 const THROTTLE_MS = 100;
-// Sent on Shrike's own requests (readiness polls, source-map fetches) so they don't show up as Actions.
+// Sent on TRACEON's own requests (readiness polls, source-map fetches) so they don't show up as Actions.
 export const INTERNAL_HEADER = "x-shrike-internal";
 
 export interface StoreOptions {
@@ -555,7 +555,7 @@ function safeBuild(root: DebugEvent, events: DebugEvent[], complete: boolean): A
   try {
     return buildActionView(root, events, complete);
   } catch (err) {
-    console.error("[shrike] buildActionView failed", err);
+    console.error("[traceon] buildActionView failed", err);
     return undefined;
   }
 }

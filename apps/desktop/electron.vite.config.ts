@@ -25,7 +25,7 @@ export default defineConfig({
     root: resolve(__dirname, "src/renderer"),
     build: { rollupOptions: { input: resolve(__dirname, "src/renderer/index.html") } },
     plugins: [react(), tailwindcss()],
-    // Keep Shrike's own UI off 5173/3000: those belong to the user's app.
+    // Keep TRACEON's own UI off 5173/3000: those belong to the user's app.
     server: { port: 47321, strictPort: false },
   },
 });

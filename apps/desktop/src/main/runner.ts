@@ -13,7 +13,7 @@ const READY_TIMEOUT_MS = 45_000;
 const QUIET_READY_MS = 1000; // a process with no URL counts as up once it has lived this long
 const ANSI = /\x1b\[[0-9;?]*[ -/]*[@-~]/g;
 const URL_RE = /https?:\/\/[^\s'"<>]+/;
-// No terminal behind Shrike's processes: TUIs (process-compose) and browser openers (vite --open, CRA) must stay quiet.
+// No terminal behind TRACEON's processes: TUIs (process-compose) and browser openers (vite --open, CRA) must stay quiet.
 export const NO_TTY_ENV = { PC_DISABLE_TUI: "true", BROWSER: "none" };
 
 export interface RunnerOptions {
@@ -102,7 +102,7 @@ export function portEnv(project: Pick<ProjectInfo, "appUrl" | "processes">, serv
   return env;
 }
 
-/** A process's OpenTelemetry SDK (.NET, Python, Go, Java) exports its traces to Shrike's /v1/traces. Its own exporter settings win. */
+/** A process's OpenTelemetry SDK (.NET, Python, Go, Java) exports its traces to TRACEON's /v1/traces. Its own exporter settings win. */
 export function addOtelEnv(env: NodeJS.ProcessEnv, service: string, ingestUrl: string, token: string): void {
   if (env.OTEL_EXPORTER_OTLP_ENDPOINT || env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT) return;
   const ours: Record<string, string> = {
@@ -114,7 +114,7 @@ export function addOtelEnv(env: NodeJS.ProcessEnv, service: string, ingestUrl: s
     OTEL_METRICS_EXPORTER: "none",
     OTEL_LOGS_EXPORTER: "none",
     OTEL_BSP_SCHEDULE_DELAY: "200", // steps show up while the user still looks, not 5 s later
-    // Shrike's readiness checks carry x-shrike-internal; recording the header lets the store drop them (Python, Java names).
+    // TRACEON's readiness checks carry x-shrike-internal; recording the header lets the store drop them (Python, Java names).
     OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST: "x-shrike-internal",
     OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS: "x-shrike-internal",
   };
@@ -131,7 +131,7 @@ export function addPythonAgent(env: NodeJS.ProcessEnv, dir: string | undefined):
 // Runs with a live process; portTaken doesn't count their ports as "another program" (a worktree's run, W2).
 const live = new Set<Runner>();
 
-// Every live process group and when its leader started, kept in a file so the next launch can end what a force-quit or crashed Shrike left behind.
+// Every live process group and when its leader started, kept in a file so the next launch can end what a force-quit or crashed TRACEON left behind.
 const groups = new Map<number, string>();
 let groupsFile: string | undefined;
 export const trackGroups = (file: string): void => void (groupsFile = file);
@@ -151,7 +151,7 @@ function noteGroup(child: ChildProcess): void {
   child.once("close", () => groups.delete(pid) && saveGroups());
 }
 
-/** Ends the process groups a previous Shrike left running. A group counts only when its leader still has the start time we saved,
+/** Ends the process groups a previous TRACEON left running. A group counts only when its leader still has the start time we saved,
  * or the leader is gone and the group lives on (a pid can't be reused while its group exists), so nobody else's process is touched. */
 export async function reapOrphans(file: string): Promise<number> {
   let saved: Record<string, unknown>;
@@ -256,7 +256,7 @@ export class Runner {
     const taken = await portTaken(wanted);
     if (taken) return this.refuse(`Port ${new URL(taken).port || new URL(taken).host} is already in use by another program, so TRACEON can't see your app there. Stop that program, then press Run again.`);
 
-    // The project's .env (and the process folder's), as `source .env` would: the shell's own env and Shrike's settings win.
+    // The project's .env (and the process folder's), as `source .env` would: the shell's own env and TRACEON's settings win.
     const rootEnv = await readEnv(project.root, [".env"]);
     const dotenvs = await Promise.all(specs.map(async (s) => (s.cwd ? { ...rootEnv, ...(await readEnv(resolve(project.root, s.cwd), [".env"])) } : rootEnv)));
     const agentOk = await nodeAgentOk(project.root); // Node older than 18.19 won't start at all with --import in NODE_OPTIONS

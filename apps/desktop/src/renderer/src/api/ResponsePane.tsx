@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode 
 import { ChevronDown, ChevronRight, ChevronUp, Copy, Save } from "lucide-react";
 import type { ActionView, ApiSendResult } from "@shrike/schema";
 import { CodeBlock, cx, Kbd, Pairs, Spinner } from "../components/ui.tsx";
-import { ShrikeEmblem } from "../brand/index.ts";
+import { TraceonEmblem } from "../brand/index.ts";
 import { allEvents, formatBytes, formatDuration, prettyBody, statusWords } from "../lib/format.ts";
 import { useActions } from "../stores/actions.ts";
 import { toast, useUi } from "../stores/ui.ts";
@@ -108,7 +108,7 @@ function Timeline({ result, view }: { result: ApiSendResult; view?: ActionView }
 export function EmptyResponse() {
   return (
     <div className="ap-empty">
-      <ShrikeEmblem size={44} sparkle={false} still className="ap-empty-mark" />
+      <TraceonEmblem size={44} sparkle={false} still className="ap-empty-mark" />
       <p>
         Press <Kbd>⌘</Kbd> <Kbd>↵</Kbd> to send. The answer shows here and as a trip on the Thread.
       </p>

@@ -8,7 +8,7 @@ Approved 2026-10-10. This is the voice architecture as built. The measured bench
 |---|---|
 | Hinglish on screen | Roman script ("PR 42 kholo"). Devanagari is transliterated before it is shown or understood, and before it reaches a plan card or a commit message |
 | Hands-free and outward actions | Hands-free may push, merge, open a PR or rerun CI after a spoken "yes" / "haan" while the plan card is on screen. "no" / "cancel" cancels |
-| Jev | Retired from the voice path. A small planner ships with Shrike instead |
+| Jev | Retired from the voice path. A small planner ships with TRACEON instead |
 | Licences | Nemotron 3.5 ASR Streaming 0.6B weights (OpenMDW-1.1) are acceptable |
 | Languages | Hindi, Hinglish, English and the major world languages |
 | Where it runs | On this Mac only. The one network call is the first-use model download |
@@ -19,14 +19,14 @@ Approved 2026-10-10. This is the voice architecture as built. The measured bench
 
 ## The loop
 
-1. **Hear.** `ShrikeVoice.app` keeps the mic warm with a 500 ms pre-roll, runs Silero VAD, and in hands-free uses Smart Turn v3.2 to decide when you have finished.
+1. **Hear.** `TraceonVoice.app` keeps the mic warm with a 500 ms pre-roll, runs Silero VAD, and in hands-free uses Smart Turn v3.2 to decide when you have finished.
 2. **Transcribe.** Nemotron 3.5 ASR Streaming 0.6B inside the helper (speech-swift on MLX, INT5), 320 ms chunks, with a language hint. Apple's en-US recognizer is only the English fallback while the model downloads.
 3. **Understand.** Two tiers. The instant grammar (tier 0 and 1) settles most commands in well under a millisecond. Whatever it can't place goes to the bundled planner (tier 2), which can only pick actions and values from a closed list.
 4. **Act.** One action registry that every key, slash command, hidden-move button and MCP drive tool maps to. Plans run step by step; anything that leaves the Mac or destroys work waits on the plan card.
 
 ## Hearing (`native/voice/`, `main/voice.ts`)
 
-**The helper.** `ShrikeVoice.app` is still its own bundle, launched with `open -g -n -a` so the mic prompt names it, and still talks JSON lines over a token-checked localhost socket. Inside it now runs, all on this Mac:
+**The helper.** `TraceonVoice.app` is still its own bundle, launched with `open -g -n -a` so the mic prompt names it, and still talks JSON lines over a token-checked localhost socket. Inside it now runs, all on this Mac:
 
 1. **Capture.** The mic feeds a 500 ms ring buffer while voice is armed (push-to-talk arms on its first press; the mic closes after 10 minutes without a press, or on `arm off`). A press starts the turn with the half second before it.
 2. **Silero VAD v6.2** on 32 ms frames (on at 0.5, off under 0.35). It drives the orb's hearing state (`vad` events) and hands-free.
@@ -58,7 +58,7 @@ MLX INT5 is the smallest quantisation and the only runtime well inside the 1 GB 
 | ASR memory | 1 GB | 690 to 694 MB footprint, 616 to 620 MB RSS |
 | CPU while speaking, p95 | 150% | 11 to 14% |
 | Idle hands-free (VAD only) | 5% of a core | 2.2 to 2.8% |
-| Helper load with the models on disk | 1.5 s | 0.22 to 0.41 s warm; 1.0 to 2.3 s for the first load after the files left the disk cache (Shrike starts the helper 1.2 s after launch for anyone who has used voice, and a press during the load is caught up) |
+| Helper load with the models on disk | 1.5 s | 0.22 to 0.41 s warm; 1.0 to 2.3 s for the first load after the files left the disk cache (TRACEON starts the helper 1.2 s after launch for anyone who has used voice, and a press during the load is caught up) |
 | Turns opened by 2 minutes of fan noise | 0 | 0 |
 | Mid-sentence pauses kept as one turn (`fixtures/voice/handsfree/`) | all | all (4 English, 2 Hindi) |
 | Finished command fires after the pause, p50 | 300 ms | 257 to 264 ms from VAD silence (250 ms of it is the pause itself) |
@@ -81,7 +81,7 @@ Chunk phase matters on short, fast words: the synthetic "show the … network re
 
 ## The registry (`renderer/src/actions/`)
 
-`registry.ts` is pure data: 75 actions, each with an id, card title, one-line help, risk, slots and their live source, templates, examples in several languages, and what it is bound to (keys, slash commands, moves, MCP tools). `run.ts` binds each action to the function its key, button or slash command already calls; outward steps still go through main's own approval cards. `registry.test.ts` fails when a keyboard command, slash command, hidden move or Shrike MCP tool has no row (MCP tools only the agent uses are listed by name in `AGENT_ONLY_TOOLS`), when an action has no binding, or when none of an action's own examples parses to it.
+`registry.ts` is pure data: 75 actions, each with an id, card title, one-line help, risk, slots and their live source, templates, examples in several languages, and what it is bound to (keys, slash commands, moves, MCP tools). `run.ts` binds each action to the function its key, button or slash command already calls; outward steps still go through main's own approval cards. `registry.test.ts` fails when a keyboard command, slash command, hidden move or TRACEON MCP tool has no row (MCP tools only the agent uses are listed by name in `AGENT_ONLY_TOOLS`), when an action has no binding, or when none of an action's own examples parses to it.
 
 | Risk | Examples | Behaviour |
 |---|---|---|
@@ -99,14 +99,14 @@ Steps run in order and stop at the first failure, with the failure in plain word
 Design IDs V5 and V-ui1 to V-ui8 in `design-system/README.md`. Every colour is a token; all six themes; Calm drops the motion and keeps the states and words.
 
 - **Push-to-talk.** Hold Option+Space (or press and hold the orb). The orb answers inside a frame (the e2e asserts under 50 ms from keydown) and the strip opens with "Say a command, then let go". A wordless tap goes quiet instead of saying it missed. The key can be ⌥ Space, ⌃⌥ Space or ⌥ \` (settings).
-- **Hands-free** (V-ui8). Double tap the key (two wordless taps within 380 ms) or click the lock next to the orb. While the mic is open the orb stays lit with a slow halo and LISTENING sits beside it. Any press of the key, the lock, or "stop listening" turns it off. It also turns off after 5, 10 (default) or 30 quiet minutes, and after 10 minutes with Shrike in the background, and says why on the strip. If the helper sends no mic level within 2.5 s of turning on, it turns itself off and says the helper isn't hearing the mic, so the orb is never lit over a closed mic. Speech with no words (a cough, the fan) stays quiet.
+- **Hands-free** (V-ui8). Double tap the key (two wordless taps within 380 ms) or click the lock next to the orb. While the mic is open the orb stays lit with a slow halo and LISTENING sits beside it. Any press of the key, the lock, or "stop listening" turns it off. It also turns off after 5, 10 (default) or 30 quiet minutes, and after 10 minutes with TRACEON in the background, and says why on the strip. If the helper sends no mic level within 2.5 s of turning on, it turns itself off and says the helper isn't hearing the mic, so the orb is never lit over a closed mic. Speech with no words (a cough, the fan) stays quiet.
 - **Orb states** (V5): idle, listening (the ring follows the mic level every frame), hearing (speech detected or words arrived: white-hot core), working it out (a steady violet ring, only when the result takes over 250 ms, so a grammar command never flashes it), acting (the ring fills as steps finish), needs yes (amber, steady glow), done (a tick), didn't catch (dim, `slow` ring), needs attention (red, with the problem line).
 - **Transcript strip** (V-ui1, V-ui2). Just above the caption, over the composer. A level meter, the state in mono caps, the turn's language, then the newest words as they stream in, in Roman script (Devanagari is transliterated for display). As soon as the grammar matches, the intents show as chips after an arrow ("OPEN PR 42"). Then the echo of what it did.
 - **Plan card** (V-ui3). For two or more steps, any step that needs a yes, or a failure; one quick step speaks through the strip. Numbered steps with icons and live state, outward steps marked "Leaves your Mac", destructive ones "Throws work away", rule-added steps "Added". Waiting: say "yes" or "haan" (a destructive step needs its name too, then a click), click Yes, or press Enter when no field has focus; "no", Esc or No cancels and nothing was sent. Running: Stop, or say "stop" / "ruko". Done: Undo for 5 seconds when an undoable step ran (safe steps get the tick, no Undo). While the card is up it speaks for the turn; the strip below it hides its echo. When a running step waits on main's own approval (the push's "Send 1 commit to GitHub?"), the plan card steps aside so only that question shows, and a pending question stays above an open sheet.
 - **Never a dead end** (V-ui4, V-ui5). A miss shows what was heard, up to three "Did you mean" chips (tap or say), and What can I say?, which lists the focused panel's commands first and then the global ones, in English and Roman Hinglish, read from the registry.
 - **First run** (V-ui6). The first press with the speech model missing shows the download in plain words: size, progress, a warning when the disk would drop under 1.5 GB free, and that English works on Apple's on-device speech meanwhile. Not now is remembered.
 - **Settings** (V-ui7, the sliders next to the orb). Mode, push-to-talk key, languages I speak (Auto, English, Hindi + Hinglish and nine more; sent to the helper as its language hint), hands-free auto-off, and the on-device models with download, cancel and delete.
-- **When a part fails** (needs attention, the rest of Shrike carries on). The helper missing from an installed copy says so ("Voice isn't installed in this copy of Shrike"); a helper that exits says "Voice stopped" and the next press starts it again, while stop, hands-free off and mic off never relaunch a helper that's gone. A helper error or a mic permission taken away turns hands-free off, so the orb is never lit over a dead helper. A planner model that won't load (a corrupt file, or node-llama-cpp can't start) says once that only set phrases work and to download it again; it isn't reloaded on every turn until the file changes, and grammar commands keep working. Tests: `main/voice.test.ts` (helper missing, helper crash, broken planner), e2e `e2e/voice-failures.test.ts`.
+- **When a part fails** (needs attention, the rest of TRACEON carries on). The helper missing from an installed copy says so ("Voice isn't installed in this copy of TRACEON"); a helper that exits says "Voice stopped" and the next press starts it again, while stop, hands-free off and mic off never relaunch a helper that's gone. A helper error or a mic permission taken away turns hands-free off, so the orb is never lit over a dead helper. A planner model that won't load (a corrupt file, or node-llama-cpp can't start) says once that only set phrases work and to download it again; it isn't reloaded on every turn until the file changes, and grammar commands keep working. Tests: `main/voice.test.ts` (helper missing, helper crash, broken planner), e2e `e2e/voice-failures.test.ts`.
 - Tests: `ui/logic.test.ts` (orb state priority, double tap, the key, step icons), `ui/hints.test.ts` (registry hints, Roman only), e2e `e2e/voice-ux.test.ts` (the helper stood in for at the IPC boundary: orb timing, live words, Hinglish card that pushes nothing until yes, "nahi" cancels, hands-free on and off, a spoken "haan" in hands-free that runs the push, a cough that stays quiet, the mic watchdog, no sweep on a grammar turn, a miss with its way out, settings, Daylight).
 
 ## Measured (M4 Pro, synthetic corpus, `node fixtures/voice/eval.ts --planner`)

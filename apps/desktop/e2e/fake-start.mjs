@@ -1,6 +1,6 @@
 // The start agent's recorded stream for e2e (fake-claude.mjs hands start goals here): plays what Claude does on a fixture,
-// for real over Shrike's start tools. Reads the fixture's declared setup (.shrike/config.json, ports already moved by
-// fixtureCopy) the way Claude reads a recipe. A second Run follows the Shrike run skill and ends with mark_skill_used.
+// for real over TRACEON's start tools. Reads the fixture's declared setup (.shrike/config.json, ports already moved by
+// fixtureCopy) the way Claude reads a recipe. A second Run follows the TRACEON run skill and ends with mark_skill_used.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -54,7 +54,7 @@ if (opt("--resume")) {
 
 const cfgPath = join(process.cwd(), ".shrike", "config.json");
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
-// FAKE_START_HINTS=1 and no config: run what Shrike's scanner guessed (the system prompt's "- name: `command` in dir at url" lines).
+// FAKE_START_HINTS=1 and no config: run what TRACEON's scanner guessed (the system prompt's "- name: `command` in dir at url" lines).
 const system = opt("--append-system-prompt-file") ? readFileSync(opt("--append-system-prompt-file"), "utf8") : "";
 const hinted = process.env.FAKE_START_HINTS === "1" && !cfg.processes?.length && !cfg.devCommand
   ? [...system.matchAll(/^- ([\w-]+): `([^`]+)`(?: in (\S+))?(?: at (\S+))?$/gm)].map(([, name, command, cwd, url]) => ({ name, command, ...(cwd ? { cwd } : {}), ...(url ? { url } : {}) }))

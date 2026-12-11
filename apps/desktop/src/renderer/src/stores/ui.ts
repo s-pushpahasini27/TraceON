@@ -12,7 +12,7 @@ export type Sheet = null | "logs" | "network" | "api" | "terminal" | "details";
 /** Other engineers' summoned sheets, mounted by Shell with { open, onClose }: K skills, S ship, W flows. */
 export type Panel = null | "skills" | "ship" | "flows";
 
-/** A file opened inside Shrike (the in-app file view), optionally tied to the step it came from. */
+/** A file opened inside TRACEON (the in-app file view), optionally tied to the step it came from. */
 export interface OpenFile {
   path: string;
   line: number;
@@ -33,7 +33,7 @@ interface UiState {
   agentCaption: string | null; // overrides the focused station's caption while the agent narrates
   keysUsed: boolean; // the key hints have done their job once the Thread keys are used
   file: OpenFile | null;
-  pointing: boolean; // O1: the next click in the app goes to Shrike
+  pointing: boolean; // O1: the next click in the app goes to TRACEON
   pick: (PointPick & { at: number }) | null; // the reticle shown on the dock for a moment
   chips: Chip[]; // O1/O8 context for the next Ask
   quickOpen: boolean; // O5

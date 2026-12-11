@@ -31,7 +31,7 @@ export const CATEGORY_WORDS: Record<StartCategory, string> = {
 };
 
 const ALLOWED: StartCategory[] = ["inspect", "install", "build", "service", "health"];
-/** Asks that "Always allow" never covers: Shrike can't tell what they do, or they leave the project. */
+/** Asks that "Always allow" never covers: TRACEON can't tell what they do, or they leave the project. */
 export const ASK_EVERY_TIME: StartCategory[] = ["other", "outside"];
 const RANK: Record<Verdict, number> = { allow: 0, ask: 1, never: 2 };
 const WEIGHT: Partial<Record<StartCategory, number>> = { outside: 7, other: 6, service: 5, build: 4, install: 3, health: 2, inspect: 1 };

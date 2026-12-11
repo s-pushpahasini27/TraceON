@@ -1,6 +1,6 @@
 import type { VoiceRisk } from "@shrike/schema";
 
-// The action registry (docs/16 §5): one row per thing a person can make Shrike do, by key, button, slash command,
+// The action registry (docs/16 §5): one row per thing a person can make TRACEON do, by key, button, slash command,
 // MCP tool or voice. Pure data, no store imports, so main, tests and the planner prompt read it too.
 // Bindings to the real functions live in run.ts. registry.test.ts proves every key, slash, move and MCP tool has a row.
 

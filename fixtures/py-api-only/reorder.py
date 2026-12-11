@@ -1,5 +1,5 @@
 # Standing orders: every REORDER_EVERY seconds, re-places each cafe's usual order. Like cron, with no web page.
-# Under Shrike, run it with SHRIKE_CALLER=cron so its trips start in a CRON lane.
+# Under TRACEON, run it with SHRIKE_CALLER=cron so its trips start in a CRON lane.
 import json
 import os
 import time

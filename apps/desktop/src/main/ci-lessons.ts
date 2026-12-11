@@ -979,7 +979,7 @@ export function classify(lines: string[]): { kind: CiFailureKind; line: string; 
 // ---------------- the lessons skill ----------------
 
 export const SKILL_ID = "ci-lessons";
-const DRAFT_RUN = "ci-lessons"; // Shrike's own lesson drafts share one run id: one pending at a time, settled by id so an untried draft is never kept
+const DRAFT_RUN = "ci-lessons"; // TRACEON's own lesson drafts share one run id: one pending at a time, settled by id so an untried draft is never kept
 
 const LegsBlock = z.object({
   legs: z
@@ -1274,7 +1274,7 @@ export function createCiLessons(deps: CiDeps) {
     const mb = (await git(top, ["merge-base", "HEAD", `origin/${w.base}`])) ?? (await git(top, ["merge-base", "HEAD", w.base]));
     const diff = (await git(top, ["diff", "--name-only", mb ?? "HEAD"])) ?? "";
     const untracked = (await git(top, ["ls-files", "--others", "--exclude-standard"])) ?? "";
-    return [...new Set([...diff.split("\n"), ...untracked.split("\n")].map((s) => s.trim()).filter((f) => f && !f.startsWith(".shrike/")))]; // Shrike's own files aren't the change
+    return [...new Set([...diff.split("\n"), ...untracked.split("\n")].map((s) => s.trim()).filter((f) => f && !f.startsWith(".shrike/")))]; // TRACEON's own files aren't the change
   }
 
   async function skillNow(d: SkillDirs) {

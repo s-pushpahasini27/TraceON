@@ -12,10 +12,10 @@ import { startMcpServer } from "../../../packages/mcp-server/src/index.ts";
 const BRIDGE = fileURLToPath(new URL("../bridge/bridge.mjs", import.meta.url));
 const save = (file, url, token) => fs.writeFile(file, JSON.stringify({ mcpServers: { shrike: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } }), { mode: 0o600 });
 
-test("finds Shrike's mcp.json: the override, the packaged and source userData folders, newest valid one wins", async () => {
+test("finds TRACEON's mcp.json: the override, the packaged and source userData folders, newest valid one wins", async () => {
   assert.deepEqual(configPaths({ SHRIKE_MCP_CONFIG: "/x/mcp.json" }), ["/x/mcp.json"]);
-  assert.deepEqual(configPaths({}, "darwin", "/h"), ["/h/Library/Application Support/Shrike/mcp.json", "/h/Library/Application Support/@shrike/desktop/mcp.json"]);
-  assert.deepEqual(configPaths({}, "linux", "/h"), ["/h/.config/Shrike/mcp.json", "/h/.config/@shrike/desktop/mcp.json"]);
+  assert.deepEqual(configPaths({}, "darwin", "/h"), [path.normalize("/h/Library/Application Support/Shrike/mcp.json"), path.normalize("/h/Library/Application Support/@shrike/desktop/mcp.json")]);
+  assert.deepEqual(configPaths({}, "linux", "/h"), [path.normalize("/h/.config/Shrike/mcp.json"), path.normalize("/h/.config/@shrike/desktop/mcp.json")]);
 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-bridge-"));
   const [a, b, bad, far] = ["a.json", "b.json", "bad.json", "far.json"].map((f) => path.join(dir, f));
@@ -29,7 +29,7 @@ test("finds Shrike's mcp.json: the override, the packaged and source userData fo
   await fs.rm(dir, { recursive: true, force: true });
 });
 
-test("errors in plain words when Shrike isn't running", async () => {
+test("errors in plain words when TRACEON isn't running", async () => {
   const out = await new Promise((resolve) => {
     const child = execFile(process.execPath, [BRIDGE], { env: { ...process.env, SHRIKE_MCP_CONFIG: path.join(os.tmpdir(), "no-shrike-here.json") } }, (_e, stdout) => resolve(stdout));
     child.stdin.end(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-code", version: "0" } } })}\n`);
@@ -37,7 +37,7 @@ test("errors in plain words when Shrike isn't running", async () => {
   assert.deepEqual(JSON.parse(out), { jsonrpc: "2.0", id: 1, error: { code: -32000, message: DOWN } });
 });
 
-test("bridges stdio to Shrike's server and picks up a new token, then says when Shrike is gone", async () => {
+test("bridges stdio to TRACEON's server and picks up a new token, then says when TRACEON is gone", async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-bridge-"));
   const file = path.join(dir, "mcp.json");
   const trip = { id: "t1", label: 'Clicked "Add Todo"', status: "error", durationMs: 12, startMs: 5, summary: { steps: [{ ok: false, text: "threw", eventId: "e", source: { file: "server/todos.ts", line: 18, precision: "exact" } }] } };
@@ -66,7 +66,7 @@ test("bridges stdio to Shrike's server and picks up a new token, then says when 
     assert.equal(await trips(), 't1  Clicked "Add Todo"  broke  12ms  at server/todos.ts:18');
 
     await save(file, server.url, await server.rotateToken()); // New token: the old session is closed
-    assert.match(await trips(), /^t1 .* at server\/todos\.ts:18$/, "reopens with the token Shrike saved");
+    assert.match(await trips(), /^t1 .* at server\/todos\.ts:18$/, "reopens with the token TRACEON saved");
 
     await server.close();
     assert.equal(await trips(), DOWN);

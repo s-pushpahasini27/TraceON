@@ -1,6 +1,6 @@
 # @shrike/node-agent
 
-Runs **inside the user's dev server**, injected by Shrike through `NODE_OPTIONS`. Plain ESM JavaScript, no build step. Spec: [docs/mvp-contract.md](../../docs/mvp-contract.md#node-agent-packagesnode-agent-plain-esm-javascript).
+Runs **inside the user's dev server**, injected by TRACEON through `NODE_OPTIONS`. Plain ESM JavaScript, no build step. Spec: [docs/mvp-contract.md](../../docs/mvp-contract.md#node-agent-packagesnode-agent-plain-esm-javascript).
 
 ```
 NODE_OPTIONS="--import=<file URL of src/register.mjs> --enable-source-maps"

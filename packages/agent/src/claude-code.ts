@@ -127,7 +127,7 @@ export function createStreamParser(emitStep: (s: StepInput) => void, hooks: Stre
       if (typeof o.model === "string") usage.contextLimit = /\[1m\]/i.test(o.model) ? 1_000_000 : 200_000;
       const shrike = (o.mcp_servers as Json[] | undefined)?.find((s) => s.name === "shrike");
       if (shrike && shrike.status !== "connected") {
-        emit({ kind: "error", text: "Claude Code could not connect to Shrike's tools.", detail: JSON.stringify(shrike) });
+        emit({ kind: "error", text: "Claude Code could not connect to TRACEON's tools.", detail: JSON.stringify(shrike) });
       }
       for (const s of (o.mcp_servers ?? []) as Json[]) {
         if (s.name !== "shrike" && s.status === "failed") emit({ kind: "message", text: `Your tool ${s.name} didn't start, so this run goes on without it.`, detail: JSON.stringify(s) });
@@ -291,7 +291,7 @@ export function runClaudeCode(o: {
   let heard = Date.now();
   let noted = false;
   const watch = setInterval(() => {
-    if (parser.state.openTools) return void (heard = Date.now()); // a tool is working, or an approval card waits on you: Shrike's tools beat to Claude Code meanwhile
+    if (parser.state.openTools) return void (heard = Date.now()); // a tool is working, or an approval card waits on you: TRACEON's tools beat to Claude Code meanwhile
     const quiet = Date.now() - heard;
     if (quiet >= silence.stopMs) {
       stuck = true;
@@ -327,11 +327,11 @@ export function runClaudeCode(o: {
     if (code !== 0 || !gotResult) {
       const tail = stderr.slice(-20).join("\n") || undefined;
       const text = stuck
-        ? `Claude Code stopped answering for ${Math.round(silence.stopMs / 60_000)} minutes, so Shrike stopped it. Try again.`
+        ? `Claude Code stopped answering for ${Math.round(silence.stopMs / 60_000)} minutes, so TRACEON stopped it. Try again.`
         : /unknown option|unknown argument|unexpected argument/i.test(tail ?? "")
-          ? `This version of Claude Code (${o.bin.version}) doesn't accept what Shrike asks of it. ${UPDATE}`
+          ? `This version of Claude Code (${o.bin.version}) doesn't accept what TRACEON asks of it. ${UPDATE}`
           : code === 0 && unreadable
-            ? `Claude Code answered in a way Shrike can't read. ${UPDATE}`
+            ? `Claude Code answered in a way TRACEON can't read. ${UPDATE}`
             : code !== null
               ? `Claude Code quit before finishing (exit code ${code}). Try again.`
               : `Claude Code was stopped (${signal}) before finishing. Try again.`;

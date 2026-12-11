@@ -1,6 +1,6 @@
 name: Stale claims
 
-# Help wanted and add-your-stack claims last 7 days unless a pull request links the issue (CONTRIBUTING.md, Taking an issue).
+# Help wanted and add-your-stack claims last 7 days unless a pull request links the issue (README.md, Taking an issue).
 on:
   schedule:
     - cron: "30 3 * * *"

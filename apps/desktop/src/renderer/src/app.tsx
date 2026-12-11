@@ -26,8 +26,11 @@ export function App() {
             <Spinner size={14} />
           </div>
         </Frame>
-      ) : project && !home ? (
-        <Shell key={project.root} />
+      ) : project ? (
+        <>
+          <div hidden={home} className="h-full"><Shell key={project.root} active={!home} /></div>
+          {home && <Welcome />}
+        </>
       ) : (
         <Welcome />
       )}

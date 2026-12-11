@@ -1,6 +1,6 @@
 # apps/desktop
 
-The Shrike Electron app: main process services and the React renderer.
+The TRACEON Electron app: main process services and the React renderer.
 
 ## Owns
 

@@ -236,7 +236,7 @@ async function appProc(ctx: Ctx, a: App, script: string, name: string): Promise<
   return { name, command, ...(a.dir ? { cwd: a.dir } : {}), ...(port ? { url: `http://localhost:${port}` } : {}) };
 }
 
-// `bun run --watch .`, `bun src/index.ts`: Bun as the runtime, which Shrike can't record. Same entry under Node.
+// `bun run --watch .`, `bun src/index.ts`: Bun as the runtime, which TRACEON can't record. Same entry under Node.
 async function bunToNode(ctx: Ctx, a: App, script: string, body: string): Promise<string | undefined> {
   const m = /^(?:\w+=\S*\s+)*bun\s+((?:(?:run|--?[\w-]+)\s+)*)(\S+)/.exec(body);
   if (!m || !(m[2] === "." || /\.[cm]?[jt]sx?$/.test(m[2]!))) return undefined;

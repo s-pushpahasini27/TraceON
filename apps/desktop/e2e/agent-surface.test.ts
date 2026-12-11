@@ -173,7 +173,7 @@ test("agent surface: plan route, skill chip, usage ring, ghost cursor, pinned no
     assert.match(out, /Clicked/);
     await win.locator(`.th-trip[data-trip="${fixed.id}"] .td-watch`).filter({ hasText: "Cursor" }).waitFor({ timeout: 10_000 });
 
-    // O9: a trip that lands while Shrike is in the background is unread until you look at it.
+    // O9: a trip that lands while TRACEON is in the background is unread until you look at it.
     // Another window takes focus, as if you switched apps.
     await app.evaluate(({ BrowserWindow }) => {
       const other = new BrowserWindow({ width: 200, height: 200, x: 0, y: 0, show: true });

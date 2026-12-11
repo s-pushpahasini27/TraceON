@@ -62,7 +62,7 @@ export function docFor(routes: RouteDoc[] | undefined, method: string, url: stri
   return routes?.find((r) => r.method === method.toUpperCase() && routePattern(r.path).test(p));
 }
 
-/** Shrike captured a call to this route. */
+/** TRACEON captured a call to this route. */
 export const seenIn = (r: RouteDoc, calls: Captured[]): boolean => calls.some((c) => c.method.toUpperCase() === r.method && routePattern(r.path).test(pathOnly(c.url)));
 
 export function groupRoutes(routes: RouteDoc[], needle: string): { tag: string; routes: RouteDoc[] }[] {

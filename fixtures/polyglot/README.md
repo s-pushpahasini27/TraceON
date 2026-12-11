@@ -27,4 +27,4 @@ python3.12 -m venv .venv
 
 ## Automated checks
 
-`apps/desktop/src/main/polyglot.test.ts` runs the gateway and pricing through Shrike's runner, ingest and store and checks the Node to Python hop. `apps/desktop/e2e/polyglot.test.ts` drives the built app on a temp copy. Both skip without `node_modules` or `pricing/.venv`.
+`apps/desktop/src/main/polyglot.test.ts` runs the gateway and pricing through TRACEON's runner, ingest and store and checks the Node to Python hop. `apps/desktop/e2e/polyglot.test.ts` drives the built app on a temp copy. Both skip without `node_modules` or `pricing/.venv`.

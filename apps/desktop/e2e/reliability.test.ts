@@ -1,4 +1,4 @@
-// Reliability (docs/09): quit paths, a force-killed Shrike, a second launch, main-process errors, a renderer crash, a flooding dev command.
+// Reliability (docs/09): quit paths, a force-killed TRACEON, a second launch, main-process errors, a renderer crash, a flooding dev command.
 // Run `pnpm build` first (or SHRIKE_E2E_APP). Uses ports 5173/3001.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -140,7 +140,7 @@ test("a dev command that floods its output keeps the window responsive", { timeo
     const { lag, chunks, skipped } = await win.evaluate(() => new Promise<{ lag: number; chunks: number; skipped: boolean }>((done) => {
       let chunks = 0;
       let skipped = false;
-      const off = window.shrike.on("run:output", (c) => ((chunks += 1), (skipped ||= String(c).includes("[shrike] Skipped"))));
+      const off = window.shrike.on("run:output", (c) => ((chunks += 1), (skipped ||= String(c).includes("[traceon] Skipped"))));
       let max = 0;
       let last = performance.now();
       const t0 = last;

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ToolNeed } from "@shrike/schema";
 import { spawnShell } from "../platform.ts";
 
-// Missing tools (docs/14): what a project needs on this computer, checked before Claude starts it. Shrike never installs a
+// Missing tools (docs/14): what a project needs on this computer, checked before Claude starts it. TRACEON never installs a
 // runtime; it says what's missing and how to get it. No Electron imports, so node:test drives every branch.
 
 type Tool = ToolNeed["tool"];

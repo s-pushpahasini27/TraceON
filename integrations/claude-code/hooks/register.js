@@ -1,5 +1,5 @@
-// Shrike's mod: the latest trip in a line above the prompt, /shrike for the same in text, and an opt-in nudge
-// toward propose_patch. Read-only: it only calls list_trips, through the plugin's own Shrike connection.
+// TRACEON's mod: the latest trip in a line above the prompt, /shrike for the same in text, and an opt-in nudge
+// toward propose_patch. Read-only: it only calls list_trips, through the plugin's own TRACEON connection.
 import { SERVER, bandParts, guardReason, parseTrip, resultText, sameView, summaryText } from "./trips.js";
 
 const POLL_MS = 4000;
@@ -23,7 +23,7 @@ async function poll($) {
 export function register(on, options) {
   on("session.start", async ($, e, next) => {
     $.clock.every(POLL_MS, () => poll($));
-    await $.command.register({ name: "shrike", description: "Show the latest Shrike trip", immediate: true });
+    await $.command.register({ name: "shrike", description: "Show the latest TRACEON trip", immediate: true });
     return next(e);
   });
 

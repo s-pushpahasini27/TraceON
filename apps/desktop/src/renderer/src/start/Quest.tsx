@@ -157,7 +157,7 @@ function Ask({ step, ask }: { step: StartStep; ask: StartAsk }) {
   );
 }
 
-/** R-tools: what this computer is missing and how to get it. Shrike never installs it. */
+/** R-tools: what this computer is missing and how to get it. TRACEON never installs it. */
 function MissingTools({ tools }: { tools: ToolNeed[] }) {
   const copy = async (text: string) => {
     try {

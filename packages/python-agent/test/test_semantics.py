@@ -37,13 +37,13 @@ class Semantics(unittest.TestCase):
         dives = self.steps("recursion", "dive()")
         self.assertEqual(len(dives), 63, "handler() is level 1")
         notes = [e for e in self.events if e["traceId"] == self.reqs["recursion"]["traceId"] and e["kind"] == "log"]
-        self.assertEqual([n["log"]["message"] for n in notes], ["Shrike skipped steps nested more than 64 calls deep."])
+        self.assertEqual([n["log"]["message"] for n in notes], ["TRACEON skipped steps nested more than 64 calls deep."])
         self.assertEqual(notes[0]["log"]["level"], "warn")
 
     def test_hot_loop_caps_steps_per_request_and_says_so(self):
         self.assertEqual(len(self.steps("hot")), 2000)
         notes = [e["name"] for e in self.events if e["traceId"] == self.reqs["hot"]["traceId"] and e["kind"] == "log"]
-        self.assertEqual(notes, ["Shrike recorded the first 2000 steps of this request and skipped the rest."])
+        self.assertEqual(notes, ["TRACEON recorded the first 2000 steps of this request and skipped the rest."])
         self.assertEqual(len(self.steps("errors")), 8, "the cap is per request: other requests are whole")
 
     def test_only_escaping_exceptions_are_errors(self):

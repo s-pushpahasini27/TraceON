@@ -1,4 +1,4 @@
-# A stand-in for an outside exchange-rate API, so the fixture stays offline. Shrike runs it without the recorder.
+# A stand-in for an outside exchange-rate API, so the fixture stays offline. TRACEON runs it without the recorder.
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

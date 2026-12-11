@@ -109,7 +109,7 @@ export function issueIdea(i: GhIssue): { title: string; idea: string } {
 }
 const clip3500 = (s: string) => (s.length > 3500 ? `${s.slice(0, 3499)}…` : s);
 
-/** QB8: the issue Shrike would open, as the approval card shows it. */
+/** QB8: the issue TRACEON would open, as the approval card shows it. */
 export function issueBody(q: Quest): string {
   const objectives = live(q).map((o) => `- [${o.state === "done" ? "x" : " "}] ${o.text} (done when: ${o.doneWhen})`);
   return `${q.idea}${objectives.length ? `\n\n### Objectives\n\n${objectives.join("\n")}` : ""}\n\n_Planned in TRACEON._`;

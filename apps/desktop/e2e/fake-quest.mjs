@@ -1,5 +1,5 @@
 // QB for e2e (fake-claude.mjs hands goals that load plan-feature here): plays what Claude does for "Plan this: …", for real over
-// Shrike's MCP tools. Loads plan-feature, asks the scope with ask_options, proposes the quest (waits for Start this quest),
+// TRACEON's MCP tools. Loads plan-feature, asks the scope with ask_options, proposes the quest (waits for Start this quest),
 // links a recorded flow to each objective, then drafts what it learned into plan-feature.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";

@@ -4,9 +4,9 @@ import { dirname, join } from "node:path";
 import type { SkillProposal, StartReward } from "@shrike/schema";
 import { loadSkills, pendingDraft, proposeUpdate, slug, withoutChangelog, type SkillDirs } from "../skills.ts";
 
-// R4/R5: a start ends with a skill. The run skill lives at <project>/.shrike/skills/run-<project>.md (Shrike's format, kind: run).
+// R4/R5: a start ends with a skill. The run skill lives at <project>/.shrike/skills/run-<project>.md (TRACEON's format, kind: run).
 // New → written (v1, Skill Acquired). Same as before → used. Different → a draft, kept when the start ends verified ready (Level Up).
-// Never written: the project's .claude folder or ~/.claude. A recipe that came from there gets a Shrike copy instead.
+// Never written: the project's .claude folder or ~/.claude. A recipe that came from there gets a TRACEON copy instead.
 
 export const runSkillId = (projectName: string) => `run-${slug(projectName.replace(/^@[^/]+\//, "")) || "app"}`;
 export const runSkillPath = (root: string, id: string) => join(root, ".shrike", "skills", `${id}.md`);

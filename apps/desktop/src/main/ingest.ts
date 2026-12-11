@@ -107,7 +107,7 @@ export function startIngest(onMessage: (msg: IngestMessage) => void, inspect?: {
     try {
       onMessage(msg);
     } catch (err) {
-      console.error("[shrike] ingest handler failed", err);
+      console.error("[traceon] ingest handler failed", err);
     }
   };
   // OTLP/HTTP: protobuf (most SDKs' default) or JSON; success is an empty ExportTraceServiceResponse in the same encoding.

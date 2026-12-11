@@ -187,7 +187,7 @@
   .th-root *, .th-root *::before, .th-root *::after { animation: none !important; transition: none !important; }
 }
 
-/* In-app file view (hud/FileView.tsx): the whole file, inside Shrike. */
+/* In-app file view (hud/FileView.tsx): the whole file, inside TRACEON. */
 .th-dive .head .k + .k { margin-left: 14px; }
 .th-dive .head, .fv-head { flex-wrap: wrap; row-gap: 6px; justify-content: flex-end; } /* narrow: keys drop to a second row on the right, the file name stays */
 .th-dive .head .dot, .fv-head .dot { flex: none; }

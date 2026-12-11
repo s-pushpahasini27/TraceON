@@ -1,4 +1,4 @@
-// Shared contracts for every Shrike package. Types only: no runtime code.
+// Shared contracts for every TRACEON package. Types only: no runtime code.
 // Spec and protocols: docs/mvp-contract.md
 
 export type Precision = "exact" | "approximate" | "unavailable";
@@ -46,7 +46,7 @@ export interface DebugEvent {
     reqHeaders?: Record<string, string>;
     resHeaders?: Record<string, string>;
     serverTiming?: { name: string; durMs?: number; desc?: string }[]; // #59: parsed Server-Timing, ≤ 20 entries
-    serverTraceId?: string; // #59: trace ID from the traceresponse header, the one the server used (not Shrike's traceId)
+    serverTraceId?: string; // #59: trace ID from the traceresponse header, the one the server used (not TRACEON's traceId)
     reqBody?: string; // ≤ 64KB, truncated with "…[truncated]"
     resBody?: string;
     fromCache?: true; // #55: the browser's cache or the site's service worker answered, not the network
@@ -150,7 +150,7 @@ export interface ProjectInfo {
   processes: ProcessSpec[]; // at least one; the single-command case is [{ name: "app", command: devCommand }]
   expectedPlaces: Place[]; // D11: guessed before anything runs
   declaredPlaces?: Record<string, { kind: PlaceKind; name: string }>; // D8, from .shrike/config.json "places" (key = host:port or db target)
-  notes?: string[]; // plain-words caveats about how Shrike will start it (shown in Setup)
+  notes?: string[]; // plain-words caveats about how TRACEON will start it (shown in Setup)
   placesFrom?: "plan" | "skill"; // expectedPlaces came from Claude's start plan or the run skill; absent = the scanner's guess (lanes-from-plan)
   liveUrl?: string; // .shrike/config.json "liveUrl": the deployed site (#54); with no dev command, Run opens it instead of starting anything
   origins?: string[]; // .shrike/config.json "origins": extra API hosts the user lists for the live site
@@ -310,7 +310,7 @@ export interface ScmState {
   pull: "rebase" | "ff-only"; // how Sync pulls (git config pull.rebase)
   files: ScmFile[];
   commits: ScmCommit[]; // newest first, at most 30
-  undo?: string; // subject of the commit Shrike just made, while it can still be undone
+  undo?: string; // subject of the commit TRACEON just made, while it can still be undone
   operation?: "rebase" | "merge";
 }
 export interface ScmDiffLine {
@@ -476,7 +476,7 @@ export interface PreflightRun {
   hosted?: { sha: string; state: "waiting" | "done" | "gave-up"; jobs: { name: string; state: PrCheck["state"] }[]; matched?: boolean; first?: string }; // CI5
 }
 export interface CiLessonsState {
-  ready: boolean; // the project has CI config Shrike can read
+  ready: boolean; // the project has CI config TRACEON can read
   problem?: string;
   pipeline: CiPipeline | null;
   touched: string[]; // job ids the current change touches
@@ -580,18 +580,18 @@ export interface Worktree { // W*
   name: string; // "main", "fix-userid"
   path: string; // absolute
   branch: string;
-  current: boolean; // the one Shrike is showing
+  current: boolean; // the one TRACEON is showing
   running: boolean;
   portOffset: number; // W2: added to every known port of this worktree's processes
   note?: string; // "sandbox fix", "race: approach B"
 }
 
 export type WorkspaceGroup = "working" | "needs-you" | "review" | "done" | "idle";
-export interface Workspace { // WS1: one row of the workspaces rail (a worktree of a project Shrike knows)
-  path: string; // absolute folder Shrike opens
+export interface Workspace { // WS1: one row of the workspaces rail (a worktree of a project TRACEON knows)
+  path: string; // absolute folder TRACEON opens
   projectRoot: string; // the repo's main checkout
   project: string; // project name
-  name: string; // "main", a Shrike worktree name, or the folder name of a worktree made outside Shrike
+  name: string; // "main", a TRACEON worktree name, or the folder name of a worktree made outside TRACEON
   label?: string; // the user's own name for it (Rename)
   kind: "main" | "shrike" | "git";
   branch: string;
@@ -712,7 +712,7 @@ export interface AgentOptions { // hidden moves made obvious
   context?: string[]; // extra context lines (point picks, dragged stations)
 }
 
-// MCP: the tools hub (docs/13 MCP). Shrike reads Claude Code's MCP config, keeps its own in ~/.shrike/mcp.json and <project>/.shrike/mcp.json.
+// MCP: the tools hub (docs/13 MCP). TRACEON reads Claude Code's MCP config, keeps its own in ~/.shrike/mcp.json and <project>/.shrike/mcp.json.
 export type McpSource = "claude-user" | "claude-project" | "claude-local" | "shrike-personal" | "shrike-project";
 export interface McpTool {
   name: string;
@@ -733,12 +733,12 @@ export interface McpServerView {
   url?: string; // redacted
   envNames: string[]; // names only, never values
   headerNames: string[];
-  purpose: string; // plain words: from the catalog when Shrike knows it
+  purpose: string; // plain words: from the catalog when TRACEON knows it
   glyph: string; // a key of mcpGlyph in design-system/tokens.ts
   catalogId?: string;
-  enabled: boolean; // this project's own on/off (Shrike's setting, userData)
+  enabled: boolean; // this project's own on/off (TRACEON's setting, userData)
   trusted: boolean; // project-file servers start only after one trust click (or Claude Code's own approval)
-  missing: string[]; // ${NAME}s with no value in Shrike's keychain
+  missing: string[]; // ${NAME}s with no value in TRACEON's keychain
   shadows?: McpSource[]; // the same name at lower-precedence sources, which this one hides
   health?: McpHealth;
 }
@@ -779,7 +779,7 @@ export interface McpHubState {
 export type McpAddRequest =
   | { kind: "catalog"; id: string; scope: "personal" | "project"; values: Record<string, string> }
   | { kind: "paste"; text: string; scope: "personal" | "project"; name?: string; values: Record<string, string> };
-/** MCP9: what the user copies to use Shrike from their own Claude Code. Shrike never writes these anywhere itself. */
+/** MCP9: what the user copies to use TRACEON from their own Claude Code. TRACEON never writes these anywhere itself. */
 export interface ConnectInfo {
   url: string;
   token: string;
@@ -787,7 +787,7 @@ export interface ConnectInfo {
   configCommand: string; // claude --mcp-config '<userData>/mcp.json'
   skill: string; // SKILL.md text for ~/.claude/skills/shrike/
   settings: string; // permissions.deny for Claude Code's own edit and shell tools
-  clients: { name: string; at: number }[]; // outside clients since Shrike opened, last call time, newest first
+  clients: { name: string; at: number }[]; // outside clients since TRACEON opened, last call time, newest first
   movedFrom?: number; // the saved port was taken, so the address changed this session
 }
 
@@ -986,7 +986,7 @@ export interface RouteDoc {
 export interface RoutesView {
   routes: RouteDoc[];
   spec?: { from: string; title?: string; version?: string }; // a repo-relative file or the local URL it came from
-  notes: string[]; // plain words, e.g. a Swagger 2 file Shrike can't read yet
+  notes: string[]; // plain words, e.g. a Swagger 2 file TRACEON can't read yet
 }
 /** AP22: what the agent guessed for one route from its handler code, before the user accepts it. */
 export interface RouteGuess {
@@ -1035,7 +1035,7 @@ export interface ApprovalRequest {
   patch?: Patch;
   request?: HttpRequestSpec;
   quest?: string; // QB3: the quest whose plan this approves (quests)
-  from?: string; // who proposed a patch: an outside MCP client's name, or "Shrike agent"
+  from?: string; // who proposed a patch: an outside MCP client's name, or "TRACEON agent"
 }
 
 export type BrainId = "claude-code" | "builtin";
@@ -1157,7 +1157,7 @@ export interface StartPlan {
   tools?: ToolNeed[]; // what this computer is missing for this project (docs/14 "Missing tools")
 }
 
-// A tool the project needs that isn't on this computer, or is too old. Shrike never installs it; it says how.
+// A tool the project needs that isn't on this computer, or is too old. TRACEON never installs it; it says how.
 export interface ToolNeed {
   tool: "node" | "npm" | "pnpm" | "yarn" | "bun" | "python" | "uv" | "docker" | "nix" | "devbox" | "git";
   name: string; // "Node.js"
@@ -1177,7 +1177,7 @@ export interface UpNextItem {
   prompt: string;
   when: UpNextWhen;
   target: "main" | "branch"; // main continues the same session; branch forks it
-  state: "waiting" | "running" | "done" | "skipped" | "missed"; // missed: a time that passed while Shrike was closed
+  state: "waiting" | "running" | "done" | "skipped" | "missed"; // missed: a time that passed while TRACEON was closed
   runId?: string;
   note?: string; // why it was skipped
   createdAt: number;
@@ -1250,7 +1250,7 @@ export interface SkillEvent {
   draftId?: string; // leveled: the applied draft, for Undo (evolve-on-outcome)
 }
 
-// S8: action recipes (Orca-style): each Shrike action's prompt template, agent and CLI arguments (action-recipes)
+// S8: action recipes (Orca-style): each TRACEON action's prompt template, agent and CLI arguments (action-recipes)
 export type RecipeAgent = "default" | "claude-code" | "builtin" | "claude-teams" | "codex" | "opencode";
 export interface RecipeSettings {
   agent?: RecipeAgent;
@@ -1261,14 +1261,14 @@ export interface ActionRecipe {
   id: string; // "review-pr", "commit-message", …
   name: string;
   description: string; // one line
-  skillId?: string; // the Shrike skill whose body is {basePrompt}; absent: the agent picks the matching playbook
+  skillId?: string; // the TRACEON skill whose body is {basePrompt}; absent: the agent picks the matching playbook
   vars: { name: string; hint: string }[];
   defaultTemplate: string;
   agent: RecipeAgent; // effective (project over personal over built-in)
   args: string;
   template: string;
   from: "builtin" | "personal" | "project"; // the most specific place that sets any of these
-  wired: boolean; // false: Shrike doesn't hand this action to an agent yet
+  wired: boolean; // false: TRACEON doesn't hand this action to an agent yet
 }
 
 // XP: progression (progression)
@@ -1389,17 +1389,17 @@ export interface ShrikeApi {
   setFlowWatch(id: string, watch: Flow["watch"] | null): Promise<void>;
   deleteFlow(id: string): Promise<void>;
   saveFlow(name: string, steps: FlowStep[]): Promise<Flow>; // "Save as flow" from the API explorer (flows engineer)
-  listMyMcpServers(): Promise<string[]>; // B4: names of the user's own MCP servers this project has on (Claude Code's and Shrike's own), for the Ask pill chips
+  listMyMcpServers(): Promise<string[]>; // B4: names of the user's own MCP servers this project has on (Claude Code's and TRACEON's own), for the Ask pill chips
   // MCP: the tools hub
   mcpState(): Promise<McpHubState>; // no health checks; "mcp:update" carries them
   mcpCheck(name?: string): Promise<McpHubState>; // health check one server, or every trusted one that's on
   mcpSetEnabled(name: string, on: boolean): Promise<McpHubState>; // this project only
   mcpTrust(name: string): Promise<McpHubState>; // a project-file server may start
-  mcpAdd(req: McpAddRequest): Promise<McpHubState>; // approval card first; writes only Shrike's own config, secrets to the keychain
-  mcpRemove(name: string): Promise<McpHubState>; // Shrike's own config only
+  mcpAdd(req: McpAddRequest): Promise<McpHubState>; // approval card first; writes only TRACEON's own config, secrets to the keychain
+  mcpRemove(name: string): Promise<McpHubState>; // TRACEON's own config only
   mcpFix(name: string): Promise<AgentRunInfo>; // "Fix it": asks your agent with the error in plain words
   mcpDismiss(id: string): Promise<McpHubState>; // a recommendation, for this project
-  connectInfo(): Promise<ConnectInfo>; // MCP9: use Shrike from your own Claude Code
+  connectInfo(): Promise<ConnectInfo>; // MCP9: use TRACEON from your own Claude Code
   connectResetToken(): Promise<ConnectInfo>; // a new token; anything connected with the old one is cut off
   // AP: the API client (main/api)
   apiCollections(): Promise<ApiCollection[]>; // the project's own (.shrike/api/*) plus linked Bruno folders
@@ -1453,7 +1453,7 @@ export interface ShrikeApi {
   startRace(actionId: string, approaches?: number): Promise<Race>; // W3
   adoptWorktreeFix(name: string): Promise<void>; // W3/W4: bring the fix into the user's branch
   trySandbox(patchId: string, actionId?: string): Promise<Race>; // W4: "Try in a sandbox first" on a proposed patch
-  // WS: workspaces rail (every project Shrike knows and its worktrees)
+  // WS: workspaces rail (every project TRACEON knows and its worktrees)
   listWorkspaces(): Promise<Workspace[]>;
   addWorkspaceProject(): Promise<string | null>; // folder picker; the project's main checkout, remembered in userData
   workspaceSources(project: string): Promise<WorkspaceSources>;
@@ -1497,7 +1497,7 @@ export interface ShrikeApi {
   resetRecipe(id: string): Promise<ActionRecipe[]>; // clears this project's and your default, back to built-in
   waiveReview(): Promise<SdlcState>; // L5: skip the review for the change in flight (sdlc engineer)
   listCommands(): Promise<{ name: string; prompt: string }[]>; // saved slash commands from .shrike/commands/<name>.md (sdlc engineer)
-  // V: voice (ShrikeVoice.app helper, Jev fallback)
+  // V: voice (TraceonVoice.app helper, Jev fallback)
   voiceSend(cmd: VoiceCommand): Promise<void>; // starts the helper on first use
   openVoiceSettings(pane: "mic" | "speech" | "dictation"): Promise<void>; // System Settings: Privacy, or Keyboard for Dictation
   voiceModels(): Promise<VoiceModels>; // V7: on-device models in userData, their state and free disk
@@ -1549,7 +1549,7 @@ export interface ShrikeApi {
   on<K extends keyof ShrikeEvents>(channel: K, cb: (payload: ShrikeEvents[K]) => void): () => void;
 }
 
-// V: voice. JSON lines to and from ShrikeVoice.app, relayed by main.
+// V: voice. JSON lines to and from TraceonVoice.app, relayed by main.
 export type VoicePerm = "granted" | "denied" | "restricted" | "unknown";
 export type VoiceCommand =
   | { cmd: "start"; id: number }
@@ -1733,7 +1733,7 @@ export interface ApiHost {
   list(): Promise<{ collection: string; path: string; method: string; name: string }[]>;
 }
 
-// B5: Shrike itself as MCP tools, so an outside agent can operate Shrike the way it drives any app (flows engineer)
+// B5: TRACEON itself as MCP tools, so an outside agent can operate TRACEON the way it drives any app (flows engineer)
 export interface ShrikeDriver {
   openProject(root: string): Promise<ProjectInfo>;
   run(): Promise<RunStatus>;
@@ -1755,7 +1755,7 @@ export type IngestMessage =
 
 // M: options and mockups. ask_options shows cards; each answer goes back to the same blocking call, so Claude loops until approve.
 export interface OptionInput {
-  id?: string; // the agent's own key, echoed back; Shrike names the cards (A, B, B1, B2+C)
+  id?: string; // the agent's own key, echoed back; TRACEON names the cards (A, B, B1, B2+C)
   label: string;
   description: string;
   mockupHtml?: string; // untrusted: only ever rendered in a sandboxed srcdoc iframe

@@ -11,13 +11,13 @@ export const newTraceId = () => randomBytes(16).toString("hex");
 export const now = () => performance.timeOrigin + performance.now();
 
 let sink = () => {};
-let busy = false; // true while Shrike itself runs code that may call back into user code
+let busy = false; // true while TRACEON itself runs code that may call back into user code
 
 export function setSink(fn) {
   sink = fn;
 }
 
-// Runs `fn` with re-entry into Shrike disabled. Never throws.
+// Runs `fn` with re-entry into TRACEON disabled. Never throws.
 export function quietly(fn) {
   if (busy) return undefined;
   busy = true;

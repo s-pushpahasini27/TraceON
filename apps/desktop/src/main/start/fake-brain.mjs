@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Test stand-in for the `claude` CLI (SHRIKE_CLAUDE_BIN) in start tests: calls Shrike's start tools for real over MCP,
+// Test stand-in for the `claude` CLI (SHRIKE_CLAUDE_BIN) in start tests: calls TRACEON's start tools for real over MCP,
 // and prints stream-json like Claude Code. FAKE_START picks the script; FAKE_PORT is the port the fixture server listens on.
 import { appendFileSync, readFileSync } from "node:fs";
 

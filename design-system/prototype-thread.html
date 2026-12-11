@@ -1,4 +1,4 @@
-<title>Shrike Thread</title>
+<title>TRACEON Thread</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap">
 <style>
@@ -1193,7 +1193,7 @@ function shRender(){
   const st=(ok,txt,run)=>`<div class="s ${ok?'ok':run?'run':''}"><b>${ok?'✓':run?'•':'○'}</b><span>${txt}</span></div>`;
   b.innerHTML=`<span class="lbl">Ship this fix</span><h4>Add Todo saves your todo again</h4>
     <div class="steps">${st(1,'Branch <code>fix/add-todo-userid</code> from main')}${st(1,'Commit "Fix Add Todo: read userId from the request"')}${st(after('sync'),'Push the branch to GitHub',ph==='push')}${st(after('sync'),'Open pull request <code>#42</code> with the issue card and the clip')}${st(after('ci'),'Sync with main',ph==='sync')}</div>
-    ${ph==='push'?`<div class="approve"><span>Shrike wants to push the branch <code>fix/add-todo-userid</code> to GitHub. That only adds your branch; main is not touched.</span><div class="row"><button class="btn on" id="shPush">Allow push</button><button class="btn" data-close>Not now</button></div></div>`:''}
+    ${ph==='push'?`<div class="approve"><span>TRACEON wants to push the branch <code>fix/add-todo-userid</code> to GitHub. That only adds your branch; main is not touched.</span><div class="row"><button class="btn on" id="shPush">Allow push</button><button class="btn" data-close>Not now</button></div></div>`:''}
     ${ph==='sync'?`<div class="approve"><span>main moved on by 1 commit since you started, and it changed the same line. Sync brings main into your branch (a merge, so nothing is force-pushed).</span><div class="row"><button class="btn on" id="shSync">Sync with main</button></div></div>`:''}
     ${after('ci')?`<div class="row" style="align-items:center;margin-bottom:10px"><span class="lbl">Checks</span><span class="ci" role="img" aria-label="${SH.ci.map(c=>c.join(' ')).join(', ')}">${SH.ci.map(([n,s])=>`<i class="${s}" title="${n}: ${s}"></i>`).join('')}</span><span class="lbl" style="color:var(--ink-faint)">${SH.ci.map(c=>c[0]).join(' · ')}</span></div>`:''}
     ${ph==='fail'?`<div class="finding"><span class="lbl" style="color:#FF7A85">e2e failed · line 41 of its log</span><div>The test waited 2 seconds for "buy milk" to show up. On the check's first start the app took 2.4 seconds.</div><div id="shAns"></div><div class="row"><button class="btn mv" id="shWhy">Ask why</button><button class="btn" id="shRerun">Re-run this check</button></div></div>`:''}
@@ -1293,8 +1293,8 @@ function skillShelf(){
 }
 function shelfRender(){
   const q=($('#skQ')?.value||'').toLowerCase();
-  $('#skBanner').innerHTML=!SD.imported&&!SD.noImport?`<div class="banner"><span>You have <b>${CLAUDE.length}</b> Claude Code skills in <code style="color:var(--ink)">~/.claude/skills</code>. Use them in Shrike? Shrike only reads them and never changes that folder.</span><span class="sp"></span><button class="btn on" id="skImp">Use them</button><button class="btn quiet" id="skNo">Not now</button></div>`:'';
-  $('#skTabs').innerHTML=[['all','All'],['project','This project'],['builtin','Shrike'],['claude','From Claude Code']].map(([k,t])=>`<button class="tog" aria-pressed="${SD.tab===k}" data-tab="${k}">${t}</button>`).join('');
+  $('#skBanner').innerHTML=!SD.imported&&!SD.noImport?`<div class="banner"><span>You have <b>${CLAUDE.length}</b> Claude Code skills in <code style="color:var(--ink)">~/.claude/skills</code>. Use them in TRACEON? TRACEON only reads them and never changes that folder.</span><span class="sp"></span><button class="btn on" id="skImp">Use them</button><button class="btn quiet" id="skNo">Not now</button></div>`:'';
+  $('#skTabs').innerHTML=[['all','All'],['project','This project'],['builtin','TRACEON'],['claude','From Claude Code']].map(([k,t])=>`<button class="tog" aria-pressed="${SD.tab===k}" data-tab="${k}">${t}</button>`).join('');
   const list=skillsAll().filter(k=>(SD.tab==='all'||k.src===SD.tab)&&(k.id+' '+k.when).toLowerCase().includes(q));
   $('#skGrid').innerHTML=list.map(k=>`<div class="scard${k.isNew?' new':''}"><b>${esc(k.id)}</b><small>${esc(k.when)}</small>
     <span class="meta"><span class="src ${k.src}">${SRC[k.src]}</span>${k.v?`<span class="ver">v${k.v}</span>`:''}${k.uses?`<span>used ${k.uses}×</span>`:''}${k.imp?`<span>improved ${k.imp}</span>`:''}${k.ro?'<span>read-only</span>':''}</span>
@@ -1306,7 +1306,7 @@ function shelfRender(){
   $('#skGrid').querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>runSkill(by(b.dataset.run)));
   $('#skGrid').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ const k=by(b.dataset.edit); sdClose(true);
     openFile({code:{f:k.ro?`~/.claude/skills/${k.id}/SKILL.md`:`.shrike/skills/${k.id}.md`,start:1,live:0,
-      lines:k.ro?[`# ${k.id}`,'',"Read-only. Shrike reads this from ~/.claude/skills and never edits it.","Make a copy to let it evolve here."]:[`# ${k.id}`,'',`When: ${k.when}`,'',...(k.steps||[]).map((x,i)=>`${i+1}. ${x}`)]}}); });
+      lines:k.ro?[`# ${k.id}`,'',"Read-only. TRACEON reads this from ~/.claude/skills and never edits it.","Make a copy to let it evolve here."]:[`# ${k.id}`,'',`When: ${k.when}`,'',...(k.steps||[]).map((x,i)=>`${i+1}. ${x}`)]}}); });
 }
 async function runSkill(k){
   sdClose(true); k.uses=(k.uses||0)+1;
@@ -1328,7 +1328,7 @@ function proposal(k){
 
 // B1 record, B2 flows shelf
 function flowShelf(){
-  const s=sheet('flows',`<span class="lbl">Flows · F</span><h4>Clicks Shrike can replay for you</h4>${SD.watching?`<p>Watching "Add a todo" and "Tick a todo" ${SD.watching}.</p>`:''}
+  const s=sheet('flows',`<span class="lbl">Flows · F</span><h4>Clicks TRACEON can replay for you</h4>${SD.watching?`<p>Watching "Add a todo" and "Tick a todo" ${SD.watching}.</p>`:''}
     <div class="shelf">${FLOWS.map((f,i)=>`<div class="scard"><b style="font-family:var(--display);font-size:13px">${esc(f.name)}</b><small>${f.steps.map(esc).join(' → ')}</small>
       <span class="meta"><span class="sdot ${f.ok?'ok':'fail'}"></span><span>last run ${f.ok?'green':'red'}</span>${f.watch?`<span style="color:var(--cyan)">${glyph('eye')} watching</span>`:''}</span>
       <div class="row"><button class="btn" data-fr="${i}">Run</button></div></div>`).join('')}</div>
@@ -1349,7 +1349,7 @@ function recStart(){
 }
 function recDraw(){
   $('#recTxt').textContent=`REC ${SD.rec.length}`; $('#rec').title=`Recording · ${SD.rec.length} steps`;
-  moves([['Stop recording',recStop,true]],'Recording. Click through your app; Shrike writes down each step.',
+  moves([['Stop recording',recStop,true]],'Recording. Click through your app; TRACEON writes down each step.',
     SD.rec.length?`<div class="runlist"><span class="lbl" style="margin-bottom:4px">Recording</span>${SD.rec.map(x=>`<div class="s ok"><b>✓</b><span>${esc(x)}</span></div>`).join('')}</div>`:'');
 }
 $('#mock').addEventListener('click',e=>{ if(!SD.rec||pointing) return; const el=e.target.closest('button,input,li'); if(!el) return;

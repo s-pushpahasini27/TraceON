@@ -123,7 +123,7 @@ export async function outwardWithoutCard(preds: Pred[]): Promise<number> {
 // ---------- your recordings ----------
 
 const REC = join(HERE, "recordings");
-const HELPER = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/ShrikeVoice.app/Contents/MacOS/ShrikeVoice");
+const HELPER = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const LANG_HINT: Record<string, string> = { en: "en", hi: "hi", hinglish: "hi", "hinglish-roman": "en", es: "es", fr: "fr", de: "de", ja: "ja" };
 
 function wavSeconds(path: string): number {

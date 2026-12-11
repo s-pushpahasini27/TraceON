@@ -12,4 +12,4 @@ The owner's long-tailed shrike photo, drawn in dots. Approved look: `bust-sparkl
 | `emblem-bust-40.txt`, `emblem-bust-28.txt` | The emblem as braille text (the 28 is the terminal banner) |
 | `icon.py` | B-brand4: writes `apps/desktop/resources/icon.png` |
 
-Drawn by `apps/desktop/src/renderer/src/brand/` (`ShrikeBust`, `ShrikeEmblem`); colours of the field, frame and emblem come from `tokens.ts`, the bird keeps its photo colours.
+Drawn by `apps/desktop/src/renderer/src/brand/` (`TraceonBust`, `TraceonEmblem`); colours of the field, frame and emblem come from `tokens.ts`, the bird keeps its photo colours.

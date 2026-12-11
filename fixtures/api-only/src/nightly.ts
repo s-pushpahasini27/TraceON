@@ -1,5 +1,5 @@
 // Nightly sync: makes sure every customer from the CRM export has an account.
-// Run it like cron would: `npm run nightly`. Under Shrike, set SHRIKE_CALLER=cron so its trips start in a CRON lane.
+// Run it like cron would: `npm run nightly`. Under TRACEON, set SHRIKE_CALLER=cron so its trips start in a CRON lane.
 const API = process.env.API_URL ?? `http://localhost:${process.env.API_PORT ?? 4300}`;
 
 const crmExport = [

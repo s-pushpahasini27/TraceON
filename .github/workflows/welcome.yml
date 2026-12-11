@@ -18,8 +18,8 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           issue_message: |
-            Thanks for opening your first issue on Shrike! A maintainer will reply within 48 hours. If it's a bug, steps to reproduce and your stack help a lot.
+            Thanks for opening your first issue on TRACEON! A maintainer will reply within 48 hours. If it's a bug, steps to reproduce and your stack help a lot.
           pr_message: |
-            Thanks for your first pull request to Shrike! A maintainer will review it within 48 hours.
+            Thanks for your first pull request to TRACEON! A maintainer will review it within 48 hours.
 
-            Quick checks while you wait: `pnpm typecheck` and `pnpm test` pass, the PR links its issue (`Fixes #123`), and UI changes include a screenshot. Setup and the rules are in [CONTRIBUTING.md](https://github.com/SumantxD/shrike/blob/main/CONTRIBUTING.md).
+            Quick checks while you wait: `pnpm typecheck` and `pnpm test` pass, the PR links its issue (`Fixes #123`), and UI changes include a screenshot. Setup and the rules are in [README.md](https://github.com/s-pushpahasini27/TraceON/blob/main/README.md).

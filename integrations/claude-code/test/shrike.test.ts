@@ -1,6 +1,6 @@
 import { expect, mock, test } from "claude-code/testing";
 
-// Run with `claude plugin test` from integrations/claude-code. Shrike's MCP server is stubbed.
+// Run with `claude plugin test` from integrations/claude-code. TRACEON's MCP server is stubbed.
 const BAND = {
   plugin: "shrike",
   component: "AbovePrompt",
@@ -34,10 +34,10 @@ test("/shrike and the band show the latest trip, and follow a new one", async ($
   expect(await again.find({ type: "Text", text: "worked" })).toBeDefined();
 });
 
-test("says how to connect when Shrike isn't running, and draws nothing", async ($, on) => {
+test("says how to connect when TRACEON isn't running, and draws nothing", async ($, on) => {
   on("mcp.call", () => ({ deny: "MCP server plugin:shrike:shrike is not connected" }));
   await start($, on);
-  expect((await $.command.run({ command: "shrike", args: "" })).text).toMatch(/^Shrike isn't connected\. Open Shrike/);
+  expect((await $.command.run({ command: "shrike", args: "" })).text).toMatch(/^TRACEON isn't connected\. Open TRACEON/);
   const ui = await $.ui.mount({ ...BAND, surface: "terminal" });
   expect(await ui.find({ type: "Text", text: "drawn by Claude Code" })).toBeDefined();
 });

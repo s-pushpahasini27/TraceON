@@ -56,7 +56,7 @@ class Exporter:
             self.wake.clear()
             self.flush()
 
-    # At exit: at most ~1s for the batch in flight, then one last try unless Shrike didn't answer the last POST.
+    # At exit: at most ~1s for the batch in flight, then one last try unless TRACEON didn't answer the last POST.
     def _exit(self):
         try:
             if not self.sending.acquire(timeout=1):

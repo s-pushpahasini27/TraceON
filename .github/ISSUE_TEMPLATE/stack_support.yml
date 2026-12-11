@@ -1,11 +1,11 @@
 name: Support my stack
-description: Ask for a language, framework, database or OS Shrike doesn't record yet
+description: Ask for a language, framework, database or OS TRACEON doesn't record yet
 labels: [stack support, needs-triage]
 body:
   - type: markdown
     attributes:
       value: |
-        Today Shrike records Node backends, Python 3.12+ (FastAPI, Flask, Django), Vite and Next frontends, and any backend that sends OpenTelemetry traces (basic tracing). See [docs/14-compatibility.md](https://github.com/SumantxD/shrike/blob/main/docs/14-compatibility.md). Give a 👍 on an existing request instead of opening a new one.
+        Today TRACEON records Node backends, Python 3.12+ (FastAPI, Flask, Django), Vite and Next frontends, and any backend that sends OpenTelemetry traces (basic tracing). See [docs/14-compatibility.md](https://github.com/s-pushpahasini27/TraceON/blob/main/docs/14-compatibility.md). Give a 👍 on an existing request instead of opening a new one.
   - type: input
     id: stack
     attributes:

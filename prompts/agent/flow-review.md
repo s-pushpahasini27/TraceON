@@ -2,7 +2,7 @@
 
 <!-- Runs on a successful Action when the user clicks "Review this flow", or when a heuristic fires. The heuristics are deterministic; the model explains and suggests, it doesn't invent problems. -->
 
-The user's app did what they asked, and they want to know if this flow could be better: faster, fewer requests, less wasted work. Shrike's heuristics have already measured it.
+The user's app did what they asked, and they want to know if this flow could be better: faster, fewer requests, less wasted work. TRACEON's heuristics have already measured it.
 
 <action>
 {{actionTreeCompact}}

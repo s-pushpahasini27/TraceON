@@ -17,7 +17,7 @@ What voice is measured against (docs/16). Nothing here is downloaded at run time
 
 The synthetic voices flatter the recognizer. Your voice, your mic and your room are the real test, and the per-language gates (English 90%, Hinglish 80%, Hindi 80%, wrong safe action 5% or less) only count on these.
 
-1. Record each line below on the mic you use with Shrike, one file per line. Say it the way you would to Shrike, at your normal speed. Leave about half a second of quiet before and after.
+1. Record each line below on the mic you use with TRACEON, one file per line. Say it the way you would to TRACEON, at your normal speed. Leave about half a second of quiet before and after.
 2. QuickTime Player (File › New Audio Recording) or Voice Memos is fine. Name each file after its id (`en03.m4a`).
 3. Convert them all to WAV in one go:
    ```sh

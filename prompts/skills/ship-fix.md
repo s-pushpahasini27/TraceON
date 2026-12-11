@@ -6,10 +6,10 @@ kind: git
 
 # Ship this fix
 
-Shrike runs the git and gh steps itself, on the user's machine. Your part is the words.
+TRACEON runs the git and gh steps itself, on the user's machine. Your part is the words.
 
 1. Make sure the fix was verified: the re-run trip came back clean. If not, say so and stop.
-2. Shrike makes a branch for the fix (never the user's main branch) and commits only the files the fix changed.
+2. TRACEON makes a branch for the fix (never the user's main branch) and commits only the files the fix changed.
 3. The commit message is the trip's verdict in one plain line ("Fix: Add Todo saves userId as a number"), then the issue card as the body.
 4. Pushing and opening the pull request ask the user first, in plain words. Never force-push.
 5. The pull request description is the issue card: what broke, the steps, the failing line, the fix and the clip.

@@ -1,8 +1,8 @@
 # fixtures/react-django
 
-A Vite + React 19 (TypeScript) signup page at the root and a plain Django project in `backend/` (views returning JSON, the Django ORM on SQLite). No `.shrike/config.json`: Shrike's scanner finds both processes.
+A Vite + React 19 (TypeScript) signup page at the root and a plain Django project in `backend/` (views returning JSON, the Django ORM on SQLite). No `.shrike/config.json`: TRACEON's scanner finds both processes.
 
-| Process | Folder | Command Shrike finds | Address |
+| Process | Folder | Command TRACEON finds | Address |
 |---|---|---|---|
 | `app` | `.` | `npm run dev` (Vite, port 4520) | `http://localhost:4520` |
 | `api` | `backend` | `.venv/bin/python manage.py runserver 4521` | `http://localhost:4521` |
@@ -24,7 +24,7 @@ python3.12 -m venv .venv
 .venv/bin/python manage.py migrate
 ```
 
-Open `fixtures/react-django` in Shrike and press Run.
+Open `fixtures/react-django` in TRACEON and press Run.
 
 ## Flows
 

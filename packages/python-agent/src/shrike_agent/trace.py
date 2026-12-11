@@ -15,8 +15,8 @@ MAX = 2048
 SKIP_DIRS = {"site-packages", "dist-packages", "node_modules", "__pypackages__"}
 MAX_STEPS = 2000  # function steps per request; past it a hot loop costs a dict lookup per call, not an event
 MAX_DEPTH = 64  # deep recursion records its first levels only
-STEPS_NOTE = f"Shrike recorded the first {MAX_STEPS} steps of this request and skipped the rest."
-DEPTH_NOTE = f"Shrike skipped steps nested more than {MAX_DEPTH} calls deep."
+STEPS_NOTE = f"TRACEON recorded the first {MAX_STEPS} steps of this request and skipped the rest."
+DEPTH_NOTE = f"TRACEON skipped steps nested more than {MAX_DEPTH} calls deep."
 
 cur = contextvars.ContextVar("shrike_parent", default=None)  # the Rec new events nest under; None outside a request
 _local = threading.local()

@@ -9,7 +9,7 @@ import { emblemDots, mix, useBrandCanvas, type EmblemGrid } from "./sparkle.ts";
 const G = data as Record<"40" | "28", EmblemGrid>;
 const DOTS = { "40": emblemDots(G["40"]), "28": emblemDots(G["28"]) };
 
-export function ShrikeEmblem({ size = 120, sparkle = true, drawIn = false, still, label = "TRACEON", className }: { size?: number; sparkle?: boolean; drawIn?: boolean; still?: boolean; label?: string; className?: string }) {
+export function TraceonEmblem({ size = 120, sparkle = true, drawIn = false, still, label = "TRACEON", className }: { size?: number; sparkle?: boolean; drawIn?: boolean; still?: boolean; label?: string; className?: string }) {
   const theme = useTheme((s) => s.active);
   const calm = useCalm();
   const c = palette(theme).color;

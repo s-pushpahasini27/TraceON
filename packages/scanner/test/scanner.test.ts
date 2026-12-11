@@ -113,7 +113,7 @@ test("#52: redact rules from .shrike/config.json, and a broken block is ignored 
   for (const bad of [["address"], { keys: "address" }, { keys: [3] }, { keep: ["status"], hide: ["x"] }]) {
     const p = await detectProject(project({ ".shrike/config.json": JSON.stringify({ liveUrl: "https://your-app.com", redact: bad }) }));
     assert.equal(p.redact, undefined, JSON.stringify(bad));
-    assert.match(p.notes?.join(" ") ?? "", /Shrike ignored "redact"/);
+    assert.match(p.notes?.join(" ") ?? "", /TRACEON ignored "redact"/);
   }
 });
 
@@ -282,7 +282,7 @@ test("fixtures/shop-app and fixtures/api-only (if present)", async (t) => {
 const java21: Java = { jdks: [{ home: "/jdk21", major: 21 }], current: 21 };
 const procs = async (files: Record<string, string>, java = java21) => {
   const info = await detectProject(project(files), { java: async () => java });
-  return { ...info, list: info.processes.map((p) => [p.name, p.command, p.cwd ?? ".", p.url ?? "-"].join(" | ")) };
+  return { ...info, list: info.processes.map((p) => [p.name, p.command.replaceAll("\\", "/"), p.cwd ?? ".", p.url ?? "-"].join(" | ")) };
 };
 
 test("real projects: package manager from the lockfile's kind, scripts that exist, ports from .env", async () => {
@@ -344,7 +344,7 @@ test("real projects: firebase.json emulators next to the app folder; Bun as the 
   assert.match(off.processes[0]!.command, /^JAVA_HOME="\/jdk21" PATH="\/jdk21\/bin:\$PATH" npx -y firebase-tools@15 /);
   // No Java at all: plain words instead of a command that dies at once.
   const none = await procs(files, { jdks: [] });
-  assert.match(none.notes?.join(" ") ?? "", /need Java 21 or newer\. Shrike didn't find Java/);
+  assert.match(none.notes?.join(" ") ?? "", /need Java 21 or newer\. TRACEON didn't find Java/);
   // nextjs-supabase: the database is reached through supabase-js, so its lane is expected from the dependency.
   const sb = await procs({ "package.json": JSON.stringify({ scripts: { dev: "next dev" }, dependencies: { next: "16", "@supabase/ssr": "latest", "@supabase/supabase-js": "latest" } }) });
   assert.ok(ids(sb).includes("data:supabase"), ids(sb).join(", "));

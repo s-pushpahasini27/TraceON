@@ -107,7 +107,7 @@ export const fmtTokens = (n: number) => (n >= 1_000_000 ? `${+(n / 1_000_000).to
 export const fmtCost = (usd: number) => (usd < 0.001 ? "<$0.001" : `$${usd.toFixed(usd < 1 ? 3 : 2)}`);
 export const rangeText = (r: [number, number]) => (r[0] === r[1] ? `line ${r[0]}` : `lines ${r[0]}-${r[1]}`);
 
-// ---- MCP6: calls to the user's own MCP servers (mcp__<server>__<tool>; Shrike's own tools arrive without their prefix) ----
+// ---- MCP6: calls to the user's own MCP servers (mcp__<server>__<tool>; TRACEON's own tools arrive without their prefix) ----
 
 export function mcpCall(tool: string | undefined): { server: string; tool: string } | undefined {
   const m = /^mcp__(.+?)__(.+)$/.exec(tool ?? "");

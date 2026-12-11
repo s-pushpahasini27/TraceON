@@ -1,4 +1,4 @@
-# Shrike's Python recorder. sitecustomize.py calls start() on Python 3.12+ when Shrike started this process.
+# TRACEON's Python recorder. sitecustomize.py calls start() on Python 3.12+ when TRACEON started this process.
 import os
 import sys
 import time

@@ -296,8 +296,8 @@ test("AP: outside the app asks first, save_request writes through the host", asy
   const saved: { name: string; url: string; folder?: string }[] = [];
   host.api = {
     send: async (spec, checks) => (outside.push(spec), { response: { status: 200, statusText: "OK", headers: {}, body: "{}", durationMs: 3 }, ...(checks?.length ? { assertions: checks.map((c) => ({ ...c, ok: c.op === "eq", actual: "200" })) } : {}) }),
-    save: async (req, folder) => (saved.push({ name: req.name, url: req.url, ...(folder ? { folder } : {}) }), "Shrike/x.bru"),
-    list: async () => [{ collection: "Shrike", path: "x.bru", method: "GET", name: "x" }],
+    save: async (req, folder) => (saved.push({ name: req.name, url: req.url, ...(folder ? { folder } : {}) }), "TRACEON/x.bru"),
+    list: async () => [{ collection: "TRACEON", path: "x.bru", method: "GET", name: "x" }],
   };
   try {
     calls.approvals.length = 0;
@@ -315,14 +315,14 @@ test("AP: outside the app asks first, save_request writes through the host", asy
     assert.equal((await call("send_request", { method: "GET", url: "/api/todos", assertions: ["nope"] })).isError, true);
 
     calls.approvals.length = 0;
-    assert.match((await call("save_request", { name: "List todos", method: "get", url: "{{baseUrl}}/api/todos", folder: "todos" })).text, /Saved GET List todos as Shrike\/x\.bru/);
+    assert.match((await call("save_request", { name: "List todos", method: "get", url: "{{baseUrl}}/api/todos", folder: "todos" })).text, /Saved GET List todos as TRACEON\/x\.bru/);
     assert.equal(calls.approvals.length, 0);
     assert.deepEqual(saved[0], { name: "List todos", url: "{{baseUrl}}/api/todos", folder: "todos" });
     approve = false;
     assert.equal((await call("save_request", { name: "Prod", method: "GET", url: "https://prod.example.com/x" })).isError, true);
     assert.equal(saved.length, 1);
     assert.equal((await call("save_request", { name: "Up", method: "GET", url: "/x", folder: "../up" })).isError, true);
-    assert.match((await call("list_requests")).text, /GET x {2}\(Shrike: x\.bru\)/);
+    assert.match((await call("list_requests")).text, /GET x {2}\(TRACEON: x\.bru\)/);
   } finally {
     approve = true;
     delete host.api;
@@ -355,7 +355,7 @@ test("propose_patch and report_findings go through the host", async () => {
   const files = [{ path: "server/todos.controller.ts", edits: [{ oldText: "req.body.user", newText: "req.body.userId" }] }];
   const ok = await call("propose_patch", { files, rationale: "Read the field the frontend sends." });
   assert.match(ok.text, /Patch p1 applied.*run_scenario/);
-  assert.deepEqual(calls.patches.at(-1), { files, rationale: "Read the field the frontend sends.", from: "Shrike agent" });
+  assert.deepEqual(calls.patches.at(-1), { files, rationale: "Read the field the frontend sends.", from: "TRACEON agent" });
 
   patchDecision = "rejected";
   assert.match((await call("propose_patch", { files, rationale: "x" })).text, /Patch p1 rejected/);
@@ -438,7 +438,7 @@ test("propose_patch rejected with diff comments asks for a revision", async () =
   feedback = undefined;
 });
 
-test("watched-by: external clients' reads are reported with their name, Shrike's own are not", async () => {
+test("watched-by: external clients' reads are reported with their name, TRACEON's own are not", async () => {
   calls.watches.length = 0;
   await call("get_action", { actionId: ROOT_ID });
   assert.deepEqual(calls.watches, []); // the default test client is internal
@@ -474,7 +474,7 @@ test("self_review (RL5): no results returns the checklist, results go to the hos
   await s.close();
 });
 
-test("an outside client's patch names it; Shrike's own says Shrike agent", async () => {
+test("an outside client's patch names it; TRACEON's own says TRACEON agent", async () => {
   patchDecision = "applied";
   const ext = await connect("Cursor", false);
   try {
@@ -508,7 +508,7 @@ test("a saved port and token are reused; a taken port falls back; rotating cuts 
   await c.connect(new StreamableHTTPClientTransport(new URL(live.url), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
   await c.listTools();
   assert.ok(seen.length >= 2 && seen.every((n) => n === "claude-code"), seen.join());
-  // A Shrike agent run in flight uses the internal token: a token reset must not cut it off.
+  // A TRACEON agent run in flight uses the internal token: a token reset must not cut it off.
   const run = new Client({ name: "run", version: "0" });
   await run.connect(new StreamableHTTPClientTransport(new URL(live.url), { requestInit: { headers: { Authorization: `Bearer ${live.internalToken}`, [INTERNAL_HEADER]: "1" } } }));
 

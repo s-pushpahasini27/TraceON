@@ -14,7 +14,7 @@ import { RoutesPage } from "./RoutesPage.tsx";
 import "./api.css";
 import { keys } from "../lib/platform.ts";
 
-// AP: the API client. Bruno's layout (tree | tabs, URL bar, request | response) in Shrike's glass.
+// AP: the API client. Bruno's layout (tree | tabs, URL bar, request | response) in TRACEON's glass.
 // Under 980px wide the tree floats over (closed until asked); under 700px the response sits under the request.
 
 function EnvPicker() {
@@ -144,7 +144,7 @@ export function ApiClient({ docked }: { docked?: boolean }) {
       else if (k === "e") run(() => useApi.setState({ dialog: "env" }));
       else if (k === "w" && id) run(() => s.close(id));
     };
-    // main turns ⌘W into this event, so it closes a tab instead of the window (which would quit Shrike)
+    // main turns ⌘W into this event, so it closes a tab instead of the window (which would quit TRACEON)
     const off = api()?.on?.("shortcut", (p) => {
       const id = useApi.getState().active;
       if (p === "close-tab" && owns.current && id) useApi.getState().close(id);

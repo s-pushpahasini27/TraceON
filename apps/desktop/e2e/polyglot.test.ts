@@ -18,7 +18,7 @@ const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations
 
 test("polyglot: one trip from the click through Express into the Python service, snapped at the Python line", { timeout: 300_000, skip: !ready && "needs fixtures/polyglot node_modules and pricing/.venv (see its README)" }, async () => {
   assert.equal(listening(PORTS), "", "polyglot ports must be free");
-  // A copy under the temp dir: Shrike refuses to run anything under a .claude folder, and worktrees live in one.
+  // A copy under the temp dir: TRACEON refuses to run anything under a .claude folder, and worktrees live in one.
   const dir = fixtureCopy("polyglot");
   const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: dir });
   try {

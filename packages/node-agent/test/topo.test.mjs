@@ -66,7 +66,7 @@ function startRedis() {
   return listen(server).then((port) => ({ server, port, store }));
 }
 
-// Stands in for Stripe: a host Shrike doesn't instrument.
+// Stands in for Stripe: a host TRACEON doesn't instrument.
 function startStripe() {
   const seen = [];
   const server = http.createServer((req, res) => {

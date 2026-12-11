@@ -10,7 +10,7 @@ import { INTERNAL_HEADER, startMcpServer } from "../src/index.ts";
 
 const DRIVE = ["open_project", "run_app", "stop_app", "list_trips", "focus_trip", "list_flows", "record_flow", "run_flow", "open_file", "ask_agent"];
 
-test("B5: outside clients can drive Shrike; Shrike's own brain never sees these tools", async () => {
+test("B5: outside clients can drive TRACEON; TRACEON's own brain never sees these tools", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-drive-"));
   await fs.writeFile(path.join(root, "app.ts"), "x");
   const did: string[] = [];
@@ -106,7 +106,7 @@ test("#53: a live site is read-only, with one card per path or scenario, and per
     assert.equal(asked.length, 1, "a GET asks once per path");
     const post = await call("send_request", { method: "POST", url: "https://demo.example.com/api/x", body: "{}" });
     assert.equal(post.isError, true);
-    assert.match(post.text, /This is your live site\. Shrike won't change live data/);
+    assert.match(post.text, /This is your live site\. TRACEON won't change live data/);
     assert.equal(asked.length, 1, "a data-changing request is refused with no card");
     await call("send_request", { method: "GET", url: "/api/y" });
     assert.equal(did.at(-1), "GET https://demo.example.com/api/y", "a relative path goes to the live origin");

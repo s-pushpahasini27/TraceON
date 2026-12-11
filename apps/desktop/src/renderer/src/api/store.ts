@@ -420,7 +420,7 @@ export function openInClient(req: Req, o?: { resendOf?: string }): void {
   showClient();
 }
 
-/** Every HTTP call Shrike captured, oldest first (redacted at ingest). */
+/** Every HTTP call TRACEON captured, oldest first (redacted at ingest). */
 export function capturedCalls(byId: Record<string, ActionView>, order: string[]): Captured[] {
   const out: (Captured & { at: number })[] = [];
   for (const id of order) {

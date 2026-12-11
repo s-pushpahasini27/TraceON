@@ -28,7 +28,7 @@ export async function openInEditor(file: string, line: number): Promise<void> {
   else toast(r.error ?? "Couldn't open your editor", "error");
 }
 
-/** E: open the focused step's file inside Shrike. */
+/** E: open the focused step's file inside TRACEON. */
 export function openFocusedFile(): void {
   const { focus } = useThread.getState();
   const view = focus.actionId ? useActions.getState().byId[focus.actionId] : undefined;

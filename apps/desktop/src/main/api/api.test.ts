@@ -81,7 +81,7 @@ test("yaml: OpenCollection fixtures round-trip and edits keep unknown keys", () 
   assert.deepEqual(r.vars.post, [{ name: "userId", value: "res.body.id", enabled: true }]);
   assert.match(r.scripts.post!, /setVar/);
   const out = requestToOc({ ...r, url: "{{baseUrl}}/api/v2/users" }, src);
-  assert.match(out, /type: oauth2/); // auth Shrike can't send is kept
+  assert.match(out, /type: oauth2/); // auth TRACEON can't send is kept
   assert.match(out, /method: post/); // untouched values keep their spelling
   assert.equal(ocToRequest(out).url, "{{baseUrl}}/api/v2/users");
   assert.deepEqual({ ...ocToRequest(out), url: r.url }, r);

@@ -38,7 +38,7 @@ export function userPath(os: Os = process.platform, env: NodeJS.ProcessEnv = pro
 /** `first`'s entries, then the rest of `rest` (no repeats). */
 export const mergePath = (first: string, rest = "", sep = delimiter): string => [...new Set([...first.split(sep), ...rest.split(sep)].filter(Boolean))].join(sep);
 
-/** Every tool Shrike runs (dev commands, git, gh, claude) then finds what the user's terminal finds, even when Shrike was opened from Finder. */
+/** Every tool TRACEON runs (dev commands, git, gh, claude) then finds what the user's terminal finds, even when TRACEON was opened from Finder. */
 export async function adoptUserPath(): Promise<void> {
   const p = await userPath();
   // ponytail: a login shell later puts the system folders back in front (path_helper), so a Homebrew Node can win over nvm's. Upgrade: run commands with -c and this PATH.

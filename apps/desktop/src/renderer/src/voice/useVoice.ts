@@ -17,7 +17,7 @@ const FINAL_WAIT_MS = 1500; // the final lands ~140ms after release; this only c
 const LINE_MS = 3500; // the strip stays this long after the last change
 const MISS_MS = 9000; // a miss keeps its chips up longer: never a dead end
 const HANDS_FIRST_ID = 1_000_000; // the helper numbers hands-free turns from here
-const BLUR_OFF_MS = 10 * 60_000; // hands-free turns off when Shrike has been in the background this long
+const BLUR_OFF_MS = 10 * 60_000; // hands-free turns off when TRACEON has been in the background this long
 const THINK_MS = 250; // the sweep only shows when the result is slow; a ~140ms final never flashes it
 const MIC_MS = 2500; // hands-free with no level from the helper by then: the mic isn't open, so the orb mustn't say it is
 

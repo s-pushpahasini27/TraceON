@@ -25,7 +25,7 @@ test("X5 context map from a recorded run: first turn split, deltas per tool and 
   assert.ok(last);
   const seg = (kind: string, label?: string) => last!.segments.find((s) => s.kind === kind && (!label || s.label === label));
 
-  // first turn: 3 + 6000 + 0 prompt tokens, split by char/4 for what Shrike knows, the rest is instructions
+  // first turn: 3 + 6000 + 0 prompt tokens, split by char/4 for what TRACEON knows, the rest is instructions
   const first = ["question", "context", "memory", "instructions"].map((k) => seg(k)!);
   assert.equal(first.reduce((a, s) => a + s.tokens, 0), 6003);
   assert.equal(seg("question")!.tokens, Math.ceil("Why does Add Todo fail?".length / 4));

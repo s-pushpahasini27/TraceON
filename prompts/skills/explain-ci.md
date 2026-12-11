@@ -6,7 +6,7 @@ kind: git
 
 # Explain a failing check
 
-1. Read the failing lines Shrike pulled out of the check's log.
+1. Read the failing lines TRACEON pulled out of the check's log.
 2. Find the first real error, not the last line that gave up.
 3. Open the file and line it points to with read_file, and the test or step that failed.
 4. Explain the cause in one or two plain sentences with report_findings, citing the file and line.

@@ -1,4 +1,4 @@
-// Shrike design tokens. Single source for the renderer (CSS variables) and the 3D scene (three.js colours).
+// TRACEON design tokens. Single source for the renderer (CSS variables) and the 3D scene (three.js colours).
 // Catalogue and usage: design-system/README.md. Visual specimen: design-system/specimen.html
 
 export const color = {
@@ -156,7 +156,7 @@ export const mcpGlyph = {
 } as const;
 // Colour names (keys of `color`), so the DOM can use cssColor and follow the theme.
 export const mcp = {
-  tone: "teal", // MCP6: a call to one of the user's own servers (Shrike's own tools stay violet)
+  tone: "teal", // MCP6: a call to one of the user's own servers (TRACEON's own tools stay violet)
   dot: 7, // MCP2 status dot: ok, fail, slow pulsing while checking, inkFaint not checked or off
   source: { "claude-user": "amber", "claude-project": "amber", "claude-local": "amber", "shrike-personal": "ink", "shrike-project": "cyan" }, // MCP2 source tag borders, like S1/S2
 } as const satisfies { tone: keyof typeof color; dot: number; source: Record<string, keyof typeof color> };

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title>How Shrike works: two small recorders in your app send events to Shrike, which joins them into one trip per click, strips secrets, stores it in .shrike/ and serves it to you and to your agent over MCP. Code changes go back only as a diff you approve.</title>
+  <title>How TRACEON works: two small recorders in your app send events to TRACEON, which joins them into one trip per click, strips secrets, stores it in .shrike/ and serves it to you and to your agent over MCP. Code changes go back only as a diff you approve.</title>
   <defs>
     <radialGradient id="bg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#0A1633"/><stop offset="1" stop-color="#02040A"/></radialGradient>
     <linearGradient id="spec" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset=".5" stop-color="#2F7BFF"/><stop offset="1" stop-color="#3FE7FF"/></linearGradient>
@@ -92,7 +92,7 @@
   <rect x="40" y="500" width="1120" height="68" rx="14" fill="rgba(56,242,160,.06)" stroke="rgba(56,242,160,.4)"/>
   <circle cx="72" cy="534" r="7" fill="none" stroke="#38F2A0" stroke-width="2.5"/>
   <text class="t" x="92" y="530">You approve every change</text>
-  <text class="s" x="92" y="552">Agents never write files. A diff waits for your click, then Shrike applies it and replays the click to prove the fix.</text>
+  <text class="s" x="92" y="552">Agents never write files. A diff waits for your click, then TRACEON applies it and replays the click to prove the fix.</text>
   <path d="M1030 468 V496" stroke="#38F2A0" stroke-width="2" marker-end="url(#g)"/>
   <path d="M190 496 V472" stroke="#38F2A0" stroke-width="2" marker-end="url(#g)"/>
 </svg>

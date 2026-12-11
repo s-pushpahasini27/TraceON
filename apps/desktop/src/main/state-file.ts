@@ -3,14 +3,14 @@ import { constants, copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, w
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 
-// Shrike's own JSON state (userData, a project's .shrike). No Electron imports, so node:test drives it.
+// TRACEON's own JSON state (userData, a project's .shrike). No Electron imports, so node:test drives it.
 
 /** Copies a damaged file to <file>.broken-<hash> before a fallback can be saved over it. Same damage, same name: one copy, never an older one overwritten. */
 export function keepBroken(file: string, text: string): void {
   const to = `${file}.broken-${createHash("sha1").update(text).digest("hex").slice(0, 8)}`;
   try {
     copyFileSync(file, to, constants.COPYFILE_EXCL);
-    console.warn(`[shrike] ${file} couldn't be read, so TRACEON kept a copy at ${to} and started it fresh.`);
+    console.warn(`[traceon] ${file} couldn't be read, so TRACEON kept a copy at ${to} and started it fresh.`);
   } catch {}
 }
 

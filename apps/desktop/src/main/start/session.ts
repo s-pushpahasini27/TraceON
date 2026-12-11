@@ -16,7 +16,7 @@ import { missingFrom } from "./tools.ts";
 import type { Recipe } from "./recipes.ts";
 import { proposeLesson, runSkillId, runSkillPath, saveRunSkill, type SaveResult } from "./runskill.ts";
 
-// R1–R8: one start, driven by Claude. This is what Shrike's start tools do; Shrike runs every command itself.
+// R1–R8: one start, driven by Claude. This is what TRACEON's start tools do; TRACEON runs every command itself.
 
 type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
 export type StartRunner = Pick<Runner, "startService" | "stopService" | "services" | "serviceTail" | "markService" | "markRunning" | "markFailed"> & Partial<Pick<Runner, "offsetFor">>;
@@ -494,7 +494,7 @@ export class StartSession implements StartHost {
     if (p.url) p = { url: this.here(p.url) };
     if (p.url) checkLocalUrl(p.url);
     const services = this.d.runner.services();
-    const down = services.filter((s) => s.state === "error"); // a "stopped" service exited cleanly or was stopped by Shrike
+    const down = services.filter((s) => s.state === "error"); // a "stopped" service exited cleanly or was stopped by TRACEON
     const live = services.filter((s) => s.state === "starting" || s.state === "running");
     const open = this.quest.unfinished(["skill"]).filter((s) => !(s.state === "running" && s.service && live.some((x) => x.name === s.service)));
     const problems = [

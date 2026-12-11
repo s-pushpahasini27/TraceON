@@ -225,9 +225,9 @@ test("reliability: every way a Claude Code run can go wrong ends in one plain er
 
   // An older or newer CLI: flags it doesn't know, or output it no longer prints as stream-json.
   const flags = await runFake(`console.error("error: unknown option '--tools'"); process.exitCode = 1`);
-  assert.match(flags.steps[0]!.text, /doesn't accept what Shrike asks of it\. Update Claude Code/);
+  assert.match(flags.steps[0]!.text, /doesn't accept what TRACEON asks of it\. Update Claude Code/);
   const format = await runFake('console.log("Hello from a plain text run")');
-  assert.match(format.steps[0]!.text, /answered in a way Shrike can't read\. Update Claude Code/);
+  assert.match(format.steps[0]!.text, /answered in a way TRACEON can't read\. Update Claude Code/);
   // Crashed mid-run: in words, with a way on.
   const crash = await runFake('process.kill(process.pid, "SIGKILL")');
   assert.equal(crash.failed, true);

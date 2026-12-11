@@ -42,7 +42,7 @@ export const store = new Store({
     if (msg.source !== "server") return;
     lastHelloAt = Date.now();
     runner.setInstrumented(msg.place?.id, msg.url);
-    if (msg.url && !serverUrl && !project?.appUrl && !offset()) serverUrl = msg.url; // an API whose port Shrike couldn't guess: where it listened
+    if (msg.url && !serverUrl && !project?.appUrl && !offset()) serverUrl = msg.url; // an API whose port TRACEON couldn't guess: where it listened
     for (const w of helloWaiters) w();
   },
 });
@@ -72,7 +72,7 @@ function queueOutput(name: string | null, chunk: string): void {
   outTimer ??= setTimeout(() => {
     outTimer = undefined;
     for (const [p, { text, skipped }] of outBuf) {
-      const chunk = `${skipped ? `\r\n[shrike] Skipped ${Math.ceil(skipped / 1024)} KB of output to keep up.\r\n` : ""}${text}`;
+      const chunk = `${skipped ? `\r\n[traceon] Skipped ${Math.ceil(skipped / 1024)} KB of output to keep up.\r\n` : ""}${text}`;
       if (p === null) emit("run:output", chunk);
       else emit("process:output", { process: p, chunk });
     }
@@ -99,14 +99,14 @@ export const appView = new AppView({
   live: () => liveRun(),
   traceparent: () => !liveRun() || readConfig(project!.root).liveTraceparent === true, // #50: off on live origins unless the project turns it on
   bypassServiceWorker: () => liveRun() && readConfig(project!.root).liveServiceWorker !== true, // #55: on for live sites unless the project keeps the worker
-  // #55: the credentials go straight to Chromium, which keeps them in memory for this session; Shrike never stores them.
+  // #55: the credentials go straight to Chromium, which keeps them in memory for this session; TRACEON never stores them.
   onLogin: (host, realm) =>
     new Promise((resolve) => {
       const id = randomHex(8);
       logins.set(id, resolve);
       emit("live:login", { id, host, realm });
     }),
-  onNotice: (text) => (emit("live:notice", text), queueOutput(null, `\r\n[shrike] ${text}\r\n`)),
+  onNotice: (text) => (emit("live:notice", text), queueOutput(null, `\r\n[traceon] ${text}\r\n`)),
   rightSession: (guest) => guest.session === session.fromPartition(appPartition()),
   onMessage: (msg) => store.handle(msg),
   onWarning: (text) => queueOutput(null, text),
@@ -204,7 +204,7 @@ export function run(): Promise<RunStatus> {
       return runner.startLive(live);
     }
     if (runner.status.state !== "starting" && runner.status.state !== "running") {
-      // A server we didn't start would answer instead of ours, and Shrike would see none of it.
+      // A server we didn't start would answer instead of ours, and TRACEON would see none of it.
       const taken = await portTaken([shiftUrl(p.appUrl, offset()), apiUrl()]);
       if (taken) return runner.refuse(`Port ${new URL(taken).port || new URL(taken).host} is already in use by another program, so TRACEON can't see your app there. Stop that program, then press Run again.`);
     }

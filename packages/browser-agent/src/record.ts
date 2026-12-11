@@ -3,7 +3,7 @@ import { send } from "./emit.ts";
 import { accessibleName } from "./names.ts";
 import { pointing } from "./point.ts";
 
-// B1: while Shrike records a flow, report the user's clicks and typing as replayable steps.
+// B1: while TRACEON records a flow, report the user's clicks and typing as replayable steps.
 // Navigation is noticed by main (each page load says hello), so it isn't reported here.
 
 let on = false;

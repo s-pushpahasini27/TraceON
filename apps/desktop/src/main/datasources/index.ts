@@ -1,6 +1,6 @@
 // Look inside (docs/13 DB): read a database lane straight from main, with the project's own connection settings,
 // when no node-agent holds it (Python/Go backends, an app that isn't running, drivers node-agent only watches).
-// Read-only per engine, timeouts everywhere, and it runs in Shrike's process, so it never makes trip events.
+// Read-only per engine, timeouts everywhere, and it runs in TRACEON's process, so it never makes trip events.
 import { sep } from "node:path";
 import type { InspectRequest, InspectResult } from "@shrike/schema";
 import { discover, sourcePath, isLocal, normHost, type Engine, type Source } from "./discover.ts";
@@ -108,7 +108,7 @@ export function plainError(e: unknown, s: Source): Error {
   return new Error(safe.replace(/\b[a-z][\w+.-]*:\/\/[^\s'"]+/gi, "[connection settings]").slice(0, 300));
 }
 
-/** A read from the project's own settings, or undefined when Shrike knows no way in for this lane. */
+/** A read from the project's own settings, or undefined when TRACEON knows no way in for this lane. */
 export function directInspect(root: string, req: InspectRequest, sources = sourcesFor(root)): Promise<InspectResult> | undefined {
   const hit = pick(req.placeId, sources);
   if (!hit) return undefined;

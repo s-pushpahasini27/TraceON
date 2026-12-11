@@ -4,7 +4,7 @@ TRACEON is an execution tracing and debugging application for understanding what
 
 The Electron desktop app records local projects and external websites. A paired web inspector displays the same recordings through a local bridge. Google Gemini analyzes approved, masked evidence and can prepare source changes in a separate local workspace for testing and review.
 
-[Running and deployment guide](TRACEON.md) ·
+[Running and deployment guide](TRACEON.md)
 
 ## What you can do
 

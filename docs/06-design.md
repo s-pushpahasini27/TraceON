@@ -4,7 +4,7 @@ Visual language: [`design-system/`](../design-system/README.md) (tokens, compone
 
 ## Why not a 3D world
 
-A free 3D camera (orbit, pan, dolly) is the native interface of 3D modelling software. It gives six degrees of freedom to someone with two questions, and every extra degree is a way to get lost. Code is text, and text is only readable face-on, so tilting it costs the one thing we can't spend. **Shrike has no user-controlled camera.** Depth is used only for focus and transitions.
+A free 3D camera (orbit, pan, dolly) is the native interface of 3D modelling software. It gives six degrees of freedom to someone with two questions, and every extra degree is a way to get lost. Code is text, and text is only readable face-on, so tilting it costs the one thing we can't spend. **TRACEON has no user-controlled camera.** Depth is used only for focus and transitions.
 
 ## First principles
 
@@ -95,7 +95,7 @@ Long trips stay readable: plumbing (framework code, repeated helpers) collapses 
 - Conversation (Q2, the speech-bubble button on the composer): this worktree's asks and the agent's answers, oldest first, steps folded, branches marked with their colour and a Show button.
 - Appearance (Z7, palette button in the top bar and on the welcome screen, Z8): six themes (Abyss, Void, Tokyo, Mocha, Daylight, High contrast) and Match system. A theme swaps the design tokens at the root, so everything follows, including code colours and the macOS window chrome. The user's app and mockups keep their own look.
 - E opens the focused station's file:line in the user's own editor.
-- REC exports the trip as a 9:16 or 16:9 clip: M1 → M2 → M3 → M4 with captions (and M8 if a fix follows). Four lanes in a portrait frame fit naturally. A live trip's clip masks its values and leaves out the page screenshot; the menu shows a preview frame and a Show the page box (LV3, #52). Save card in the same menu makes the still image people post: the trip verdict big, the trip drawn small, time, steps and rows, and a github.com/SumantxD/shrike footer, at 1200x630 or 1080x1350, copied and saved as a PNG; local vs live gets both trips with both numbers. Cards are shapes only (no values or query strings) unless Show values on the card is ticked, and a live trip stays masked either way (LV4, #64).
+- REC exports the trip as a 9:16 or 16:9 clip: M1 → M2 → M3 → M4 with captions (and M8 if a fix follows). Four lanes in a portrait frame fit naturally. A live trip's clip masks its values and leaves out the page screenshot; the menu shows a preview frame and a Show the page box (LV3, #52). Save card in the same menu makes the still image people post: the trip verdict big, the trip drawn small, time, steps and rows, and a github.com/s-pushpahasini27/TraceON footer, at 1200x630 or 1080x1350, copied and saved as a PNG; local vs live gets both trips with both numbers. Cards are shapes only (no values or query strings) unless Show values on the card is ticked, and a live trip stays masked either way (LV4, #64).
 - Copy in every trip header puts the trip on the clipboard as a few plain lines: the title, the verdict and time, the returned line, then one numbered line per station with the broken one marked (#82). Only values the Thread already draws, so nothing new passes redaction, and a live trip's values are masked as on cards (#52). A toast says it copied; a failed copy says it couldn't.
 
 ## Keyboard

@@ -62,7 +62,7 @@ export async function detectBrains(): Promise<BrainInfo[]> {
 
 }
 
-// MCP6: the servers a run gets (Claude Code's and Shrike's own, this project's switches), set by ipc.ts
+// MCP6: the servers a run gets (Claude Code's and TRACEON's own, this project's switches), set by ipc.ts
 let myMcp: ((root: string) => Promise<Record<string, Record<string, unknown>>>) | undefined;
 export const useMcpHub = (fn: typeof myMcp): void => void (myMcp = fn);
 
@@ -77,7 +77,7 @@ export function ensureMcp(): ReturnType<typeof startMcpServer> {
   return mcp;
 }
 
-// MCP9: outside clients by name and their last call, since Shrike opened.
+// MCP9: outside clients by name and their last call, since TRACEON opened.
 const mcpFile = () => join(app.getPath("userData"), "mcp.json");
 const clients = new Map<string, number>();
 let pushConnect: () => void = () => {};
@@ -111,7 +111,7 @@ export async function resetConnectToken(): Promise<ConnectInfo> {
 }
 void app.whenReady().then(() => ensureMcp());
 
-// Shrike's own runs get a server per folder whose tools refuse once another workspace is open (outside clients follow the open one).
+// TRACEON's own runs get a server per folder whose tools refuse once another workspace is open (outside clients follow the open one).
 const folderMcp = new Map<string, ReturnType<typeof startMcpServer>>();
 async function runMcp(root: string): Promise<{ url: string; token: string }> {
   let s = folderMcp.get(root);
@@ -135,7 +135,7 @@ async function skillsText(): Promise<string> {
   return (await listSkills()).map((s) => `  - ${s.id}: ${s.name}. ${s.when}`).join("\n");
 }
 
-/** A Shrike worktree by name (W1): its folder and its own MCP server, so patches land in that copy, not your checkout. */
+/** A TRACEON worktree by name (W1): its folder and its own MCP server, so patches land in that copy, not your checkout. */
 async function worktreeTarget(name: string): Promise<{ cwd: string; mcp: { url: string; token: string } } | undefined> {
   const w = (await listWorktrees()).find((x) => x.name === name || x.branch === name);
   if (!w) throw new Error(`There's no worktree called ${name}.`);

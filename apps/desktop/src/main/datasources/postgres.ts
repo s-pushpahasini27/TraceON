@@ -9,7 +9,7 @@ const like = (s: string) => `%${s.slice(0, 200).replace(/[\\%_]/g, "\\$&")}%`;
 // Schemas that belong to Postgres itself, or to Supabase's own services.
 const SYSTEM = /^(pg_.*|information_schema|auth|storage|realtime|_realtime|supabase_.*|extensions|graphql|graphql_public|vault|pgsodium.*|net|cron|_analytics|pgbouncer|drizzle)$/;
 
-// date, timestamp and timestamptz as the database prints them: a timestamp without a zone isn't shifted to Shrike's clock.
+// date, timestamp and timestamptz as the database prints them: a timestamp without a zone isn't shifted to TRACEON's clock.
 const AS_TEXT = new Set([1082, 1114, 1184]);
 const asStored = ((oid: number, format?: "text" | "binary") => (AS_TEXT.has(oid) ? (v: string) => v : pg.types.getTypeParser(oid, format as "text"))) as typeof pg.types.getTypeParser;
 

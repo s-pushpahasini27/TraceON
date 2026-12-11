@@ -9,7 +9,7 @@ Use the latest stable version of everything at the time each package is created,
 | Area | Choice | Why | Rejected |
 |---|---|---|---|
 | Language | TypeScript, `strict` | One language across desktop, agents, cloud | |
-| Runtime | Node 22.18+ for Shrike itself (user apps: Node 18.19+, database hooks 22.15+, see [14-compatibility.md](14-compatibility.md)) | `module.register`, stable `--import`, `AsyncLocalStorage` | |
+| Runtime | Node 22.18+ for TRACEON itself (user apps: Node 18.19+, database hooks 22.15+, see [14-compatibility.md](14-compatibility.md)) | `module.register`, stable `--import`, `AsyncLocalStorage` | |
 | Package manager | pnpm workspaces | Fast, strict, good monorepo support | npm, yarn |
 | Task runner | Turborepo | Cached builds across packages | Nx (heavier) |
 | Validation | zod | Runtime-checked contracts at every process boundary | io-ts |
@@ -60,7 +60,7 @@ Use the latest stable version of everything at the time each package is created,
 | Area | Choice | Why |
 |---|---|---|
 | Agent brains | Claude Code, Codex CLI, OpenCode as child processes, on the user's own subscription | No second AI bill; users already trust these agents |
-| Agent wiring | Each CLI gets Shrike's MCP server in its config; its built-in edit and shell tools are disabled | One tool surface, one approval gate, whatever the brain |
+| Agent wiring | Each CLI gets TRACEON's MCP server in its config; its built-in edit and shell tools are disabled | One tool surface, one approval gate, whatever the brain |
 | Streaming | Each CLI's JSON stream mode (e.g. Claude Code `--output-format stream-json`), normalised into `AgentStep`s | Live agent panel for every brain |
 | Built-in agent | `@anthropic-ai/sdk` tool-use loop, user's API key | For people with no agent CLI installed |
 | Built-in models | `claude-sonnet-5` default, `claude-opus-5-5` for "investigate deeper" | Speed vs depth |
@@ -71,12 +71,12 @@ Use the latest stable version of everything at the time each package is created,
 
 | Area | Choice | Why | Rejected |
 |---|---|---|---|
-| Speech to text | NVIDIA Nemotron 3.5 ASR Streaming 0.6B (OpenMDW-1.1), MLX INT5 (539 MB), 320 ms chunks, language hint, in the `ShrikeVoice.app` helper | The only open model that truly streams and is good at Hindi; final about 105 ms after release, 690 MB resident | whisper turbo (about 900 ms), Qwen3-ASR (can't force the language), Apple (no on-device Hindi; kept only as the English fallback while the model downloads) |
+| Speech to text | NVIDIA Nemotron 3.5 ASR Streaming 0.6B (OpenMDW-1.1), MLX INT5 (539 MB), 320 ms chunks, language hint, in the `TraceonVoice.app` helper | The only open model that truly streams and is good at Hindi; final about 105 ms after release, 690 MB resident | whisper turbo (about 900 ms), Qwen3-ASR (can't force the language), Apple (no on-device Hindi; kept only as the English fallback while the model downloads) |
 | ASR runtime | speech-swift (Apache-2.0, soniqo) on mlx-swift 0.31.6 (MIT), the four targets voice needs vendored in `native/voice/vendor/` | Won the bake-off: under the 1 GB memory gate with the best English and Hinglish; no Python, no server, same process as the mic | sherpa-onnx C API (2.0 GB resident), speech-swift Core ML INT8 (1.24 GB RSS, 17 s first load), FluidAudio (Hindi only at 560 ms chunks) |
 | Voice activity, end of turn | Silero VAD v6.2 (MIT) and Smart Turn v3.2 (BSD-2), Core ML, through the same speech-swift targets | Open, small (0.6 MB and 17 MB), Smart Turn kept every mid-sentence pause in the fixtures as one turn | TEN VAD and the LiveKit turn model (restrictive licences), Kyutai semantic VAD (English and French only) |
 | Understanding | Tier 0 and 1 grammar in TypeScript over the action registry; then a bundled planner | The grammar settles most commands in 0.1 ms with no model | An embedding tier (added nothing over going to the planner) |
 | Planner model | Qwen3 1.7B Q4_K_M GGUF (Apache-2.0, 1.1 GB), downloaded on first use with a sha256 check | Smallest model and quantisation that meets the gates (held-out 97%, p95 under 0.6 s) | Jev (no arguments or plans), sub-1B and Q4 Gemma 3 (collapse on tool calls) |
-| Planner runtime | node-llama-cpp (MIT, prebuilt Metal binaries) in an Electron `utilityProcess` | No native build, a crash can't take Shrike down, schema-forced JSON through its grammar | Ollama (users won't have it), a llama.cpp server binary |
+| Planner runtime | node-llama-cpp (MIT, prebuilt Metal binaries) in an Electron `utilityProcess` | No native build, a crash can't take TRACEON down, schema-forced JSON through its grammar | Ollama (users won't have it), a llama.cpp server binary |
 
 ### Cloud (`apps/cloud`) and site (`apps/site`)
 

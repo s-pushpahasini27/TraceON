@@ -18,7 +18,7 @@ const MAX_FILE_LINES = 400;
 class ToolError extends Error {}
 
 export interface ToolContext {
-  client?: string; // A11: name of an external MCP client; undefined for Shrike's own runs
+  client?: string; // A11: name of an external MCP client; undefined for TRACEON's own runs
   skillsDir?: string; // A4: prompts/skills (used when there is no skills host)
   skills?: SkillHost; // S1/S4: every source (built-in, project, personal, Claude Code), plus proposals
 }
@@ -310,7 +310,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
     async ({ url }) => {
       if (originOf(url, live()) === "live" && changesState(url)) {
         const u = new URL(url, "http://x");
-        await askOnce(`page ${url.startsWith("/") ? "" : u.origin}${u.pathname}`, `Open ${url} on your live site?`, "This path looks like it changes something (sign out, unsubscribe, delete). Shrike asks once per path on your live site.", `The user declined opening ${url}. Don't retry it; find another way or explain why it is needed.`);
+        await askOnce(`page ${url.startsWith("/") ? "" : u.origin}${u.pathname}`, `Open ${url} on your live site?`, "This path looks like it changes something (sign out, unsubscribe, delete). TRACEON asks once per path on your live site.", `The user declined opening ${url}. Don't retry it; find another way or explain why it is needed.`);
       }
       const { actionId } = await host.appNavigate(url);
       return (await waitText(actionId, `Opened ${url}`)).text;
@@ -431,7 +431,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
         const target = new URL(url, lv[0]);
         const where = `${target.origin}${target.pathname}`;
         const liveSpec = { ...spec, url: target.href };
-        await askOnce(`send ${where}`, `Send ${m} ${where} to your live site?`, reason ?? "Even a GET can change data on a live site (a sign out or unsubscribe link). Shrike asks once per path.", `The user declined ${m} ${url}. Don't retry it; find another way or explain why it is needed.`, { method: m, url: target.href });
+        await askOnce(`send ${where}`, `Send ${m} ${where} to your live site?`, reason ?? "Even a GET can change data on a live site (a sign out or unsubscribe link). TRACEON asks once per path.", `The user declined ${m} ${url}. Don't retry it; find another way or explain why it is needed.`, { method: m, url: target.href });
         return sentText(host.api ? await host.api.send(liveSpec, checks) : await host.sendRequest(liveSpec), m, url, true);
       }
       if (m !== "GET" && m !== "HEAD") {
@@ -575,7 +575,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
         if (LOCKFILES.has(path.posix.basename(rel))) throw new ToolError(`"${rel}" is a lockfile and can't be patched.`);
         checked.push({ path: rel, edits: f.edits });
       }
-      const { patchId, status, feedback } = await host.proposePatch(checked, rationale, ctx.client ?? "Shrike agent");
+      const { patchId, status, feedback } = await host.proposePatch(checked, rationale, ctx.client ?? "TRACEON agent");
       if (status === "applied") {
         return `Patch ${patchId} applied. The app is reloading. Re-run the same steps with run_scenario to verify the fix, then compare_actions with the earlier Action and say plainly whether it is fixed.`;
       }
@@ -623,7 +623,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
         options: z
           .array(
             z.object({
-              id: z.string().max(40).optional().describe("Your own key; echoed back. Shrike names the cards A, B, B1, B2+C"),
+              id: z.string().max(40).optional().describe("Your own key; echoed back. TRACEON names the cards A, B, B1, B2+C"),
               label: z.string().min(1).max(80),
               description: z.string().max(200).describe("One line: how this option differs"),
               mockupHtml: z.string().max(60_000).optional().describe("Self-contained HTML: inline CSS, no scripts, no external URLs (images as data: URIs)"),
@@ -677,7 +677,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
     );
     tool(
       "propose_quest",
-      "Propose the plan for a quest: a short title and 2 to 5 objectives in plain words, each with a doneWhen a user can click through. Waits for the user to approve it. Objectives are checked off by Shrike when their flow passes, never by you.",
+      "Propose the plan for a quest: a short title and 2 to 5 objectives in plain words, each with a doneWhen a user can click through. Waits for the user to approve it. Objectives are checked off by TRACEON when their flow passes, never by you.",
       {
         questId: z.string().regex(/^[0-9a-f]{8}$/).optional().describe("The quest id from the ask or list_quests"),
         title: z.string().min(1).max(80),
@@ -707,7 +707,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
     );
     tool(
       "link_flow",
-      "Link the flow that proves an objective: a saved flow by id or name, or new steps (saved as a flow named after it). Once it passes, Shrike checks the objective off.",
+      "Link the flow that proves an objective: a saved flow by id or name, or new steps (saved as a flow named after it). Once it passes, TRACEON checks the objective off.",
       {
         questId: z.string().regex(/^[0-9a-f]{8}$/),
         objectiveId: z.string().regex(/^o\d{1,3}$/),
@@ -750,7 +750,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
     );
   }
 
-  // CI3: runs only legs Shrike read from the CI config (or the project's CI lessons), through the guarded shell; it takes no command.
+  // CI3: runs only legs TRACEON read from the CI config (or the project's CI lessons), through the guarded shell; it takes no command.
   if (host.preflight) {
     const preflight = host.preflight;
     tool(
@@ -791,7 +791,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
 
   tool(
     "propose_skill_update",
-    "When you learned something that would have saved time (\"port 5173 is often taken, check it first\"), suggest one improvement to the playbook you used. It is a draft tied to this run: Shrike keeps it by itself once the playbook's \"Done when\" outcome is verified, and the skill file is untouched until then. Call it at most once per run.",
+    "When you learned something that would have saved time (\"port 5173 is often taken, check it first\"), suggest one improvement to the playbook you used. It is a draft tied to this run: TRACEON keeps it by itself once the playbook's \"Done when\" outcome is verified, and the skill file is untouched until then. Call it at most once per run.",
     {
       skillId: z.string().min(1).max(80).describe("Playbook id"),
       reason: z.string().min(1).max(200).describe('What you learned, one plain sentence, e.g. "Port 5173 is often taken, check it first"'),
@@ -822,7 +822,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
     },
   );
 
-  // B5: Shrike drivable, for outside clients only (flows engineer)
+  // B5: TRACEON drivable, for outside clients only (flows engineer)
   if (ctx.client && host.drive) registerDriveTools(tool, host, host.drive, safePath);
 }
 
@@ -911,7 +911,7 @@ function originOf(url: string, live: string[]): "local" | "live" {
   return "local";
 }
 
-const LIVE_WRITE = "This is your live site. Shrike won't change live data. Try it on your local app.";
+const LIVE_WRITE = "This is your live site. TRACEON won't change live data. Try it on your local app.";
 
 // #53: GETs that often change state. ponytail: a list can't catch every one; send_request's once-per-path card is the backstop.
 const STATE_PATH = /(?:^|[^a-z])(?:log[-_]?out|sign[-_]?out|unsubscribe|delete|cron|webhooks?)(?:$|[^a-z])/i;

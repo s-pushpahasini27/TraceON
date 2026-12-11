@@ -128,7 +128,7 @@ test("review lessons: mine, cluster, chips, Learn from this, the gate, self-chec
     await shot(app, "lessons-06-self-check", "rl");
     await win.keyboard.press("Escape");
 
-    // RL9: five reviewed PRs without it since Shrike learned it: [Lesson Mastered] and XP, once
+    // RL9: five reviewed PRs without it since TRACEON learned it: [Lesson Mastered] and XP, once
     const xp = await win.evaluate(() => window.shrike.getProgress().then((p) => p.xp));
     gh.stage(4);
     await refresh(win);

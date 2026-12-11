@@ -61,7 +61,7 @@ export function hookLibraries() {
       const result = nextResolve(specifier, context);
       const url = result?.url;
       if (!url || done.has(url)) return result;
-      // quietly() returns undefined when Shrike is busy; then a later resolve retries.
+      // quietly() returns undefined when TRACEON is busy; then a later resolve retries.
       if (url === "node:sqlite") {
         if (quietly(() => (patchSqlite(process.getBuiltinModule("node:sqlite")), true))) done.add(url);
       } else if (Object.hasOwn(PACKAGES, specifier) && url.startsWith("file:")) {

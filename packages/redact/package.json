@@ -2,10 +2,10 @@
   "name": "@shrike/redact",
   "version": "0.0.0",
   "license": "MIT",
-  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "maintainers": ["TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SumantxD/shrike.git",
+    "url": "https://github.com/s-pushpahasini27/TraceON.git",
     "directory": "packages/redact"
   },
   "private": true,

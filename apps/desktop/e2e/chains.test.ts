@@ -195,7 +195,7 @@ test("chains: up next survives a relaunch; a passed time and a run-gated item as
     await l.app.close();
     const f = join(data, "chains", readdirSync(join(data, "chains")).find((x) => x.endsWith(".json"))!);
     const saved = JSON.parse(readFileSync(f, "utf8")) as ChainsState;
-    for (const i of saved.items) if (i.when.on === "time") i.when.at = Date.now() - 2 * 3_600_000; // Shrike was closed past it
+    for (const i of saved.items) if (i.when.on === "time") i.when.at = Date.now() - 2 * 3_600_000; // TRACEON was closed past it
     writeFileSync(f, JSON.stringify(saved));
 
     l = await boot();

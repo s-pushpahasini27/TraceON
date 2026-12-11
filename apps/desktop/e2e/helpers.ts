@@ -226,20 +226,20 @@ export function fixtureCopy(name: string, o: { ports?: Record<number, number>; g
     writeFileSync(cfg, text);
   }
   if (o.git) {
-    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=Shrike e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd: dst, stdio: "pipe" });
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd: dst, stdio: "pipe" });
     writeFileSync(join(dst, ".gitignore"), `${existsSync(join(src, ".gitignore")) ? readFileSync(join(src, ".gitignore"), "utf8") : ""}\nnode_modules\n.data\n.shrike/issues\n`);
     git("init", "-q", "-b", "main");
     git("add", "-A");
     git("commit", "-q", "-m", "start");
   }
-  return realpathSync(dst); // Shrike opens the real path; macOS tmpdir is /var → /private/var
+  return realpathSync(dst); // TRACEON opens the real path; macOS tmpdir is /var → /private/var
 }
 
 /** Git in a test repo, with a fixed author. */
 export const gitIn = (cwd: string, ...args: string[]): string =>
-  execFileSync("git", ["-c", "user.name=Shrike e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+  execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
 
-/** An outside MCP client on Shrike's own server (what the owner's Claude Code would be), from <userData>/mcp.json. */
+/** An outside MCP client on TRACEON's own server (what the owner's Claude Code would be), from <userData>/mcp.json. */
 export async function mcpClient(app: ElectronApplication, name = "e2e") {
   const req = createRequire(join(repo, "packages/mcp-server/package.json"));
   const { Client } = req("@modelcontextprotocol/sdk/client/index.js");
@@ -271,7 +271,7 @@ export async function key(win: Page, k: string): Promise<void> {
   await sleep(200);
 }
 
-/** Every file under ~/.claude/skills with its mtime and size: Shrike only ever reads them. */
+/** Every file under ~/.claude/skills with its mtime and size: TRACEON only ever reads them. */
 export function claudeSkillsListing(): string {
   const dir = join(process.env.HOME ?? "", ".claude", "skills");
   if (!existsSync(dir)) return "";

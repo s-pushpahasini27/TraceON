@@ -1,4 +1,4 @@
-// W1–W5: git worktrees under <main>/.shrike/worktrees/<name>, on branch shrike/<name>. No Electron imports (tested with node:test).
+// W1–W5: git worktrees under <main>/.shrike/worktrees/<name>, on branch traceon/<name>. No Electron imports (tested with node:test).
 import { execFile } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -8,8 +8,8 @@ import { readJsonSync, writeAtomicSync } from "./state-file.ts";
 
 export const NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const STEP = 100; // W2: port offset between worktrees
-const NOT_SHRIKE = ":(glob,exclude)**/.shrike/**"; // Shrike's own state (flows, memory) is never part of a fix
-const IDENTITY = ["-c", "user.name=Shrike", "-c", "user.email=shrike@localhost", "-c", "commit.gpgsign=false"];
+const NOT_SHRIKE = ":(glob,exclude)**/.shrike/**"; // TRACEON's own state (flows, memory) is never part of a fix
+const IDENTITY = ["-c", "user.name=TRACEON", "-c", "user.email=traceon@localhost", "-c", "commit.gpgsign=false"];
 
 interface Meta {
   portOffset: number;
@@ -63,7 +63,7 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 export const worktreePath = (main: string, name: string) => join(main, ".shrike", "worktrees", name);
 
-/** Main first (as "main", offset 0), then Shrike's worktrees. Worktrees made outside Shrike are left out. */
+/** Main first (as "main", offset 0), then TRACEON's worktrees. Worktrees made outside TRACEON are left out. */
 export async function listWorktrees(main: string): Promise<Omit<Worktree, "current" | "running">[]> {
   const meta = await readMeta(main);
   const blocks = (await git(main, ["worktree", "list", "--porcelain"])).trim().split(/\n\n+/);
@@ -90,7 +90,7 @@ async function ensureExcluded(main: string): Promise<void> {
   const want = [".shrike/worktrees/", "node_modules"].filter((l) => !text.split("\n").includes(l));
   if (!want.length) return;
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${text}${text && !text.endsWith("\n") ? "\n" : ""}# Shrike worktrees (W1)\n${want.join("\n")}\n`);
+  writeFileSync(file, `${text}${text && !text.endsWith("\n") ? "\n" : ""}# TRACEON worktrees (W1)\n${want.join("\n")}\n`);
 }
 
 /**
@@ -141,7 +141,7 @@ async function create(main: string, name: string, note: string | undefined, port
   const used = Object.values(meta).map((m) => m.portOffset);
   if (opts.portOffset !== undefined && (opts.portOffset < 0 || [0, ...used].includes(opts.portOffset))) throw new Error(`Port offset +${opts.portOffset} is taken. Leave it empty and TRACEON picks a free one.`);
   await ensureExcluded(main);
-  const { args, created } = opts.branch ? await branchArgs(main, opts.branch, path) : opts.detach ? { args: ["--detach", path, "HEAD"] } : { args: ["-b", `shrike/${name}`, path, opts.base ?? "HEAD"], created: `shrike/${name}` };
+  const { args, created } = opts.branch ? await branchArgs(main, opts.branch, path) : opts.detach ? { args: ["--detach", path, "HEAD"] } : { args: ["-b", `traceon/${name}`, path, opts.base ?? "HEAD"], created: `traceon/${name}` };
   await git(main, ["worktree", "add", ...args]).catch((err: Error) => {
     const at = /(?:already checked out at|already used by worktree at) '([^']+)'/.exec(err.message)?.[1];
     throw new Error(at ? `${opts.branch} is already open in another workspace (${at}). Open that one instead.` : err.message);
@@ -249,7 +249,7 @@ export async function adoptFix(main: string, name: string, only?: string[]): Pro
   return (await git(main, ["apply", "--numstat", "-"], diff)).split("\n").filter(Boolean).map((l) => l.split("\t")[2]!);
 }
 
-/** Removes the folder and its shrike/<name> branch. Callers ask first when changedFiles isn't empty. */
+/** Removes the folder and its traceon/<name> branch. Callers ask first when changedFiles isn't empty. */
 export function removeWorktree(main: string, name: string): Promise<void> {
   return serial(() => remove(main, name));
 }
@@ -259,9 +259,10 @@ async function remove(main: string, name: string): Promise<void> {
   const meta = await readMeta(main);
   const path = worktreePath(main, name);
   if (!meta[name] && !existsSync(path)) throw new Error(`There's no worktree called ${name}.`); // a folder without metadata is a half-made one: remove it too
+  const branch = existsSync(path) ? (await git(path, ["branch", "--show-current"])).trim() : "";
   if (existsSync(path)) await git(main, ["worktree", "remove", "--force", path]);
   await git(main, ["worktree", "prune"]);
-  await git(main, ["branch", "-D", `shrike/${name}`]).catch(() => {});
+  if (branch === `traceon/${name}` || branch === `shrike/${name}`) await git(main, ["branch", "-D", branch]).catch(() => {});
   delete meta[name];
   await writeMeta(main, meta);
 }

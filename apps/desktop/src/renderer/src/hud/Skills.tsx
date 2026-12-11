@@ -33,7 +33,7 @@ const SOURCES = [
 type SourceId = (typeof SOURCES)[number]["id"];
 const inSource = (s: Skill, f: SourceId) => f === "all" || (f === "shrike" ? s.source !== "project" && s.source !== "claude" : s.source === f);
 
-/** S1: a summoned sheet (K). Your own skills first (this project, yours, Claude Code's), Shrike's built-in ones last. Esc closes (commands.ts). */
+/** S1: a summoned sheet (K). Your own skills first (this project, yours, Claude Code's), TRACEON's built-in ones last. Esc closes (commands.ts). */
 export function SkillShelf({ open, onClose }: { open: boolean; onClose(): void }) {
   const list = useSkills((s) => s.list);
   const offer = useSkills((s) => s.offer);

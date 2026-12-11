@@ -19,15 +19,16 @@ mkdir -p "$stage/extra/packages/node-agent" "$stage/extra/packages/browser-agent
 (cd "$repo" && pnpm --filter @shrike/browser-agent build)
 (cd "$desktop" && pnpm exec electron-vite build --outDir "$stage/out")
 cp -R "$desktop/resources" "$stage/resources"
+cp "$repo/docs/licenses/tracing-foundation.txt" "$stage/extra/tracing-foundation-license.txt"
 cat > "$stage/package.json" <<JSON
 {
-  "name": "shrike",
+  "name": "traceon",
   "productName": "TRACEON",
   "version": "$(node -p "require('$desktop/package.json').version")",
   "description": "The Agentic Debugging Environment",
-  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "author": "TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>",
   "license": "MIT",
-  "homepage": "https://github.com/SumantxD/shrike",
+  "homepage": "https://github.com/s-pushpahasini27/TraceON",
   "type": "module",
   "main": "out/main/index.js",
   "dependencies": {

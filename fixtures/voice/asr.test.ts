@@ -14,7 +14,7 @@ import { noiseWav } from "./eval.ts";
 //   node --test fixtures/voice/asr.test.ts          (SHRIKE_MODELS=<dir> for models outside the dev app's userData)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BIN = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/ShrikeVoice.app/Contents/MacOS/ShrikeVoice");
+const BIN = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const MODELS = process.env.SHRIKE_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
 const HINT: Record<string, string> = { en: "en", hi: "hi", hinglish: "hi", "hinglish-roman": "hi", es: "es", fr: "fr", de: "de", ja: "ja" };
 const GATES = { finalP50: 160, finalP95: 250, footprintMB: 1024, warmLoadMs: 1500, pauseP50: 300, idleCpu: 5, speakingCpu: 150 };

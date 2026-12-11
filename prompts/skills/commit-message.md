@@ -6,7 +6,7 @@ kind: git
 
 # Write a commit message
 
-You write the words. Shrike runs git itself, and only when the user presses Commit.
+You write the words. TRACEON runs git itself, and only when the user presses Commit.
 
 1. Read the files and the patch below. Describe only those. When nothing is staged, the list says so and the commit takes every change in it.
 2. Subject: one plain line, 72 characters or fewer, in the imperative ("Fix: Add Todo saves userId as a number"). Name the behaviour that changed, not the file.

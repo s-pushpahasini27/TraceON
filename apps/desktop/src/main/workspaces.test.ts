@@ -84,7 +84,7 @@ test("WS1/WS2: list, create from PR (fake gh) / branch / name, offsets, groups, 
 
   writeFileSync(join(main, "a.ts"), "export const a = 99; // wip\n");
   const nm = await ws.create({ project: main, from: { kind: "name", name: "Try Cents" }, base: "local-x", portOffset: 700 });
-  assert.deepEqual([nm.name, nm.branch, nm.portOffset, nm.changes], ["try-cents", "shrike/try-cents", 700, 0]);
+  assert.deepEqual([nm.name, nm.branch, nm.portOffset, nm.changes], ["try-cents", "traceon/try-cents", 700, 0]);
   assert.equal(await git(nm.path, ["show", "HEAD:a.ts"]), "export const a = 1;\n", "a base branch starts clean, without your wip");
   await assert.rejects(ws.create({ project: main, from: { kind: "name", name: "other" }, portOffset: 700 }), /taken/);
   await assert.rejects(ws.create({ project: main, from: { kind: "branch", branch: "feature/cart" } }), /feature\/cart is already open in feature-cart/);

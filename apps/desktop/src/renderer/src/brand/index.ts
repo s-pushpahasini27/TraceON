@@ -1,2 +1,2 @@
-export { ShrikeBust } from "./ShrikeBust.tsx";
-export { ShrikeEmblem } from "./ShrikeEmblem.tsx";
+export { TraceonBust } from "./TraceonBust.tsx";
+export { TraceonEmblem } from "./TraceonEmblem.tsx";

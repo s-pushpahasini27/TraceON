@@ -1,4 +1,4 @@
-# Master prompt: Shrike, the Agentic Debugging Environment
+# Master prompt: TRACEON, the Agentic Debugging Environment
 
 > Paste this into your coding agent as the project brief, from the repo root. It's the "why" and the "what". The "how" lives in `docs/`, and `CLAUDE.md` holds the working rules. Build one phase at a time using `prompts/build/phases.md`.
 
@@ -6,21 +6,21 @@
 
 ## The product in one sentence
 
-**The user clicks something in their app, and Shrike shows exactly what the app did (in order, as highlighted source code with timings and logs) while the user's own coding agent finds the broken line, explains it in plain English, fixes it after approval, and re-runs the flow to prove it works.**
+**The user clicks something in their app, and TRACEON shows exactly what the app did (in order, as highlighted source code with timings and logs) while the user's own coding agent finds the broken line, explains it in plain English, fixes it after approval, and re-runs the flow to prove it works.**
 
-Category: **ADE, Agentic Debugging Environment.** [Orca](https://github.com/stablyai/orca) is the ADE for building with coding agents; Shrike is the ADE for debugging what they built.
+Category: **ADE, Agentic Debugging Environment.** [Orca](https://github.com/stablyai/orca) is the ADE for building with coding agents; TRACEON is the ADE for debugging what they built.
 
 Tagline: **Your app, recorded. Your agent, with eyes.**
 
 ## Who it's for
 
-A **vibe coder**: they built a web app with Cursor, Claude Code, Lovable or Bolt and don't read code fluently. When it breaks, they don't know which file to open. Shrike answers that question, and their agent does the rest.
+A **vibe coder**: they built a web app with Cursor, Claude Code, Lovable or Bolt and don't read code fluently. When it breaks, they don't know which file to open. TRACEON answers that question, and their agent does the rest.
 
 ## The killer demo (this is the spec)
 
 A todo app with a planted bug: the backend reads `req.body.user`, the frontend sends `userId`.
 
-1. User opens the project in Shrike and presses **Run**. The app loads in Shrike's embedded browser.
+1. User opens the project in TRACEON and presses **Run**. The app loads in TRACEON's embedded browser.
 2. User clicks **Add Todo**. Nothing appears.
 3. The timeline shows:
 
@@ -45,7 +45,7 @@ If a decision doesn't make this demo better, faster or more reliable, defer it.
 
 ## Philosophy
 
-1. **Bring your own agent.** Shrike is the environment, not the model. It runs the coding agent the user already pays for, with Shrike's tools over MCP. A built-in agent using the user's own API key is the fallback.
+1. **Bring your own agent.** TRACEON is the environment, not the model. It runs the coding agent the user already pays for, with TRACEON's tools over MCP. A built-in agent using the user's own API key is the fallback.
 2. **Open source core (MIT), optional paid cloud.** Nobody lets a closed tool watch their app's traffic.
 3. **Local-first.** Code, recordings and secrets stay on the machine.
 4. **Agents are watched, not trusted.** Every step visible and linked to evidence; code changes only as approved diffs; every fix verified by a re-run.

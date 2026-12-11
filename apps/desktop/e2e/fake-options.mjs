@@ -1,5 +1,5 @@
 // M1–M5 for e2e (fake-claude.mjs hands goals that say "answer with ask_options" here): plays what Claude does for "Show me options",
-// for real over Shrike's MCP tools. Loads the skills, shows three header mockups, loops on every answer (more like this, change,
+// for real over TRACEON's MCP tools. Loads the skills, shows three header mockups, loops on every answer (more like this, change,
 // combine) until approve, builds the approved one with propose_patch, then drafts what it learned into design-taste.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";

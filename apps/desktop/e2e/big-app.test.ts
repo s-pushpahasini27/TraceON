@@ -34,7 +34,7 @@ test("big-app: one Place order click is a 60+ station trip across 30+ files that
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await win.getByRole("button", { name: "Open a folder" }).click();
 
-    // Setup lists every process, and the places Shrike expects: the queue, Stripe and email doubles from .shrike/config.json.
+    // Setup lists every process, and the places TRACEON expects: the queue, Stripe and email doubles from .shrike/config.json.
     const setup = win.getByRole("dialog", { name: "Set up big-app" });
     await setup.waitFor();
     const names = await setup.getByRole("textbox", { name: /^Name of process/ }).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));

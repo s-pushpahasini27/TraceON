@@ -5,7 +5,7 @@ import { frontMatter, whenOf } from "@shrike/mcp-server";
 
 // R1: known recipes first. Read-only: nothing here writes anywhere, least of all a .claude folder.
 // Order (best first):
-//   1. <project>/.shrike/skills/run-*.md          Shrike's own run skill (shrike-skill)
+//   1. <project>/.shrike/skills/run-*.md          TRACEON's own run skill (shrike-skill)
 //   2. ~/.shrike/skills/run-<project>.md           a personal one for this project (shrike-skill)
 //   3. <project>/.claude/skills/run-*, then other project skills about starting (project-skill)
 //   4. ~/.claude/skills matching the project's name, or a run-* skill naming its stack (claude-skill)
@@ -20,7 +20,7 @@ export interface Recipe {
   when: string;
   body: string;
   files?: string[]; // other files in the skill's folder (smoke.mjs), absolute
-  skillId?: string; // the Shrike skill id, for shrike-skill recipes
+  skillId?: string; // the TRACEON skill id, for shrike-skill recipes
 }
 
 export interface RecipeDirs {
@@ -48,7 +48,7 @@ const read = async (file: string): Promise<string | undefined> => {
 const words = (s: string) => s.toLowerCase().replace(/^@[^/]+\//, "").split(/[^a-z0-9]+/).filter((w) => w.length > 1);
 const slugOf = (s: string) => words(s).join("-");
 
-/** One skill file (Shrike or Claude Code format) as a recipe. */
+/** One skill file (TRACEON or Claude Code format) as a recipe. */
 async function skillRecipe(id: string, file: string, source: Recipe["source"], dir?: string): Promise<Recipe | undefined> {
   const text = await read(file);
   if (!text) return undefined;

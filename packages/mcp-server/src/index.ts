@@ -14,7 +14,7 @@ export { optionsReplyText } from "./options.ts"; // M1
 export { frontMatter, listSkills, OUTCOME, outcomeOf, parseSkill, skillSteps, whenOf, type SkillDoc, type SkillHost } from "./skills.ts";
 import type { SkillHost } from "./skills.ts";
 
-// Shrike's own brains send this header so their reads don't show as "watched by" (A11).
+// TRACEON's own brains send this header so their reads don't show as "watched by" (A11).
 export const INTERNAL_HEADER = "x-shrike-internal";
 
 const MAX_BODY = 4 * 1024 * 1024;
@@ -31,7 +31,7 @@ export interface McpServerOptions {
 export interface RunningMcpServer {
   url: string;
   readonly token: string; // what outside clients use
-  readonly internalToken: string; // Shrike's own brains: never rotated, so a token reset doesn't cut off a live run
+  readonly internalToken: string; // TRACEON's own brains: never rotated, so a token reset doesn't cut off a live run
   movedFrom?: number; // the asked-for port was taken
   rotateToken(): Promise<string>; // a fresh token; every session an outside client opened is closed
   close(): Promise<void>;
@@ -104,7 +104,7 @@ export async function startMcpServer(host: ShrikeHost, opts: McpServerOptions = 
       const client = internal ? undefined : String(info?.name || "An MCP client").replace(/[^\w .@-]/g, "").slice(0, 40) || "An MCP client";
       if (client) opts.onClient?.(client);
       registerTools(mcp, host, { client, skillsDir: opts.skillsDir, skills: opts.skills });
-      if (opts.start && internal) registerStartTools(mcp, opts.start); // only Shrike's own start agent
+      if (opts.start && internal) registerStartTools(mcp, opts.start); // only TRACEON's own start agent
       await mcp.connect(transport);
       await transport.handleRequest(req, res, body);
     } catch (err) {

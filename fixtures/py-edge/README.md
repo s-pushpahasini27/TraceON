@@ -20,7 +20,7 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-`sqlalchemy<2.1` keeps OpenTelemetry's SQLAlchemy instrumentation working (0.66b1 refuses 2.1); with it and the psycopg one both on, each query is traced twice and Shrike shows it once.
+`sqlalchemy<2.1` keeps OpenTelemetry's SQLAlchemy instrumentation working (0.66b1 refuses 2.1); with it and the psycopg one both on, each query is traced twice and TRACEON shows it once.
 
 ## Flows
 
@@ -34,4 +34,4 @@ Under `opentelemetry-instrument` (`.venv/bin/opentelemetry-instrument .venv/bin/
 
 ## Automated checks
 
-`apps/desktop/src/main/py-edge.test.ts` runs the app through Shrike's runner, ingest and store under python-agent and under `opentelemetry-instrument`, on Postgres in Docker (port 4623) or SQLite without it. `apps/desktop/e2e/py-edge.test.ts` drives the built app on a temp copy. Both skip without `app/.venv`.
+`apps/desktop/src/main/py-edge.test.ts` runs the app through TRACEON's runner, ingest and store under python-agent and under `opentelemetry-instrument`, on Postgres in Docker (port 4623) or SQLite without it. `apps/desktop/e2e/py-edge.test.ts` drives the built app on a temp copy. Both skip without `app/.venv`.

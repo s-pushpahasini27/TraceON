@@ -104,6 +104,7 @@ function portsOf(p: ProjectInfo): number[] {
 }
 
 export async function listWorktrees(): Promise<Worktree[]> {
+  if (project().liveUrl) return [];
   const root = project().root;
   const { main, sub } = await repo();
   const list = (await wt.listWorktrees(main)).map((w) => inSub(w, sub));

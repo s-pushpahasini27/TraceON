@@ -10,7 +10,7 @@ Every Run starts here. Lessons that hold across projects; each project's own run
 
 ## Find the recipe before you run anything
 
-1. A Shrike run skill or the project's own run skill (`.claude/skills/run-*`) beats everything: follow it exactly.
+1. A TRACEON run skill or the project's own run skill (`.claude/skills/run-*`) beats everything: follow it exactly.
 2. Else the README or CONTRIBUTING setup section, then the task runner (`justfile`, `Makefile`, `Taskfile.yml`, `package.json` scripts), then compose files, `flake.nix` / `.envrc` / `devbox.json`, `Procfile`, `pyproject.toml`, and the CI workflow (it starts the app from a clean machine, so it lists every prerequisite).
 3. A script called `dev:all`, `start` or `setup` may be an interactive menu. Read it before running it; run the pieces it calls instead.
 

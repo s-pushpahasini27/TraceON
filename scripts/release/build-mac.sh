@@ -5,7 +5,7 @@ set -eu
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 out=$(mkdir -p "${1:-$repo/release}" && cd "${1:-$repo/release}" && pwd)
 stage=$out/stage
-identity="Developer ID Application: Sumant Tirkey (ZK8UX8XUW9)"
+identity="${CSC_NAME:?Set CSC_NAME to your Developer ID Application signing identity}"
 desktop=$repo/apps/desktop
 dep() { node -p "require('$desktop/package.json').dependencies['$1']"; }
 
@@ -16,15 +16,16 @@ mkdir -p "$stage/extra/packages/node-agent" "$stage/extra/packages/browser-agent
 (cd "$repo" && pnpm --filter @shrike/browser-agent build)
 (cd "$desktop" && pnpm exec electron-vite build --outDir "$stage/out")
 cp -R "$desktop/resources" "$stage/resources"
+cp "$repo/docs/licenses/tracing-foundation.txt" "$stage/extra/tracing-foundation-license.txt"
 cat > "$stage/package.json" <<JSON
 {
-  "name": "shrike",
+  "name": "traceon",
   "productName": "TRACEON",
   "version": "$(node -p "require('$desktop/package.json').version")",
   "description": "The Agentic Debugging Environment",
-  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "author": "TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>",
   "license": "MIT",
-  "homepage": "https://github.com/SumantxD/shrike",
+  "homepage": "https://github.com/s-pushpahasini27/TraceON",
   "type": "module",
   "main": "out/main/index.js",
   "dependencies": {
@@ -47,10 +48,10 @@ cp -R "$repo/prompts/agent" "$repo/prompts/skills" "$repo/prompts/connect" "$sta
 rsync -a --exclude node_modules --exclude .data --exclude .shrike/issues --exclude '.shrike/skills' --exclude '.shrike/flows' --exclude '.shrike/worktrees' "$repo/fixtures/todo-app" "$stage/extra/fixtures/"
 (cd "$stage/extra/fixtures/todo-app" && npm install --no-package-lock --no-audit --no-fund --loglevel=error)
 
-# 3. ShrikeVoice.app: built here, then signed with the Developer ID, hardened runtime and the microphone entitlement.
+# 3. TraceonVoice.app: built here, then signed with the Developer ID, hardened runtime and the microphone entitlement.
 "$desktop/native/voice/build.sh"
-voice=$stage/extra/apps/desktop/native/voice/build/ShrikeVoice.app
-ditto "$desktop/native/voice/build/ShrikeVoice.app" "$voice"
+voice=$stage/extra/apps/desktop/native/voice/build/TraceonVoice.app
+ditto "$desktop/native/voice/build/TraceonVoice.app" "$voice"
 # MLX looks for mlx.metallib next to the binary: a symlink there keeps the kernels a sealed resource, not loose "code".
 mkdir -p "$voice/Contents/Resources"
 mv "$voice/Contents/MacOS/mlx.metallib" "$voice/Contents/Resources/"

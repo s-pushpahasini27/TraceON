@@ -1,11 +1,11 @@
 {
-  "name": "shrike",
+  "name": "traceon",
   "private": true,
-  "license": "SEE LICENSE IN docs/THIRD_PARTY_NOTICES.md",
-  "author": "Sumant Tirkey <st72365@gmail.com>",
+  "license": "SEE LICENSE IN docs/licenses/tracing-foundation.txt",
+  "maintainers": ["TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/SumantxD/shrike.git"
+    "url": "https://github.com/s-pushpahasini27/TraceON.git"
   },
   "type": "module",
   "engines": {

@@ -8,7 +8,7 @@ import { questDone } from "./progress.ts";
 import { readJson, writeAtomic as atomicWrite } from "./state-file.ts";
 
 // S1–S5: skills from four places, merged. Electron-free so it tests with node:test; ipc.ts calls configureSkills.
-//   builtin  prompts/skills/*.md            (ships with Shrike)
+//   builtin  prompts/skills/*.md            (ships with TRACEON)
 //   project  <project>/.shrike/skills/*.md   (wins over personal and builtin)
 //   personal ~/.shrike/skills/*.md           (also holds evolving copies of Claude skills: `from: claude`)
 //   claude   ~/.claude/skills/*/SKILL.md and ~/.claude/skills/*.md, read-only, only after the user says yes (S2)

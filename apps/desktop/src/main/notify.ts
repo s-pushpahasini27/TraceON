@@ -1,7 +1,7 @@
 import { BrowserWindow, Notification } from "electron";
 import { automated, headless } from "./headless.ts";
 
-// O9: a native notification only when Shrike isn't the window you're looking at.
+// O9: a native notification only when TRACEON isn't the window you're looking at.
 export function notify(title: string, body: string): void {
   const win = BrowserWindow.getAllWindows()[0];
   if (headless || automated || !win || win.isDestroyed() || (win.isFocused() && win.isVisible()) || !Notification.isSupported()) return;

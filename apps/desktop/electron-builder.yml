@@ -2,7 +2,6 @@
 # extra/ mirroring the repo layout that src/main/paths.ts reads under Resources) and points electron-builder at it.
 appId: dev.shrike.app
 productName: TRACEON
-copyright: Copyright (c) 2026 Sumant Tirkey
 files:
   - out/**
   - resources/icon.png
@@ -20,14 +19,13 @@ mac:
   target: [{ target: dmg, arch: [arm64] }]
   category: public.app-category.developer-tools
   icon: resources/icon.png
-  identity: "Sumant Tirkey (ZK8UX8XUW9)"
   hardenedRuntime: true
   gatekeeperAssess: false
   entitlements: resources/entitlements.mac.plist
   entitlementsInherit: resources/entitlements.mac.plist
   notarize: false
   # Signed by scripts/release/build-mac.sh with its own entitlements (microphone only); re-signing here would drop them.
-  signIgnore: ["ShrikeVoice\\.app"]
+  signIgnore: ["TraceonVoice\\.app"]
   extendInfo:
     NSMicrophoneUsageDescription: TRACEON listens while you hold Option Space or turn on hands-free, so you can drive it by voice. Audio stays on this Mac.
 dmg:
@@ -39,7 +37,7 @@ linux:
     - { target: deb, arch: [x64, arm64] }
   category: Development
   icon: resources/icon.png
-  maintainer: Sumant Tirkey <st72365@gmail.com>
+  maintainer: TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>
   synopsis: The Agentic Debugging Environment
 appImage:
   artifactName: TRACEON-${version}-${arch}.${ext}

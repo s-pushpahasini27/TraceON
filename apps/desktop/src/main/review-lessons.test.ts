@@ -140,7 +140,7 @@ test("mine, cluster, profile, the gate and mastery on one repo (fake gh, fake br
   assert.deepEqual(ana.concerns[0], { lessonId: "missing-loading-state", title: "Missing loading state", count: 4 });
   assert.match(ana.style[0]!, /W01/);
   assert.equal(v.burn.length, 6);
-  assert.match(t.asks[0]!, /## How Shrike clusters/);
+  assert.match(t.asks[0]!, /## How TRACEON clusters/);
   assert.match(t.asks[0]!, /fixed by a1b0000 "Add a spinner while todos load"\n {4}patch: .*Spinner/);
   const text = skillText(t.proj);
   assert.equal(version(t.proj), 1);
@@ -198,7 +198,7 @@ test("mine, cluster, profile, the gate and mastery on one repo (fake gh, fake br
   assert.equal(version(t.proj), 2);
   assert.ok((await listDrafts(t.dirs)).some((d) => d.status === "pending" && d.missed === "the same issue was flagged again"));
 
-  // RL9: five reviewed PRs without it after Shrike learned it: mastered once, and the draft is kept
+  // RL9: five reviewed PRs without it after TRACEON learned it: mastered once, and the draft is kept
   for (const k of [10, 11, 12, 13, 14]) t.nodes.push(clean(k, iso(k * 1000)));
   v = await t.svc.refresh();
   assert.deepEqual(t.mastered.sort(), ["clear-names", "missing-loading-state", "unvalidated-input"]);

@@ -89,9 +89,13 @@ export function Frame({ children }: { children: ReactNode }) {
   return <div className="app-bg flex h-full w-full flex-col px-3 pb-3">{children}</div>;
 }
 
-export function Shell() {
+function WorkspaceInput() {
   useKeyboard();
   useVoice();
+  return null;
+}
+
+export function Shell({ active = true }: { active?: boolean }) {
   useTrips();
   useAgentWalk();
   usePowerEvents();
@@ -104,6 +108,7 @@ export function Shell() {
 
   return (
     <Frame>
+      {active && <WorkspaceInput />}
       <TopBar />
       <SdlcRail />
       <div className="flex min-h-0 flex-1 pt-3">

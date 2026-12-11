@@ -7,7 +7,7 @@ import path from "node:path";
 import { checkMcpServer, claudeArgs, mcpPromptLine, readMyMcpServers, withMyMcp } from "../src/index.ts";
 import { toolUseStep } from "../src/steps.ts";
 
-test("B4: the user's MCP servers come from ~/.claude.json and .mcp.json, read-only, and join Shrike's", async () => {
+test("B4: the user's MCP servers come from ~/.claude.json and .mcp.json, read-only, and join TRACEON's", async () => {
   const home = mkdtempSync(path.join(os.tmpdir(), "shrike-home-"));
   const root = mkdtempSync(path.join(os.tmpdir(), "shrike-proj-"));
   const claudeJson = JSON.stringify({
@@ -26,7 +26,7 @@ test("B4: the user's MCP servers come from ~/.claude.json and .mcp.json, read-on
   const base = claudeArgs("goal", { url: "http://127.0.0.1:1/mcp", token: "tok" }, "sys");
   const { args, remove } = await withMyMcp(base, mine);
   const at = args.indexOf("--mcp-config");
-  assert.match(args[at + 1]!, /"shrike"/, "Shrike's own config stays first");
+  assert.match(args[at + 1]!, /"shrike"/, "TRACEON's own config stays first");
   const file = args[at + 2]!;
   assert.equal(statSync(file).mode & 0o777, 0o600);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(file, "utf8")).mcpServers).sort(), ["chrome-devtools", "pencil", "playwright"]);
@@ -36,7 +36,7 @@ test("B4: the user's MCP servers come from ~/.claude.json and .mcp.json, read-on
   await remove();
   assert.ok(!existsSync(file));
 
-  // Off, or nothing configured: Shrike's args unchanged.
+  // Off, or nothing configured: TRACEON's args unchanged.
   assert.deepEqual((await withMyMcp(base, {})).args, base);
 });
 

@@ -127,7 +127,7 @@ async function begin(): Promise<StartPlan> {
     outcome: (o) => skills.settleNow({ ...o, expect: "run" }, { ...skills.services.dirs(), project: project.root }),
   });
   session = s;
-  await adoptUserPath(); // Check again: a tool installed since Shrike opened counts
+  await adoptUserPath(); // Check again: a tool installed since TRACEON opened counts
   const tools = await checkTools(project.root, files);
   if (tools.length) s.quest.set({ tools });
   const blocking = tools.filter((t) => t.blocking);

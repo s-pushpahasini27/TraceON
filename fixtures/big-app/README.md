@@ -1,6 +1,6 @@
 # fixtures/big-app
 
-Bazaar, a marketplace split into twelve processes, to show Shrike on a large, complicated flow. One "Place order" click is a single trip through 8 services, 3 Postgres databases, an SQLite outbox, 3 LRU caches, a queue, and Stripe and email test doubles: about 75 named functions in about 50 files, timings from under 1ms to 1.2s. Vite 6 + React 18 page, Node 24 TypeScript services on `node:http` (type stripping, `node --watch`), the same dependencies as `fixtures/shop-app`.
+Bazaar, a marketplace split into twelve processes, to show TRACEON on a large, complicated flow. One "Place order" click is a single trip through 8 services, 3 Postgres databases, an SQLite outbox, 3 LRU caches, a queue, and Stripe and email test doubles: about 75 named functions in about 50 files, timings from under 1ms to 1.2s. Vite 6 + React 18 page, Node 24 TypeScript services on `node:http` (type stripping, `node --watch`), the same dependencies as `fixtures/shop-app`.
 
 | Process | Port | What it is | Places it shows |
 |---|---|---|---|
@@ -43,8 +43,8 @@ The per-line taxes are then 206 + 285 + 214 = 705 cents, the same tax the cart c
 
 ## Run
 
-Shrike starts the processes from `.shrike/config.json`. By hand: `npm run dev` (all of them at once) or `npm run dev:<name>` per terminal.
+TRACEON starts the processes from `.shrike/config.json`. By hand: `npm run dev` (all of them at once) or `npm run dev:<name>` per terminal.
 
-Ports follow env vars, with the table above as defaults: `WEB_PORT`, `GATEWAY_PORT`, `AUTH_PORT`, `CATALOG_PORT`, `SEARCH_PORT`, `CART_PORT`, `ORDERS_PORT`, `RECOMMENDATIONS_PORT`, `NOTIFICATIONS_PORT`, `QUEUE_PORT`, `STRIPE_PORT`, `EMAIL_PORT` (`services/shared/http.ts` and the Vite proxy follow them). Shrike sets them per worktree (W2), so two copies run side by side. `CRON_BOOT_DELAY_MS` moves the first reindex.
+Ports follow env vars, with the table above as defaults: `WEB_PORT`, `GATEWAY_PORT`, `AUTH_PORT`, `CATALOG_PORT`, `SEARCH_PORT`, `CART_PORT`, `ORDERS_PORT`, `RECOMMENDATIONS_PORT`, `NOTIFICATIONS_PORT`, `QUEUE_PORT`, `STRIPE_PORT`, `EMAIL_PORT` (`services/shared/http.ts` and the Vite proxy follow them). TRACEON sets them per worktree (W2), so two copies run side by side. `CRON_BOOT_DELAY_MS` moves the first reindex.
 
 The page signs in as the seeded demo shopper (`authorization: Bearer demo-token`).

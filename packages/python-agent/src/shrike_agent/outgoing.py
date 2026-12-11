@@ -16,7 +16,7 @@ LOOPBACK = {"127.0.0.1", "::1", "0.0.0.0", "::", "localhost"}
 READABLE = re.compile(r"json|text/(?!event-stream)|xml|x-www-form-urlencoded", re.I)
 KINDS = {"browser", "curl", "postman", "explorer", "agent", "cron", "test", "service", "other"}
 caller = None  # set by configure() in a SHRIKE_CALLER process
-ingest = None  # (host, port) of Shrike's ingest: the exporter's own posts are never calls
+ingest = None  # (host, port) of TRACEON's ingest: the exporter's own posts are never calls
 
 
 def configure(ingest_at):
@@ -199,7 +199,7 @@ def patch_http_client(client):
     def putrequest_(self, method, url, *args, **kwargs):
         finish(self)  # a call that never read its response
         result = putrequest(self, method, url, *args, **kwargs)
-        if not trace.busy():  # a call Shrike itself makes (a __repr__ inside quietly) is never a step
+        if not trace.busy():  # a call TRACEON itself makes (a __repr__ inside quietly) is never a step
             quietly(begin, self, method, url, sys._getframe(1))
         return result
 

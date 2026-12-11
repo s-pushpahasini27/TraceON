@@ -8,7 +8,7 @@ export default defineConfig({
   // of Babel gives exact lines; edits do a full reload instead of Fast Refresh.
   plugins: [react({ exclude: /\.tsx$/ })],
   server: {
-    port: Number(process.env.APP_PORT ?? 5173), // Shrike sets these per worktree (W2)
+    port: Number(process.env.APP_PORT ?? 5173), // TRACEON sets these per worktree (W2)
     strictPort: true,
     proxy: { "/api": `http://localhost:${process.env.SERVER_PORT ?? 3001}` },
   },

@@ -1,7 +1,7 @@
 import type { AgentRunInfo, ConnectInfo, McpCatalogEntry, McpHubState, McpServerView, ShrikeApi } from "@shrike/schema";
 import catalog from "../../../main/mcp-catalog.json";
 
-// MCP in the dev mock (renderer only): one of Claude Code's servers working, one of Shrike's needing a token, one from the repo to trust.
+// MCP in the dev mock (renderer only): one of Claude Code's servers working, one of TRACEON's needing a token, one from the repo to trust.
 
 const now = Date.now();
 let servers: McpServerView[] = [
@@ -56,7 +56,7 @@ const connectOf = (token: string, clients: ConnectInfo["clients"]): ConnectInfo 
   url: "http://127.0.0.1:47400/mcp",
   token,
   command: `claude mcp add --transport http --scope user shrike http://127.0.0.1:47400/mcp --header "Authorization: Bearer ${token}"`,
-  configCommand: "claude --mcp-config '/Users/you/Library/Application Support/Shrike/mcp.json'",
+  configCommand: "claude --mcp-config '/Users/you/Library/Application Support/TRACEON/mcp.json'",
   skill: "---\nname: shrike\ndescription: Debug a web app with TRACEON's recordings.\n---\n",
   settings: JSON.stringify({ permissions: { deny: ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"] } }, null, 2),
   clients,

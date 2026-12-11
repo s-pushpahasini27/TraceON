@@ -106,7 +106,7 @@ test("killer demo: click Add Todo, the trip snaps in DATABASE and dives into the
     await img.waitFor({ timeout: 10_000 });
     assert.ok(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 100), "the BEFORE shot is a real image");
 
-    // E opens the whole file inside Shrike, on the call line, with the bad value inline.
+    // E opens the whole file inside TRACEON, on the call line, with the bad value inline.
     await win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await key(win, "e");
     const fv = win.locator(".fv");

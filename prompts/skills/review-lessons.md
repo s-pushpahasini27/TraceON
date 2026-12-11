@@ -7,7 +7,7 @@ scope: project
 
 # Review lessons
 
-This repo has no lessons yet. Shrike learns them from your pull requests' review threads (the Lessons tab in the right dock). Once it has, this project's own `review-lessons` skill replaces this one, with a section per repeat issue and per reviewer.
+This repo has no lessons yet. TRACEON learns them from your pull requests' review threads (the Lessons tab in the right dock). Once it has, this project's own `review-lessons` skill replaces this one, with a section per repeat issue and per reviewer.
 
 1. Before you write code, read every lesson: how to spot it and how to fix it. Write the code so none of them come up.
 2. Before a pull request opens, call `self_review`. It gives you the lessons the likely reviewers care about and the files this branch changes.
@@ -15,9 +15,9 @@ This repo has no lessons yet. Shrike learns them from your pull requests' review
 4. Call `self_review` again with one result per lesson: found or not, fixed or not, and where.
 5. Follow each reviewer's conventions too (how they want names, tests, comments and PR descriptions).
 
-## How Shrike clusters
+## How TRACEON clusters
 
-Shrike's read-only brain call reads this section. You place review comments into lessons; Shrike counts everything else.
+TRACEON's read-only brain call reads this section. You place review comments into lessons; TRACEON counts everything else.
 
 - A lesson is a kind of issue reviewers flag again and again, not one comment. Group comments that would be fixed by the same habit ("Missing loading state", "Raw SQL in a migration without a reason", "Unbounded query with no limit").
 - Keep the ids of existing lessons and add new comments to them by id. Make a new lesson only for two or more alike comments, or for a comment marked LEARN (it always gets a lesson, alone if need be).

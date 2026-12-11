@@ -43,7 +43,7 @@ export function popupPolicy(url: string): { action: "deny" } | { action: "allow"
 /** #55: a live site's own session, one per host: its logins survive restarts and never mix with the local pane's cookies. */
 export const livePartition = (url: string): string => `persist:live-${createHash("sha256").update(new URL(url).host.toLowerCase()).digest("hex").slice(0, 16)}`;
 
-/** #55: Electron's user agent with only the browser's own tokens, so sign-in providers see plain Chrome (no Electron, no Shrike). */
+/** #55: Electron's user agent with only the browser's own tokens, so sign-in providers see plain Chrome (no Electron, no TRACEON). */
 export const plainUserAgent = (ua: string): string => ua.replace(/ (?!(?:AppleWebKit|Chrome|Safari|Mobile)\/)[^\s()]+\/[^\s()]+/g, "");
 
 export const CERT_REFUSED = "This site's certificate isn't valid (it's self-signed, expired or for another address), so TRACEON didn't open it. TRACEON never trusts a bad certificate.";
@@ -113,7 +113,7 @@ export class AppView {
       for (const w of popups) if (!w.isDestroyed()) w.close();
       if (this.guest === guest) this.guest = undefined;
     });
-    guest.on("render-process-gone", (_e, d) => this.opts.onWarning(`\r\n[shrike] The app page crashed (${d.reason}). Press Reload to open it again.\r\n`));
+    guest.on("render-process-gone", (_e, d) => this.opts.onWarning(`\r\n[traceon] The app page crashed (${d.reason}). Press Reload to open it again.\r\n`));
     guest.debugger.on("message", (_e, method, params) => {
       if (method !== "Runtime.bindingCalled" || params?.name !== "__shrikeEmit") return;
       this.onBinding(String(params.payload));
@@ -126,7 +126,7 @@ export class AppView {
     if (this.opts.appUrl()) await this.load(resume).catch(() => {});
     else {
       const run = this.queue.then(() => this.ensureAttached(guest));
-      this.queue = run.catch((err) => this.opts.onWarning(`\r\n[shrike] Couldn't attach the recorder: ${err.message}\r\n`));
+      this.queue = run.catch((err) => this.opts.onWarning(`\r\n[traceon] Couldn't attach the recorder: ${err.message}\r\n`));
       await this.queue;
     }
   }
@@ -178,7 +178,7 @@ export class AppView {
     try {
       this.opts.onMessage(msg);
     } catch (err) {
-      console.error("[shrike] browser event handling failed", err);
+      console.error("[traceon] browser event handling failed", err);
     }
   }
 
@@ -211,7 +211,7 @@ export class AppView {
       // #54: settings go into the script's own closure, never a window property a page could read or set.
       return withConfig(await readFile(this.opts.bundlePath, "utf8"), { traceparent: this.opts.traceparent?.() !== false });
     } catch {
-      this.opts.onWarning(`\r\n[shrike] Browser recording is off: ${this.opts.bundlePath} is missing. Run "pnpm --filter @shrike/browser-agent build".\r\n`);
+      this.opts.onWarning(`\r\n[traceon] Browser recording is off: ${this.opts.bundlePath} is missing. Run "pnpm --filter @shrike/browser-agent build".\r\n`);
     }
   }
 
@@ -229,13 +229,13 @@ export class AppView {
     try {
       await this.ensureAttached(guest);
     } catch (err) {
-      this.opts.onWarning(`\r\n[shrike] Couldn't attach the recorder: ${(err as Error).message}\r\n`);
+      this.opts.onWarning(`\r\n[traceon] Couldn't attach the recorder: ${(err as Error).message}\r\n`);
     }
     try {
       await guest.loadURL(url);
     } catch (err) {
       // ERR_ABORTED happens when a newer navigation (or an HMR reload) replaces this one.
-      if (!String((err as Error).message).includes("ERR_ABORTED")) this.opts.onWarning(`\r\n[shrike] Couldn't open ${url}: ${(err as Error).message}\r\n`);
+      if (!String((err as Error).message).includes("ERR_ABORTED")) this.opts.onWarning(`\r\n[traceon] Couldn't open ${url}: ${(err as Error).message}\r\n`);
     }
   }
 
@@ -289,7 +289,7 @@ export class AppView {
     return r.result?.value as T;
   }
 
-  // The page may only answer a point mode Shrike asked for.
+  // The page may only answer a point mode TRACEON asked for.
   private onPointMsg(raw: unknown): void {
     const m = pointMsg.safeParse(raw);
     if (!m.success || !this.pointing) return;

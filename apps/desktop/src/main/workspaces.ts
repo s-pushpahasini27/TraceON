@@ -1,4 +1,4 @@
-// WS1/WS2: every project Shrike knows and all of its worktrees, grouped by status, and the Create workspace flow.
+// WS1/WS2: every project TRACEON knows and all of its worktrees, grouped by status, and the Create workspace flow.
 // No Electron imports (tested with node:test): index wiring passes the Electron bits in.
 import { existsSync, realpathSync } from "node:fs";
 import { basename, join, sep } from "node:path";
@@ -145,7 +145,7 @@ export function createWorkspaces(d: WorkspaceDeps) {
     timer = setTimeout(() => void list().then((l) => d.emit("workspaces:update", l), () => {}), 400);
   };
 
-  /** A path the renderer sent must be one of the rows Shrike listed (the trust boundary for every action below). */
+  /** A path the renderer sent must be one of the rows TRACEON listed (the trust boundary for every action below). */
   async function known(path: string): Promise<Workspace> {
     const w = last.find((x) => x.path === path) ?? (await list()).find((x) => x.path === path);
     if (!w) throw new Error("TRACEON doesn't know that workspace anymore. It may have been removed.");

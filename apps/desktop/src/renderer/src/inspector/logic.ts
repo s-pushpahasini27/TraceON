@@ -99,7 +99,7 @@ export function dataChanges(view: ActionView | undefined, placeId: string): Chan
 const WRITE = /^\s*(insert|update|delete|replace|merge|upsert)\b/i;
 const serviceHost = (e: DebugEvent | undefined) => (e?.place?.kind === "service" ? (e.place.detail ?? e.place.name) : undefined);
 
-/** A local server this trip called that Shrike can't see row changes in (unrecorded, or only through OpenTelemetry): it may have written here unseen. Its host, else undefined. */
+/** A local server this trip called that TRACEON can't see row changes in (unrecorded, or only through OpenTelemetry): it may have written here unseen. Its host, else undefined. */
 export function unseenWriter(view: ActionView | undefined, placeId: string): string | undefined {
   if (!view) return undefined;
   const events = allEvents(view);

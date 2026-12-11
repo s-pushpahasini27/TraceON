@@ -36,7 +36,7 @@ Supabase also limits anonymous sign-ins per IP (30 an hour by default, under Aut
 cd fixtures/live-supabase && npm i && npm run dev:stub
 ```
 
-`stub.ts` answers the PostgREST and auth calls the page makes, on :54321 (the port Supabase uses locally). The page runs on :5173. Open the folder in Shrike, click Run, then Save.
+`stub.ts` answers the PostgREST and auth calls the page makes, on :54321 (the port Supabase uses locally). The page runs on :5173. Open the folder in TRACEON, click Run, then Save.
 
 - Default: reads come back with rows, like the fixed policy ("local: 3 rows" after the first Save).
 - `STUB_EMPTY=1 npm run dev:stub`: reads come back with 0 rows, like the planted policy. A `.insert().select()` gets the 403.
@@ -66,7 +66,7 @@ You need a free Supabase project and a Vercel account. The anon key lives in Ver
    ```
 
    Or in the Vercel dashboard: import the repo, Root Directory `fixtures/live-supabase`, Framework Vite, the two environment variables, Deploy. `vercel.json` adds the strict CSP; the build registers `public/sw.js`.
-8. **Point Shrike at it.** Add the deployed URL to `.shrike/config.json`:
+8. **Point TRACEON at it.** Add the deployed URL to `.shrike/config.json`:
 
    ```json
    { "devCommand": "npm run dev:stub", "appUrl": "http://localhost:5173", "liveUrl": "https://YOUR-APP.vercel.app/" }

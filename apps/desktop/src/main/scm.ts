@@ -168,7 +168,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const EMPTY: ScmState = { isRepo: false, ahead: 0, behind: 0, baseAhead: 0, baseBehind: 0, pull: "ff-only", files: [], commits: [] };
 
 export function createScm(deps: ScmDeps) {
-  let lastCommit: string | undefined; // SC4: the commit Shrike made, undoable until it's pushed or moved
+  let lastCommit: string | undefined; // SC4: the commit TRACEON made, undoable until it's pushed or moved
   let written: string | undefined; // the last message the agent wrote
   let watched: { root: string; stop(): void } | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -69,7 +69,7 @@ async function loop() {
     try {
       list = r.status === 200 ? JSON.parse(r.text).requests : undefined;
     } catch {}
-    if (!Array.isArray(list)) return; // this ingest has no inspector (an older Shrike, a worktree run)
+    if (!Array.isArray(list)) return; // this ingest has no inspector (an older TRACEON, a worktree run)
     fails = 0;
     for (const q of list) void answer(q);
   }
@@ -92,7 +92,7 @@ export function inspect(q) {
   const h = entry?.ref.deref();
   if (!h) return Promise.reject(Object.assign(new Error("not here"), { missing: true }));
   const fn = READERS[`${entry.kind}:${q.op}`];
-  if (!fn) return Promise.reject(new Error("Shrike can't read that here."));
+  if (!fn) return Promise.reject(new Error("TRACEON can't read that here."));
   return Promise.resolve().then(() => fn(h, q));
 }
 

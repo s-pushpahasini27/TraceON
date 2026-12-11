@@ -246,7 +246,7 @@ function depsOf(dir: string, into: Set<string>): void {
   } catch {}
 }
 
-/** Every database Shrike can find settings for in this project, most specific first. */
+/** Every database TRACEON can find settings for in this project, most specific first. */
 export function discover(root: string): Source[] {
   if (!root || !existsSync(root)) return [];
   const out: Source[] = [];

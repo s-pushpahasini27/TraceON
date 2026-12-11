@@ -15,7 +15,7 @@ interface GitStore {
   state: GitState | null;
   busy: Busy;
   note: { text: string; tone: "info" | "error" | "ok" } | null; // one calm line under the focal action
-  picked: string[] | null; // G1: files the user chose; null = Shrike's own fixes
+  picked: string[] | null; // G1: files the user chose; null = TRACEON's own fixes
   prs: PullRequest[] | null; // G2 picker
   review: { runId: string; pr: number; summary?: string; findings: Finding[]; done: boolean } | null;
   flows: Flow[];
@@ -30,7 +30,7 @@ interface GitStore {
   reviewPr(n: number): Promise<void>;
 }
 
-/** Files changed by fixes Shrike applied (checkpoints still applied) that git also sees as changed. */
+/** Files changed by fixes TRACEON applied (checkpoints still applied) that git also sees as changed. */
 export function shrikeFiles(state: GitState | null): string[] {
   const changed = new Set(state?.changed.map((c) => c.path) ?? []);
   const cps = useAgent.getState().checkpoints.filter((c) => c.current);

@@ -97,7 +97,7 @@ export function createContextTracker() {
       if (!u) return undefined;
       const p = prompt(u);
       if (p > 0 && !r.started) {
-        // First turn: the question and context chips, project memory, the rest is Shrike's (and the brain's) instructions and tools.
+        // First turn: the question and context chips, project memory, the rest is TRACEON's (and the brain's) instructions and tools.
         r.started = true;
         const [question = "", ...rest] = r.goal.split("\n");
         const items: Item[] = [{ kind: "question", label: "Your question", chars: question.length, stepId: s.id }];

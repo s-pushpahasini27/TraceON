@@ -66,7 +66,7 @@ export const useWorktrees = create<WorktreesState>((set, get) => ({
   },
 }));
 
-/** The open tab follows a branch switched outside Shrike (a terminal checkout): git and the Changes dock see it first. */
+/** The open tab follows a branch switched outside TRACEON (a terminal checkout): git and the Changes dock see it first. */
 export const withBranch = (list: Worktree[] | null, branch: string | undefined): Worktree[] | null =>
   list && branch && list.some((w) => w.current && w.branch !== branch) ? list.map((w) => (w.current ? { ...w, branch } : w)) : list;
 

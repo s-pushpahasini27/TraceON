@@ -1,6 +1,6 @@
 # fixtures/flask-api-only
 
-A Python backend with no web page: a small Flask room-bookings API on SQLite (`.data/bookings.db`, reseeded on every start: Oak is confirmed on 2026-10-20 and held for a guest on 2026-10-21). Shrike shows no page for it; send requests from the API explorer or curl. `fixtures/py-api-only` is the same idea on FastAPI.
+A Python backend with no web page: a small Flask room-bookings API on SQLite (`.data/bookings.db`, reseeded on every start: Oak is confirmed on 2026-10-20 and held for a guest on 2026-10-21). TRACEON shows no page for it; send requests from the API explorer or curl. `fixtures/py-api-only` is the same idea on FastAPI.
 
 | Route | What it does |
 |---|---|
@@ -9,7 +9,7 @@ A Python backend with no web page: a small Flask room-bookings API on SQLite (`.
 | `GET /api/bookings` | All bookings. |
 | `GET /health` | Readiness check. |
 
-`channel_sync.py` is a cron-style job: every `SYNC_EVERY` seconds (default 60) it copies bookings made on a travel site into the API. Under Shrike, add it in Setup as a second process, `SHRIKE_CALLER=cron .venv/bin/python channel_sync.py`, so its trips start in a CRON lane.
+`channel_sync.py` is a cron-style job: every `SYNC_EVERY` seconds (default 60) it copies bookings made on a travel site into the API. Under TRACEON, add it in Setup as a second process, `SHRIKE_CALLER=cron .venv/bin/python channel_sync.py`, so its trips start in a CRON lane.
 
 ## Install
 
@@ -21,7 +21,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Then open `fixtures/flask-api-only` in Shrike and press Run. It runs `.venv/bin/python app.py` on port 4411 (the port follows `PORT`).
+Then open `fixtures/flask-api-only` in TRACEON and press Run. It runs `.venv/bin/python app.py` on port 4411 (the port follows `PORT`).
 
 ## Planted bug
 

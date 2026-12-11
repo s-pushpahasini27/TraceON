@@ -44,7 +44,7 @@ test("connect: the saved port and token come back after a restart; a taken port 
 test("connect: the copy-paste command, the --mcp-config form and the settings snippet", () => {
   const t = "f".repeat(64);
   assert.equal(addCommand("http://127.0.0.1:4100/mcp", t), `claude mcp add --transport http --scope user shrike http://127.0.0.1:4100/mcp --header "Authorization: Bearer ${t}"`);
-  assert.equal(configCommand("/Users/a b/Library/Application Support/Shrike/mcp.json"), "claude --mcp-config '/Users/a b/Library/Application Support/Shrike/mcp.json'");
+  assert.equal(configCommand("/Users/a b/Library/Application Support/TRACEON/mcp.json"), "claude --mcp-config '/Users/a b/Library/Application Support/TRACEON/mcp.json'");
   assert.equal(configCommand("/x/it's/mcp.json"), `claude --mcp-config '/x/it'\\''s/mcp.json'`);
   assert.deepEqual(JSON.parse(denySettings()), { permissions: { deny: ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"] } });
 });

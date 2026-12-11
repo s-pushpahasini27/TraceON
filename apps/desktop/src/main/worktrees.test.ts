@@ -40,8 +40,8 @@ test("W1/W5: create, list, change, adopt and remove a worktree in a throwaway re
   const list = await listWorktrees(main);
   assert.deepEqual(list.map((w) => [w.name, w.branch, w.portOffset, w.note]), [
     ["main", "trunk", 0, undefined],
-    ["fix-cents", "shrike/fix-cents", 100, "race: approach A"],
-    ["try-b", "shrike/try-b", 200, undefined],
+    ["fix-cents", "traceon/fix-cents", 100, "race: approach A"],
+    ["try-b", "traceon/try-b", 200, undefined],
   ]);
   await assert.rejects(createWorktree(main, "fix-cents"), /already a worktree/);
   await assert.rejects(createWorktree(main, "../x"), /short name/);
@@ -64,7 +64,7 @@ test("W1/W5: create, list, change, adopt and remove a worktree in a throwaway re
   await removeWorktree(main, "try-b");
   assert.deepEqual((await listWorktrees(main)).map((w) => w.name), ["main"]);
   assert.ok(existsSync(join(main, "node_modules/dep/index.js")), "removing a worktree keeps your node_modules");
-  assert.equal((await git(main, ["branch", "--list", "shrike/*"])).trim(), "");
+  assert.equal((await git(main, ["branch", "--list", "traceon/*"])).trim(), "");
   assert.equal((await createWorktree(main, "again")).portOffset, 100, "freed offsets are reused");
 });
 
@@ -113,7 +113,7 @@ test("W2: offsets skip the project's own port gaps; odd untracked files copy; .s
   chmodSync(join(main, "locked.txt"), 0);
   await assert.rejects(createWorktree(main, "w6"), /didn't make it/);
   assert.equal((await git(main, ["worktree", "list"])).trim().split("\n").length, 1);
-  assert.equal((await git(main, ["branch", "--list", "shrike/*"])).trim(), "");
+  assert.equal((await git(main, ["branch", "--list", "traceon/*"])).trim(), "");
   chmodSync(join(main, "locked.txt"), 0o644);
   await createWorktree(main, "w6");
   await removeWorktree(main, "w6");

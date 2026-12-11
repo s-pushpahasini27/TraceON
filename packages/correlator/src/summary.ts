@@ -85,7 +85,7 @@ function addSteps(n: TimelineNode, parent: TimelineNode | undefined, steps: What
   recurse();
 }
 
-// One external_call to a host Shrike doesn't instrument.
+// One external_call to a host TRACEON doesn't instrument.
 function outsideText(e: DebugEvent): string {
   const who = outsideName(e);
   const status = e.http?.status;

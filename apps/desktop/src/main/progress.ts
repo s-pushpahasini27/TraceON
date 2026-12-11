@@ -282,7 +282,7 @@ export async function observe(channel: string, payload: unknown): Promise<void> 
   }
 }
 
-/** git.shipFix opened or updated a pull request: the first time a PR lands from Shrike it's a ship quest. */
+/** git.shipFix opened or updated a pull request: the first time a PR lands from TRACEON it's a ship quest. */
 export async function shipped(pr: PullRequest): Promise<void> {
   const root = cfg?.root();
   if (!cfg || !root || pr.state !== "open") return;

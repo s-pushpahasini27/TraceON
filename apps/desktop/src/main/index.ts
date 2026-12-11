@@ -28,10 +28,10 @@ mkdirSync(profile, { recursive: true });
 app.setName("TRACEON");
 app.setPath("userData", profile);
 
-// A bug in main is logged and Shrike keeps running: no "A JavaScript error occurred" dialog, no crash that leaves the user's app orphaned.
+// A bug in main is logged and TRACEON keeps running: no "A JavaScript error occurred" dialog, no crash that leaves the user's app orphaned.
 function logError(kind: string, err: unknown): void {
   const line = `${new Date().toISOString()} ${kind}: ${redactText(err instanceof Error ? (err.stack ?? err.message) : String(err))}\n`;
-  console.error(`[shrike] ${line}`);
+  console.error(`[traceon] ${line}`);
   try {
     const dir = join(app.getPath("userData"), "logs");
     const file = join(dir, "main.log");
@@ -43,7 +43,7 @@ function logError(kind: string, err: unknown): void {
 process.on("uncaughtException", (err) => logError("uncaught exception", err));
 process.on("unhandledRejection", (err) => logError("unhandled rejection", err));
 
-// One Shrike per userData: a second launch focuses the first instead of fighting it for files and the MCP port.
+// One TRACEON per userData: a second launch focuses the first instead of fighting it for files and the MCP port.
 const primary = app.requestSingleInstanceLock();
 if (!primary) app.quit();
 app.on("second-instance", () => win && (win.isMinimized() && win.restore(), win.focus()));
@@ -156,7 +156,7 @@ function createWindow(): void {
   });
   const wc = win.webContents;
   guard(wc);
-  // ⌘W closes an API client tab (AP5), never the window: the default menu's Close would quit Shrike and stop the user's app.
+  // ⌘W closes an API client tab (AP5), never the window: the default menu's Close would quit TRACEON and stop the user's app.
   wc.on("before-input-event", (e, i) => {
     if (i.type !== "keyDown" || !(i.meta || i.control) || i.shift || i.alt || i.key.toLowerCase() !== "w") return;
     e.preventDefault();
@@ -187,7 +187,7 @@ app.on("window-all-closed", () => app.quit());
 
 void app.whenReady().then(async () => {
   if (!primary) return;
-  // Whatever a force-quit or crashed Shrike left running (and holding its ports) ends before anything new starts.
+  // Whatever a force-quit or crashed TRACEON left running (and holding its ports) ends before anything new starts.
   const groupsFile = join(app.getPath("userData"), "process-groups.json");
   await reapOrphans(groupsFile).then((n) => n && logError("ended apps left running by the last TRACEON", `${n} process group(s)`), (e) => logError("orphan check", e));
   trackGroups(groupsFile);

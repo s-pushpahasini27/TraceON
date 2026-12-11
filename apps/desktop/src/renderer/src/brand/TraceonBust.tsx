@@ -9,7 +9,7 @@ import { mix, portraitDots, rgba, useBrandCanvas, type PortraitData } from "./sp
 const P = data as PortraitData;
 const dots = portraitDots(P);
 
-export function ShrikeBust({ width = 360, drawIn = false, still, className }: { width?: number; drawIn?: boolean; still?: boolean; className?: string }) {
+export function TraceonBust({ width = 360, drawIn = false, still, className }: { width?: number; drawIn?: boolean; still?: boolean; className?: string }) {
   const theme = useTheme((s) => s.active);
   const calm = useCalm();
   const c = palette(theme).color;

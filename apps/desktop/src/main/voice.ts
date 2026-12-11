@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import type { VoiceCommand, VoiceEvent, VoiceModel, VoiceModelId, VoiceModels } from "@shrike/schema";
 import { PLANNER_MODEL } from "./voice-planner-model.ts";
 
-// V1: talks to ShrikeVoice.app (native/voice): mic, VAD and Nemotron ASR in its own bundle so the mic prompt names it.
+// V1: talks to TraceonVoice.app (native/voice): mic, VAD and Nemotron ASR in its own bundle so the mic prompt names it.
 // It connects back over localhost TCP and proves itself with a token. V7: the models it loads, downloaded here.
 
 export interface VoiceDeps {
@@ -36,7 +36,7 @@ export class VoiceHelper {
   }
 
   get appPath(): string {
-    return join(this.deps.nativeDir, "build/ShrikeVoice.app");
+    return join(this.deps.nativeDir, "build/TraceonVoice.app");
   }
 
   get running(): boolean {
@@ -117,8 +117,8 @@ export class VoiceHelper {
 
   /** Builds the helper when it's missing or older than its source (one-time; the first build compiles MLX). */
   private async build(): Promise<void> {
-    const bin = join(this.appPath, "Contents/MacOS/ShrikeVoice");
-    const srcs = ["ShrikeVoice.swift", "Package.swift", "build.sh", "Info.plist"].map((f) => join(this.deps.nativeDir, f)).filter(existsSync);
+    const bin = join(this.appPath, "Contents/MacOS/TraceonVoice");
+    const srcs = ["TraceonVoice.swift", "Package.swift", "build.sh", "Info.plist"].map((f) => join(this.deps.nativeDir, f)).filter(existsSync);
     if (existsSync(bin) && srcs.every((s) => statSync(bin).mtimeMs >= statSync(s).mtimeMs)) return;
     if (!existsSync(join(this.deps.nativeDir, "build.sh"))) throw new Error("Voice isn't installed in this copy of TRACEON. Reinstall TRACEON to use it."); // packaged: the helper ships built, no sources
     this.deps.emit({ type: "setup" });
@@ -132,11 +132,11 @@ export class VoiceHelper {
   private launch(port: number, token: string): void {
     const args = ["--port", String(port), "--token", token, ...(this.deps.modelsDir ? ["--models", this.deps.modelsDir] : [])];
     if (this.deps.testArgs) {
-      const p = spawn(join(this.appPath, "Contents/MacOS/ShrikeVoice"), [...args, ...this.deps.testArgs], { stdio: "ignore" });
+      const p = spawn(join(this.appPath, "Contents/MacOS/TraceonVoice"), [...args, ...this.deps.testArgs], { stdio: "ignore" });
       p.on("error", () => {});
       return;
     }
-    // Through LaunchServices, so ShrikeVoice (not Electron) is the process macOS asks about. -g: stay in the background.
+    // Through LaunchServices, so TraceonVoice (not Electron) is the process macOS asks about. -g: stay in the background.
     execFile("open", ["-g", "-n", "-a", this.appPath, "--args", ...args], (err) => err && this.deps.emit({ type: "error", message: `Couldn't start voice: ${err.message}` }));
   }
 

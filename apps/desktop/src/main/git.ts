@@ -96,7 +96,7 @@ export async function readGit(cwd: string): Promise<Local> {
     tryGit(cwd, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]),
   ]);
   const s = parseStatus(status);
-  // status -z paths are relative to the repo top; Shrike works in project-root paths.
+  // status -z paths are relative to the repo top; TRACEON works in project-root paths.
   const prefix = (await tryGit(cwd, ["rev-parse", "--show-prefix"])).stdout.trim();
   if (prefix) {
     const strip = (p: string) => (p.startsWith(prefix) ? p.slice(prefix.length) : p);
@@ -226,7 +226,7 @@ export interface GitDeps {
   approve(title: string, reason: string): Promise<boolean>;
   startAgent(goal: string, opts: AgentOptions, brain?: BrainId): Promise<AgentRunInfo>; // brain: the action recipe's agent (S8)
   issue(actionId: string): Promise<string | undefined>; // the issue markdown (O6) for a trip
-  shrikeFiles(): string[]; // files changed by Shrike-applied patches that are still applied (checkpoints)
+  shrikeFiles(): string[]; // files changed by TRACEON-applied patches that are still applied (checkpoints)
   lastFix(): string | undefined; // the newest applied checkpoint's label
   flows(): Promise<Pick<Flow, "id" | "name" | "lastRun">[]>;
   runFlow(id: string): Promise<{ ok: boolean }>;
@@ -239,7 +239,7 @@ export function createGit(deps: GitDeps) {
   const gh = deps.gh;
   let ghCache: { at: number; v: Awaited<ReturnType<typeof hub.ghStatus>> } | undefined;
   const logs = new Map<string, { summary: string; lines: string[] }>(); // failed-check logs by link; a failed run's log doesn't change
-  let resolving = false; // G3: a Shrike conflict run is in progress; finish the sync once every marker is gone
+  let resolving = false; // G3: a TRACEON conflict run is in progress; finish the sync once every marker is gone
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last: GitState | undefined;
   let chain: Promise<unknown> = Promise.resolve();
@@ -280,7 +280,7 @@ export function createGit(deps: GitDeps) {
 
   const toPlain = ({ number, title, url, state, checks }: PullRequest): PullRequest => ({ number, title, url, state, checks });
 
-  /** Fresh state to the renderer, one at a time; also finishes a Shrike conflict fix once the markers are gone. */
+  /** Fresh state to the renderer, one at a time; also finishes a TRACEON conflict fix once the markers are gone. */
   function refresh(): Promise<GitState | undefined> {
     const next = chain.then(async () => {
       let s = await state();
@@ -482,7 +482,7 @@ export function createGit(deps: GitDeps) {
     if (s.operation === "rebase") await git(cwd, ["rebase", "--abort"]); // mode "merge": the user would rather merge than rebase
     const fresh = (await readGit(cwd)).state;
     if (!fresh.incoming?.length) return (await refresh()) ?? state();
-    // Rebasing a branch that's already on GitHub would need a force-push, which Shrike never does: merge instead.
+    // Rebasing a branch that's already on GitHub would need a force-push, which TRACEON never does: merge instead.
     const how = mode ?? (fresh.upstream ? "merge" : "rebase");
     if (fresh.branch === base) {
       const n = fresh.incoming.length;

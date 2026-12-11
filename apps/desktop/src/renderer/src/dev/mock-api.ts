@@ -160,8 +160,8 @@ let worktrees: Worktree[] = [{ name: "main", path: MOCK_ROOT, branch: "main", cu
 const ws = (w: Partial<Workspace> & Pick<Workspace, "name" | "branch" | "group">): Workspace => ({ path: `${MOCK_ROOT}/.shrike/worktrees/${w.name}`, projectRoot: MOCK_ROOT, project: "todo-app", kind: "shrike", current: false, running: false, portOffset: 0, agent: "idle", changes: 0, ...w });
 let workspaces: Workspace[] = [
   ws({ name: "main", path: MOCK_ROOT, kind: "main", branch: "main", group: "idle", current: true, running: true, port: 5173, ahead: 0, behind: 2 }),
-  ws({ name: "fix-userid", branch: "shrike/fix-userid", group: "needs-you", agent: "waiting", running: true, port: 5273, portOffset: 100, changes: 1 }),
-  ws({ name: "try-cents", branch: "shrike/try-cents", group: "working", agent: "working", running: true, port: 5373, portOffset: 200 }),
+  ws({ name: "fix-userid", branch: "traceon/fix-userid", group: "needs-you", agent: "waiting", running: true, port: 5273, portOffset: 100, changes: 1 }),
+  ws({ name: "try-cents", branch: "traceon/try-cents", group: "working", agent: "working", running: true, port: 5373, portOffset: 200 }),
   ws({ name: "pr-42", branch: "fix/add-todo", group: "review", pr: { number: 42, state: "open", url: "https://github.com/acme/todo/pull/42" }, ahead: 3, behind: 0, portOffset: 300, note: "PR #42" }),
   ws({ name: "main", path: "/Users/you/shop-app", projectRoot: "/Users/you/shop-app", project: "shop-app", kind: "main", branch: "trunk", group: "done", agent: "done", pr: { number: 17, state: "merged", url: "https://github.com/acme/shop/pull/17" } }),
 ];
@@ -1153,7 +1153,7 @@ export const mockApi: ShrikeApi = {
   async createWorkspace(opts) {
     const name = opts.from.kind === "pr" ? `pr-${opts.from.number}` : opts.from.kind === "branch" ? opts.from.branch.replace(/\W+/g, "-") : (opts.from.kind === "name" ? opts.from.name : opts.from.text).toLowerCase().replace(/[^a-z0-9]+/g, "-");
     for (const step of ["Copying your code as it is now", "Linked your packages and copied .env files"]) (emit("workspace:progress", { step, state: "running" }), await wait(500));
-    const w = ws({ name, branch: `shrike/${name}`, group: "idle", portOffset: 100 * workspaces.length });
+    const w = ws({ name, branch: `traceon/${name}`, group: "idle", portOffset: 100 * workspaces.length });
     workspaces = [...workspaces, w];
     emit("workspace:progress", { step: `${name} is ready`, state: "done" });
     emit("workspaces:update", workspaces);

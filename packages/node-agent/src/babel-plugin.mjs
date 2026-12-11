@@ -312,7 +312,7 @@ function options(code, file, rel, fileIndex, { root, script } = {}) {
   };
 }
 
-// Strips TypeScript (for .ts/.mts) and applies the Shrike plugin. `rel` is the repo-relative path.
+// Strips TypeScript (for .ts/.mts) and applies the TRACEON plugin. `rel` is the repo-relative path.
 // With `root`, a compiled or bundled file's source map decides which functions are the user's and where they are.
 // Returns the code unchanged when nothing in it is the user's.
 export async function transform(code, file, rel, fileIndex, opts) {

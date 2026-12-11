@@ -113,7 +113,7 @@ export function BranchMap() {
 }
 
 function stopKeys(e: KeyboardEvent): void {
-  e.stopPropagation(); // keep Shrike's single-key shortcuts out of the field
+  e.stopPropagation(); // keep TRACEON's single-key shortcuts out of the field
 }
 
 /** C1: "Ask differently…" under a step: the question, and an optional name. */

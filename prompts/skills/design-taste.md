@@ -7,7 +7,7 @@ scope: project
 
 # Design taste
 
-What this user picked when Shrike showed them options for this app. It starts empty and fills in as they approve mockups. Read it before drawing anything, and lean every option towards it (keep one option that tries something different, so their taste can still move).
+What this user picked when TRACEON showed them options for this app. It starts empty and fills in as they approve mockups. Read it before drawing anything, and lean every option towards it (keep one option that tries something different, so their taste can still move).
 
 ## They like
 

@@ -1,19 +1,19 @@
 # 14 · Compatibility: ten real projects, every popular database
 
-Status on 2026-10-08, after the real-project phase. The bar: Shrike works on real projects, not just our fixtures, and supports the popular databases (see docs/13, "DB · Every popular database").
+Status on 2026-10-08, after the real-project phase. The bar: TRACEON works on real projects, not just our fixtures, and supports the popular databases (see docs/13, "DB · Every popular database").
 
-How this was checked: each project was cloned unchanged (see `scratchpad/realworld/MANIFEST.json` for repo and commit), set up with its own `setup.sh`, opened in a fresh build of Shrike running headless under Playwright, run, and driven with the test action from its `notes.md`. Every check below comes from the last verification round (two engineers who did not write the fixes), with screenshots looked at. Projects were run one or two at a time and torn down after.
+How this was checked: each project was cloned unchanged (see `scratchpad/realworld/MANIFEST.json` for repo and commit), set up with its own `setup.sh`, opened in a fresh build of TRACEON running headless under Playwright, run, and driven with the test action from its `notes.md`. Every check below comes from the last verification round (two engineers who did not write the fixes), with screenshots looked at. Projects were run one or two at a time and torn down after.
 
 Checks:
 
 - **Opens**: Setup detects the right processes, commands and address with no hand edits.
-- **Runs**: the app starts from Shrike's Run.
+- **Runs**: the app starts from TRACEON's Run.
 - **Trip**: the test action is recorded as a trip.
 - **Lanes**: the right lanes (caller, client, service, data, cache) get the events.
 - **Server steps**: function-level steps with real source file and line (Node servers in this round; Python 3.12+ servers since python-agent, see "Python backends" below).
 - **Inspector**: clicking the database or cache lane lists real tables, collections or keys.
 - **Changed**: "what this click changed" shows the write.
-- **No crash**: no Shrike error toasts and no new Electron crash reports.
+- **No crash**: no TRACEON error toasts and no new Electron crash reports.
 
 ## Real projects
 
@@ -56,11 +56,11 @@ Two notes on method:
 
 ## Database support matrix
 
-Two layers (docs/13): **see it run** is node-agent or browser-agent hooking the driver, so queries show in the trip; **look inside** is Shrike's own read-only connection from the main process, for the inspector.
+Two layers (docs/13): **see it run** is node-agent or browser-agent hooking the driver, so queries show in the trip; **look inside** is TRACEON's own read-only connection from the main process, for the inspector.
 
 Verification levels:
 
-- **Real project**: one of the ten projects above, in built Shrike.
+- **Real project**: one of the ten projects above, in built TRACEON.
 - **Container**: a unit test against a real database in Docker (`packages/node-agent/test/drivers/containers.sh`).
 - **In-process**: a real library with no server needed (SQLite files).
 - **Fake**: a small HTTP or protocol double.
@@ -188,7 +188,7 @@ Run on 2026-10-12, macOS, Python 3.12.14 and 3.14.6, Node 24.9, Postgres 16 in D
 Found and fixed on the way (each with a test):
 
 - A Python `KeyError` read as `with_tax() failed: 'reduced'`; it now says `KeyError: 'reduced'` (and an empty message names its type).
-- "What this click changed" said "Nothing changed in the database" after a Python server wrote to Postgres through psycopg, or wrote to SQLite (python-agent records the statement but not the rows). It now says Shrike can't tell what changed.
+- "What this click changed" said "Nothing changed in the database" after a Python server wrote to Postgres through psycopg, or wrote to SQLite (python-agent records the statement but not the rows). It now says TRACEON can't tell what changed.
 - A database lane declared by host and port in `.shrike/config.json` (`"localhost:4622"`) couldn't be read; it now matches the project's settings by host and port.
 - A compose `environment:` map lost its first key, so `POSTGRES_USER` was dropped and the read was refused.
 - With both OpenTelemetry instrumentations (SQLAlchemy and psycopg) every query showed twice; the inner span is folded.
@@ -202,7 +202,7 @@ Gaps, most often hit first:
 3. OpenTelemetry's SQLAlchemy instrumentation (0.66b1) refuses SQLAlchemy 2.1 and records nothing; add `opentelemetry-instrumentation-psycopg` or pin `sqlalchemy<2.1`.
 4. Under OpenTelemetry, SQLAlchemy's pool `connect` spans show as queries.
 5. aiohttp and raw sockets aren't recorded as outgoing calls; `http.client` bodies are left out.
-6. "This click went through localhost:4620, where Shrike can't see row changes" names the server, not the driver it can't see.
+6. "This click went through localhost:4620, where TRACEON can't see row changes" names the server, not the driver it can't see.
 
 ### React + Python
 
@@ -233,9 +233,9 @@ NixOS: run the AppImage with `appimage-run`, or wrap `linux-unpacked` with nixpk
 
 ## Missing tools
 
-Shrike itself is Electron, so it always opens. What it runs (the project's dev command, installs, tests, git, gh, Claude) needs tools on the computer. Shrike never installs a runtime. On Run, before Claude starts, it checks what the project needs (`apps/desktop/src/main/start/tools.ts`, from scanner's `setupFiles`): Node and the package manager the lockfile or `packageManager` names, Python (the project's `.venv` first) unless `uv.lock` and uv are there, Docker when there's a Compose file, Nix or Devbox when the project gets its tools from one. What's missing shows in the start quest (R-tools): a plain line, the command to paste (Homebrew when it's there, winget on Windows, `npm install -g` for pnpm and Yarn), the download page, and **Check again**. Missing Node, a package manager, Python or Nix stops Run there; old versions and Docker are notes, and Run goes on. Claude gets the same list in its goal, and a step that hits `command not found` for a runtime adds it to the list and tells Claude not to work around it.
+TRACEON itself is Electron, so it always opens. What it runs (the project's dev command, installs, tests, git, gh, Claude) needs tools on the computer. TRACEON never installs a runtime. On Run, before Claude starts, it checks what the project needs (`apps/desktop/src/main/start/tools.ts`, from scanner's `setupFiles`): Node and the package manager the lockfile or `packageManager` names, Python (the project's `.venv` first) unless `uv.lock` and uv are there, Docker when there's a Compose file, Nix or Devbox when the project gets its tools from one. What's missing shows in the start quest (R-tools): a plain line, the command to paste (Homebrew when it's there, winget on Windows, `npm install -g` for pnpm and Yarn), the download page, and **Check again**. Missing Node, a package manager, Python or Nix stops Run there; old versions and Docker are notes, and Run goes on. Claude gets the same list in its goal, and a step that hits `command not found` for a runtime adds it to the list and tells Claude not to work around it.
 
-PATH: a GUI app opened from Finder starts with `/usr/bin:/bin:/usr/sbin:/sbin`, and `zsh -lc` reads `~/.zprofile` but not `~/.zshrc`, where nvm, fnm, asdf and pyenv put their PATH lines (checked: a marker in a fake `~/.zshrc` shows under `zsh -ilc`, not `zsh -lc`). At startup, and again on each Run, Shrike asks `$SHELL -ilc` for its PATH (then `-lc`, 4s each) and puts it in front of its own (`platform.ts` `adoptUserPath`), so dev commands, git, gh and `claude` find what the terminal finds. Ceiling: each command still runs in `$SHELL -lc`, whose `path_helper` puts the system folders back in front, so a Homebrew Node can win over nvm's when both exist.
+PATH: a GUI app opened from Finder starts with `/usr/bin:/bin:/usr/sbin:/sbin`, and `zsh -lc` reads `~/.zprofile` but not `~/.zshrc`, where nvm, fnm, asdf and pyenv put their PATH lines (checked: a marker in a fake `~/.zshrc` shows under `zsh -ilc`, not `zsh -lc`). At startup, and again on each Run, TRACEON asks `$SHELL -ilc` for its PATH (then `-lc`, 4s each) and puts it in front of its own (`platform.ts` `adoptUserPath`), so dev commands, git, gh and `claude` find what the terminal finds. Ceiling: each command still runs in `$SHELL -lc`, whose `path_helper` puts the system folders back in front, so a Homebrew Node can win over nvm's when both exist.
 
 Node versions, checked by running node-agent's `register.mjs` through `NODE_OPTIONS` the way the runner does (official builds, Apple Silicon): 16.20 and 18.17 refuse to start at all (`node: --import= is not allowed in NODE_OPTIONS`, exit 9, `npm` too); 18.20, 20.5, 20.18, 22.12 and 24.9 start and record. Database and cache hooks need `module.registerHooks` (22.15+) and are skipped quietly before that. So the runner adds `--import` only for Node 18.19 or newer (the version first seen from the project folder, per Run).
 
@@ -245,11 +245,11 @@ Status on 2026-10-11, e2e `apps/desktop/e2e/missing-tools.test.ts` with a fake l
 |---|---|---|---|
 | No `node` on PATH (todo-app) | Claude ran `node -v` (failed), started the dev command anyway, and the quest failed after about 2 minutes with "No answer from http://localhost:5173 after 90s" | Run stops in under 2s: "Your app needs Node.js, and it isn't on this computer." with the download page (or `brew install node`) and Check again; Claude never starts | e2e no Node; unit |
 | Node only in `~/.zshrc` (nvm, opened from Finder) | Not found: every command runs in `-lc` | Found at startup and on Check again; the todo-app runs | e2e no Node (Check again); `platform.test.ts` with a real zsh |
-| Node 16 or 18.17 | Every Node process, the dev server and `npm` itself, exits 9 at once with `--import= is not allowed in NODE_OPTIONS` | The app runs without the recorder; the quest says "Node.js v18.17.1 is older than 18.19, so Shrike can't see inside your server" | e2e old Node (`SHRIKE_E2E_OLD_NODE`); unit |
+| Node 16 or 18.17 | Every Node process, the dev server and `npm` itself, exits 9 at once with `--import= is not allowed in NODE_OPTIONS` | The app runs without the recorder; the quest says "Node.js v18.17.1 is older than 18.19, so TRACEON can't see inside your server" | e2e old Node (`SHRIKE_E2E_OLD_NODE`); unit |
 | pnpm, Yarn or Bun missing | Claude met `command not found` and tried other ways | Stops with "This project uses pnpm, and it isn't on this computer." and `npm install -g pnpm` (or `brew install pnpm`) | e2e; unit |
 | No `node_modules` (fresh clone) | Claude installs (an allowed category, R6); the old quick start adds "Your project's packages aren't installed" on exit 127 | Unchanged | `start/policy.test.ts`, `runner.test.ts` |
 | No Python, or macOS's `python3` stub without the developer tools | Claude met the error and tried other ways | Stops with "Your app has Python code, and Python isn't on this computer." and `brew install python@3.12` or the download page | e2e; unit |
-| Python older than 3.12 (macOS's 3.9) | python-agent stayed inert with no word in the UI | Runs; "Python 3.9.6 is older than 3.12, so Shrike can't show the steps inside your Python server. Your app still runs, and Shrike records the page and its network calls." python-agent stays inert (by design, it never runs on older Python) | e2e old Python; unit |
+| Python older than 3.12 (macOS's 3.9) | python-agent stayed inert with no word in the UI | Runs; "Python 3.9.6 is older than 3.12, so TRACEON can't show the steps inside your Python server. Your app still runs, and TRACEON records the page and its network calls." python-agent stays inert (by design, it never runs on older Python) | e2e old Python; unit |
 | Python deps not installed, no venv | Claude creates the venv and installs (allowed) | Unchanged; the venv's Python is the one checked once it exists | unit (venv first) |
 | No Docker, Compose file present | Claude tried `docker compose up` and met `command not found` | A note before Run; if a step still needs it, the quest adds Docker with how to get it and Claude is told to stop and tell the user | e2e no Node (note); unit (`missingFrom`) |
 | No `git`, or macOS's `git` stub without the developer tools | Changes and Ship said "This folder isn't saved in git yet. Run git init", which can't work | "Git isn't on this computer." with `xcode-select --install` or git-scm.com | e2e no git; `git.test.ts` |
@@ -300,7 +300,7 @@ At the start every project ran but none had a working database lane, and only on
 - A page opened by typing its address is now one trip with the server's work in it.
 - Argument boxes are red only when that step failed, and labels no longer overlap.
 - A fetch cut off by the page's own navigation is "cancelled", not broken.
-- "What this click changed" says plainly when the click went through a server Shrike can't see inside (fastapi), instead of claiming nothing changed.
+- "What this click changed" says plainly when the click went through a server TRACEON can't see inside (fastapi), instead of claiming nothing changed.
 - Popups are allowed in the app pane (Firebase and OAuth sign-in).
 - The redactor no longer eats URL ports and paths, `className` values, or UUID parts of Redis keys.
 - ANSI colour codes are stripped from log lines.
@@ -310,7 +310,7 @@ At the start every project ran but none had a working database lane, and only on
 
 | Gap | Where seen | Why it is still open |
 |---|---|---|
-| Login's writes (sessions, refresh tokens, last sign-in) don't show in "what this click changed" | nextjs-supabase | `packages/browser-agent/src/data.ts` only builds a change for sign up; GoTrue writes inside Supabase, so Shrike only sees the HTTP reply |
+| Login's writes (sessions, refresh tokens, last sign-in) don't show in "what this click changed" | nextjs-supabase | `packages/browser-agent/src/data.ts` only builds a change for sign up; GoTrue writes inside Supabase, so TRACEON only sees the HTTP reply |
 | Mongo queries have no source line | express-mongoose | `drivers/mongodb.mjs` reads the stack from the driver's command event and doesn't use the approximate fallback yet |
 | Prisma INSERT placed at the middleware's await (trpc.ts:91), not post.ts | nextjs-prisma-t3 | Prisma's query is lazy and starts at the first await. That frame is real app code, so the fallback never runs |
 | Python 3.12+ backends get function steps, values, outgoing HTTP, queries (sqlite3, psycopg, psycopg2, asyncpg, PyMySQL, mysqlclient) and row changes without a "before" for updates (python-agent); Mongo and other Python drivers only through OpenTelemetry. .NET, Go, Java and older Python get basic tracing through OpenTelemetry only | fastapi-sqlalchemy-pg (not re-run since python-agent's psycopg hook) | python-agent never runs a query of its own, so no before-read; pymongo, pg8000 and aiomysql aren't hooked. mysqlclient checked on a stand-in only |

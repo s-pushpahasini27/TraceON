@@ -24,7 +24,7 @@ test("shop-app: setup, cache miss then hit, Pay now crosses services, forks and 
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await win.getByRole("button", { name: "Open a folder" }).click();
 
-    // D12 + D11: the setup screen lists the four processes and what Shrike expects to find.
+    // D12 + D11: the setup screen lists the four processes and what TRACEON expects to find.
     const setup = win.getByRole("dialog", { name: "Set up shop-app" });
     await setup.waitFor();
     const names = await setup.getByRole("textbox", { name: /^Name of process/ }).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));

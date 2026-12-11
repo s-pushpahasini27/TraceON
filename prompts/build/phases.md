@@ -34,7 +34,7 @@ Run/Stop that spawns the dev command, URL detection from stdout, app pane (WebCo
 own session partition, sandboxed), file tree, Monaco editor with save, terminal tab.
 Typed IPC through a preload with zod validation in main (channels in docs/02-architecture.md).
 Build fixtures/todo-app per its README.
-Done when: open fixtures/todo-app, press Run, the app is usable inside Shrike, editing a file hot-reloads.
+Done when: open fixtures/todo-app, press Run, the app is usable inside TRACEON, editing a file hot-reloads.
 ```
 
 ## Phase 2 · Scanner and API explorer
@@ -109,11 +109,11 @@ Done when: slow, N+1 and waterfall endpoints are flagged at the right file:line,
 Read docs/05-agent.md fully and packages/mcp-server/README.md.
 Implement @shrike/mcp-server with @modelcontextprotocol/sdk: every tool in docs/05-agent.md with zod
 schemas, compact outputs, redaction on every output, the autonomy gate and approval flow (approvals
-surface in the Shrike UI and block the tool call until answered), network scope from .shrike/config.json,
+surface in the TRACEON UI and block the tool call until answered), network scope from .shrike/config.json,
 scenarios (save/run with expect), deep_capture, propose_patch/revert_patch with path restrictions.
 Serve over stdio for agent CLIs and optional 127.0.0.1 HTTP for external clients.
-Done when: from a terminal, Claude Code with only the Shrike MCP server enabled reproduces the demo
-bug and names todos.controller.ts:18 using only Shrike tools.
+Done when: from a terminal, Claude Code with only the TRACEON MCP server enabled reproduces the demo
+bug and names todos.controller.ts:18 using only TRACEON tools.
 ```
 
 ## Phase 8 · Agent host and brains
@@ -121,7 +121,7 @@ bug and names todos.controller.ts:18 using only Shrike tools.
 ```
 Read docs/05-agent.md (Agent brains) and packages/agent/README.md. Study how stablyai/orca spawns
 and streams agent CLIs before writing adapters.
-Implement @shrike/agent: brain detection and auth state; the Claude Code adapter (headless, Shrike
+Implement @shrike/agent: brain detection and auth state; the Claude Code adapter (headless, TRACEON
 MCP config, allowed tools limited to mcp__shrike__*, stream-json → AgentStep); the built-in brain
 (@anthropic-ai/sdk tool-use loop, prompt caching, budgets); then Codex and OpenCode adapters.
 Load prompts from prompts/agent/*.md. Build the agent panel (goal input, brain picker, autonomy

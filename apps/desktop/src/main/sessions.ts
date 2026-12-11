@@ -114,7 +114,7 @@ export class SessionSync {
       // ponytail: an emptied list (Clear) isn't saved, so the last real session survives. Upgrade: clear it explicitly.
       if (trips.length) await saveSession(this.opts.dir, root, this.opts.name(), trips);
     } catch (err) {
-      console.error("[shrike] session save failed", err);
+      console.error("[traceon] session save failed", err);
     } finally {
       this.busy = false;
     }

@@ -215,7 +215,7 @@ for (const c of CASES)
         await shot(app, "04-files", prefix);
         await win.getByRole("group", { name: "View" }).getByRole("button", { name: "THREAD" }).click();
 
-        // What "Find the cause" reads: the trip, then the Python file and a search over Python code, through Shrike's MCP tools.
+        // What "Find the cause" reads: the trip, then the Python file and a search over Python code, through TRACEON's MCP tools.
         const mcp = await mcpClient(app);
         try {
           const got = await mcp.call("get_action", { actionId: broke.id });

@@ -1,5 +1,5 @@
 # Channel sync: every SYNC_EVERY seconds, copies bookings made on a travel site into the API. Like cron, with no web page.
-# Under Shrike, run it with SHRIKE_CALLER=cron so its trips start in a CRON lane.
+# Under TRACEON, run it with SHRIKE_CALLER=cron so its trips start in a CRON lane.
 import json
 import os
 import time

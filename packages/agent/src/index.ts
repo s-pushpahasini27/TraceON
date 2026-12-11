@@ -32,7 +32,7 @@ export function bindHost(host: ShrikeHost, root: string, current: () => string |
       const v = Reflect.get(t, k, r);
       if (typeof v !== "function") return v;
       return (...a: unknown[]) => {
-        if (current() !== root) throw new Error(`This run started in ${basename(root)}, which isn't the open workspace now. Switch back to it in Shrike, then ask again.`);
+        if (current() !== root) throw new Error(`This run started in ${basename(root)}, which isn't the open workspace now. Switch back to it in TRACEON, then ask again.`);
         return v.apply(t, a);
       };
     },
@@ -57,7 +57,7 @@ export function startAgentRun(opts: {
   promptsDir: string;
   effort?: Effort; // Think harder dial
   useMyMcp?: boolean; // B4: also give Claude Code the user's own MCP servers; never by default
-  myMcp?(): Promise<Record<string, Server>>; // MCP6: the servers to pass (Claude Code's and Shrike's own, this project's on/off); defaults to Claude Code's
+  myMcp?(): Promise<Record<string, Server>>; // MCP6: the servers to pass (Claude Code's and TRACEON's own, this project's on/off); defaults to Claude Code's
   fork?: boolean; // C1: with resume, Claude Code copies the session (--fork-session) and leaves the parent untouched
   history?: BrainMessage[]; // C1: built-in brain starts from these messages (sliceHistory)
   onHistory?(messages: BrainMessage[], cuts: ReadonlyMap<string, number>): void; // C1: built-in turns, step id -> messages to keep

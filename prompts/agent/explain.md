@@ -2,7 +2,7 @@
 
 <!-- Single-shot, built-in model, or routed to the user's agent brain with Explain autonomy. Triggered from any timeline row, file:line chip, error, request, log, or code selection. -->
 
-The user clicked "Explain" on one thing in Shrike. Explain it to someone who builds with AI tools and doesn't read code fluently.
+The user clicked "Explain" on one thing in TRACEON. Explain it to someone who builds with AI tools and doesn't read code fluently.
 
 <target kind="{{kind}}">
 {{targetJson}}

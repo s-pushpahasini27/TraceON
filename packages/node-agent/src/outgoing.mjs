@@ -14,7 +14,7 @@ const caller = processCaller();
 let ingest = "";
 
 // Inside a trip: continue it. Outside one, only a SHRIKE_CALLER script (cron, test) starts a new trip per call.
-// Callers run this inside quietly(), so a call Shrike itself makes never gets here.
+// Callers run this inside quietly(), so a call TRACEON itself makes never gets here.
 function context() {
   const parent = als.getStore();
   if (parent) return parent.lib ? undefined : { traceId: parent.traceId, parentId: parent.eventId };

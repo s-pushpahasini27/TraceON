@@ -1,10 +1,10 @@
-// Shrike's ears. Mic → 500ms pre-roll ring → Silero VAD → Nemotron 3.5 streaming ASR (speech-swift, MLX), all on this Mac.
+// TRACEON's ears. Mic → 500ms pre-roll ring → Silero VAD → Nemotron 3.5 streaming ASR (speech-swift, MLX), all on this Mac.
 // Push-to-talk ends on stop with an immediate flush; hands-free cuts turns itself (Silero pause + Smart Turn, 1.8s cap).
 // While the open model is missing (first download), English runs on Apple's SpeechTranscriber (macOS 26+).
 // JSON lines. In: start{id} stop context{words} auth hands{on} config{langs: [hint, second]} arm{on} reload quit
 // Out: hello ready permission partial final alt level error setup vad lang turn engine barge (+ stat with --stats)
 // Transport: --port N --token T connects back to 127.0.0.1:N (the hello line carries the token); else stdin/stdout.
-// --models DIR: asr/ vad/ turn/ bundles downloaded by Shrike (default: $SHRIKE_MODELS, then the dev app's userData/models). --fake "a|b": one transcript per start (protocol tests).
+// --models DIR: asr/ vad/ turn/ bundles downloaded by TRACEON (default: $SHRIKE_MODELS, then the dev app's userData/models). --fake "a|b": one transcript per start (protocol tests).
 // --wav "a.wav|b.wav": one file per start (or all of them in hands-free) in real time instead of the mic.
 // --autostop: in --wav mode, stop at the end of each file (latency bench).
 import AVFoundation
@@ -758,7 +758,7 @@ if let p = arg("--port"), let port = NWEndpoint.Port(p) {
   func receive() {
     conn.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, done, err in
       if let d = data { lines.feed(d) }
-      if done || err != nil { quit(0) } // Shrike went away: so do we
+      if done || err != nil { quit(0) } // TRACEON went away: so do we
       receive()
     }
   }

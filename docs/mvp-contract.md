@@ -4,12 +4,12 @@ This is the binding contract for the MVP build. Parallel builders each own one a
 
 ## MVP scope (what "working end to end" means)
 
-1. `pnpm dev` launches the Shrike Electron app. Welcome screen → **Open sample project** opens `fixtures/todo-app`.
+1. `pnpm dev` launches the TRACEON Electron app. Welcome screen → **Open sample project** opens `fixtures/todo-app`.
 2. **Run** spawns the fixture's dev command with node-agent injected. The app appears in the App pane (`<webview>`).
 3. Page load and every click create an Action. Clicking **Add Todo** shows: click (`src/TodoForm.tsx:31`) → `POST /api/todos` (`src/api.ts:12`) → server `POST /api/todos` 500 → `createTodo()` (`server/todos.controller.ts:14`) → log "creating todo" (`:16`) → `insertTodo()` called at `:18` with args `{ title: 'buy milk', userId: undefined }` → `INSERT INTO todos` ✕ `NOT NULL constraint failed: todos.user_id`.
 4. Clicking a timeline row opens the file in Monaco with the line highlighted and inline values/logs/errors. ↑/↓ step through rows; the editor follows.
 5. What happened? card, Network, Logs, API explorer (auto-discovered routes, search, send, copy cURL), Terminal tabs all work.
-6. Agent panel: goal → Claude Code runs headless with only Shrike MCP tools → steps stream into the panel → Found it card → proposed patch shown as a diff → Apply writes the file → agent re-runs the scenario → verified.
+6. Agent panel: goal → Claude Code runs headless with only TRACEON MCP tools → steps stream into the panel → Found it card → proposed patch shown as a diff → Apply writes the file → agent re-runs the scenario → verified.
 
 **MVP simplifications** (deliberate; each gets a `ponytail:` comment at the code site):
 - In-memory store in main (no SQLite yet). Cleared on restart.
@@ -46,8 +46,8 @@ SHRIKE_INGEST_URL=http://127.0.0.1:<port>   SHRIKE_TOKEN=<random>   SHRIKE_PROJE
 
 - **Inert** (does nothing at all) unless `SHRIKE_INGEST_URL` is set, `process.argv[1]`'s realpath is inside `SHRIKE_PROJECT_ROOT`, and not inside any `node_modules`. This keeps npm, the shell and Vite uninstrumented. Refuses when `NODE_ENV=production`.
 - On activation: `POST <ingest>/ingest` `{type:"hello", source:"server", pid, at}`.
-- **Loader** (`module.register`): for `file:` URLs inside the project root, not in `node_modules`, extensions `.ts .mts .js .mjs`: read the original file, Babel-transform (strip TS with `@babel/plugin-transform-typescript`, then the Shrike plugin), `sourceMaps: "inline"`, return `{ format: "module", source, shortCircuit: true }`. Everything else → `nextLoad`.
-- **Shrike Babel plugin:** for every non-generator `FunctionDeclaration`, `FunctionExpression`, `ArrowFunctionExpression`, `ObjectMethod`, `ClassMethod` (kind `method` only), replace the body with
+- **Loader** (`module.register`): for `file:` URLs inside the project root, not in `node_modules`, extensions `.ts .mts .js .mjs`: read the original file, Babel-transform (strip TS with `@babel/plugin-transform-typescript`, then the TRACEON plugin), `sourceMaps: "inline"`, return `{ format: "module", source, shortCircuit: true }`. Everything else → `nextLoad`.
+- **TRACEON Babel plugin:** for every non-generator `FunctionDeclaration`, `FunctionExpression`, `ArrowFunctionExpression`, `ObjectMethod`, `ClassMethod` (kind `method` only), replace the body with
   `return __shrike.run(<id>, <argsExpr>, <async?> () => { <original body> });`
   - `argsExpr` is `arguments` for non-arrows; for arrows it's an array of identifier params (`undefined` for patterns).
   - The arrow keeps `this`, `arguments`, `super` and `new.target` lexically. Concise arrow bodies become `{ return <expr>; }` first.

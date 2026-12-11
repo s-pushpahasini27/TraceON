@@ -8,7 +8,7 @@ import { redactText } from "@shrike/redact";
 import catalogJson from "./mcp-catalog.json" with { type: "json" };
 
 // MCP: the tools hub (docs/13 MCP). Electron-free so it tests with node:test; ipc.ts brings the keychain, approvals and the shell.
-// Shrike only ever writes its own config (~/.shrike/mcp.json, <project>/.shrike/mcp.json), never ~/.claude.json, .mcp.json or .claude/.
+// TRACEON only ever writes its own config (~/.shrike/mcp.json, <project>/.shrike/mcp.json), never ~/.claude.json, .mcp.json or .claude/.
 
 type Server = McpServerConfig;
 export interface Keychain {
@@ -16,7 +16,7 @@ export interface Keychain {
   decrypt(s: string): string;
 }
 
-// ---- zod: every config Shrike reads from disk or the renderer pastes ----
+// ---- zod: every config TRACEON reads from disk or the renderer pastes ----
 
 export const serverName = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "use letters, digits, dash or underscore").refine((n) => n !== "shrike", "shrike is TRACEON's own server");
 const envKey = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/);
@@ -168,7 +168,7 @@ export interface Entry {
   file: string;
 }
 
-// Shrike's own beat Claude Code's (Shrike can't change those, so its own copy is how you change one); within each, the narrower scope wins.
+// TRACEON's own beat Claude Code's (TRACEON can't change those, so its own copy is how you change one); within each, the narrower scope wins.
 export const PRECEDENCE: McpSource[] = ["shrike-project", "shrike-personal", "claude-local", "claude-project", "claude-user"];
 export const shrikeFile = (scope: "personal" | "project", home: string, root: string) => (scope === "personal" ? join(home, ".shrike", "mcp.json") : join(root, ".shrike", "mcp.json"));
 
@@ -205,7 +205,7 @@ export function merge(entries: Entry[]): (Entry & { shadows: McpSource[] })[] {
   return [...out.values()];
 }
 
-// ---- Shrike's own per-project switches (userData mcp-state.json) and secrets (mcp-secrets.json, keychain-encrypted) ----
+// ---- TRACEON's own per-project switches (userData mcp-state.json) and secrets (mcp-secrets.json, keychain-encrypted) ----
 
 interface ProjectState {
   off: string[];
@@ -261,7 +261,7 @@ async function writeJson(file: string, v: unknown): Promise<void> {
   await rename(tmp, file);
 }
 
-/** Puts values into ${NAME}s: Shrike's secrets for its own servers, the project folder for ${PROJECT_ROOT}. Names it couldn't fill come back as missing. */
+/** Puts values into ${NAME}s: TRACEON's secrets for its own servers, the project folder for ${PROJECT_ROOT}. Names it couldn't fill come back as missing. */
 export function fill(c: Server, values: Record<string, string>, root: string): { config: Server; missing: string[] } {
   const missing = new Set<string>();
   const sub = (s: string) => s.replace(PLACEHOLDER, (m, k: string) => (k === "PROJECT_ROOT" ? root : k in values ? values[k]! : (missing.add(k), m)));
@@ -360,7 +360,7 @@ export function createMcpHub(d: HubDeps) {
       await writeJson(secretFile, all);
     });
 
-  /** Every winning server with what Shrike knows about it, and its config with secrets filled (never sent to the renderer). */
+  /** Every winning server with what TRACEON knows about it, and its config with secrets filled (never sent to the renderer). */
   async function resolved(root: string) {
     const [{ entries, approved }, st] = await Promise.all([readSources(root, d.home), readState()]);
     const p = st.projects[root] ?? { off: [], trusted: {}, dismissed: [] };
@@ -465,7 +465,7 @@ export function createMcpHub(d: HubDeps) {
       }
       return out;
     },
-    /** After the approval: Shrike's own file gets the config, the keychain gets the values; a project add is trusted (you just added it). */
+    /** After the approval: TRACEON's own file gets the config, the keychain gets the values; a project add is trusted (you just added it). */
     async commit(root: string, plans: AddPlan[]): Promise<void> {
       for (const p of plans) {
         if (Object.keys(p.values).length) await saveSecrets(p.scope === "project" ? `project:${root}` : "personal", p.name, p.values); // first: no keychain, no config
@@ -481,7 +481,7 @@ export function createMcpHub(d: HubDeps) {
         });
       }
     },
-    /** Only Shrike's own config: Claude Code's servers are switched off here instead. */
+    /** Only TRACEON's own config: Claude Code's servers are switched off here instead. */
     async remove(root: string, name: string): Promise<void> {
       const e = (await readSources(root, d.home)).entries.find((x) => x.name === name && x.source.startsWith("shrike"));
       if (!e) throw new Error(`${name} comes from Claude Code's settings. TRACEON never edits those: switch it off here instead.`);

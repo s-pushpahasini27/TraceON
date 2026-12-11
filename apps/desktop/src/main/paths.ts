@@ -19,7 +19,7 @@ export const paths = {
 };
 
 /**
- * The sample opens as a fresh copy in userData, so fixing it in Shrike never edits the repo's fixture (and the demo bug is back
+ * The sample opens as a fresh copy in userData, so fixing it in TRACEON never edits the repo's fixture (and the demo bug is back
  * every time). Its .shrike (run skill, memory) is kept between opens. node_modules is linked in dev; packaged, it is copied
  * once and kept, since vite writes its cache there and the app bundle must stay untouched.
  */

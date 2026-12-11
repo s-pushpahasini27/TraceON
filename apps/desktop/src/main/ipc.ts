@@ -77,7 +77,7 @@ import { shell as wsShell } from "electron";
 import { execFile as wsExec } from "node:child_process";
 import { createWorkspaces, type Workspaces } from "./workspaces.ts";
 let wsSvc: Workspaces | undefined;
-// voice (V1 ShrikeVoice.app helper, V7 its models)
+// voice (V1 TraceonVoice.app helper, V7 its models)
 import { app as voiceApp, shell as voiceShell } from "electron";
 import { VoiceHelper, VoiceModelStore } from "./voice.ts";
 import { VoicePlanner } from "./voice-planner.ts";
@@ -306,7 +306,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   handle("answerLiveLogin", z.tuple([str, z.object({ username: z.string().max(1024), password: z.string().max(1024) }).strict().nullable()]), async (id, login) => hostExtras.answerLiveLogin(id, login));
   // ---- end setup ----
 
-  // ---- flows: B1 record, B2 replay, B3 keep watching, B4 my MCP servers, B5 Shrike drivable, sessions ----
+  // ---- flows: B1 record, B2 replay, B3 keep watching, B4 my MCP servers, B5 TRACEON drivable, sessions ----
   const guest = () => webContents.getAllWebContents().find((w) => w.getType() === "webview" && !w.isDestroyed());
   const keychain = {
     encrypt: (s: string) => {
@@ -722,7 +722,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   handle("forgetWorkspaceProject", z.tuple([wsPath]), (path) => ws.forget(path));
   // ---- end workspaces ----
 
-  // ---- voice: V1 hearing (ShrikeVoice.app: VAD, Nemotron ASR), V7 the models it loads ----
+  // ---- voice: V1 hearing (TraceonVoice.app: VAD, Nemotron ASR), V7 the models it loads ----
   const voiceTestArgs = () => {
     try {
       const v: unknown = JSON.parse(process.env.SHRIKE_VOICE_ARGS ?? "null"); // e2e only: ["--fake", "show logs"] or ["--wav", "a.wav"]
@@ -1066,7 +1066,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   handle("ciFixLeg", z.tuple([z.string().min(1).max(600)]), (job) => ci.fix(job));
   // ---- end ci-lessons ----
 
-  // ---- mcp: MCP1 to MCP8, the tools hub. Writes only Shrike's own config; secrets go to the keychain; installs go through the guarded shell ----
+  // ---- mcp: MCP1 to MCP8, the tools hub. Writes only TRACEON's own config; secrets go to the keychain; installs go through the guarded shell ----
   const hub = (mcpHub = createMcpHub({ home: homedir(), stateDir: electronApp.getPath("userData"), keychain, check: async (c, o) => checkMcpServer(c, { ...o, path: await mcpLoginPath() }) }));
   agentExtras.useMcpHub((root) => hub.servers(root));
   const mcpRoot = () => getProject()?.root ?? homedir();
@@ -1122,7 +1122,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
     return mcpView();
   });
   handle("mcpDismiss", z.tuple([mcpName]), async (id) => (await hub.dismiss(mcpRoot(), id), mcpView()));
-  // MCP9: use Shrike from your own Claude Code. Text to copy only; nothing here writes Claude Code's files.
+  // MCP9: use TRACEON from your own Claude Code. Text to copy only; nothing here writes Claude Code's files.
   handle("connectInfo", none, () => agentExtras.connectInfo());
   handle("connectResetToken", none, () => agentExtras.resetConnectToken());
   agentExtras.useConnectPush(() => void agentExtras.connectInfo().then((c) => emit("connect:update", c), () => {}));

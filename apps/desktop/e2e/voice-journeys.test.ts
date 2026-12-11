@@ -1,4 +1,4 @@
-// Voice acceptance journeys (docs/16): fixture WAVs played by the real ShrikeVoice helper (--wav) through pre-roll, Silero,
+// Voice acceptance journeys (docs/16): fixture WAVs played by the real TraceonVoice helper (--wav) through pre-roll, Silero,
 // Nemotron and the bundled planner into the built app, on a running todo-app copy with a local bare origin and a fake gh.
 // Push-to-talk journeys take one WAV per press, in order; hands-free plays the rest back to back. Prints the gate numbers.
 // Needs the helper built and the models (SHRIKE_E2E_MODELS, else the dev app's userData/models), linked, never copied.
@@ -15,7 +15,7 @@ import { actions, addTodoAction, fixtureCopy, freePort, gitIn, launch, listening
 
 const voice = join(import.meta.dirname, "../../../fixtures/voice");
 const models = process.env.SHRIKE_E2E_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
-const helper = join(import.meta.dirname, "../native/voice/build/ShrikeVoice.app/Contents/MacOS/ShrikeVoice");
+const helper = join(import.meta.dirname, "../native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const skip = process.platform !== "darwin" ? "macOS only" : !existsSync(helper) ? "helper not built" : !existsSync(join(models, "asr/ready")) ? `no speech model in ${models}` : !existsSync(join(models, PLANNER_MODEL.file)) ? "no planner model" : false;
 const P = "vj";
 
@@ -279,8 +279,8 @@ test("voice journeys with real audio: find the break, PRs, Hindi, a push behind 
       if (onset && first) firsts.push(first.t - onset.t);
     }
     gate("First partial words after speech starts, p50 / p95", "300 ms target (decision measured 0.8 to 1 s)", `${Math.round(pct(firsts, 0.5))} / ${Math.round(pct(firsts, 0.95))} ms (n=${firsts.length})`);
-    const planner = await app.evaluate(({ app: a }) => a.getAppMetrics().find((m) => m.serviceName === "Shrike voice planner" || m.name === "Shrike voice planner")?.memory.workingSetSize ?? 0);
-    const ps = execFileSync("ps", ["-axo", "pid=,rss=,command="], { encoding: "utf8" }).split("\n").find((l) => l.includes("ShrikeVoice.app") && l.includes(userData));
+    const planner = await app.evaluate(({ app: a }) => a.getAppMetrics().find((m) => m.serviceName === "TRACEON voice planner" || m.name === "TRACEON voice planner")?.memory.workingSetSize ?? 0);
+    const ps = execFileSync("ps", ["-axo", "pid=,rss=,command="], { encoding: "utf8" }).split("\n").find((l) => l.includes("TraceonVoice.app") && l.includes(userData));
     const helperRss = ps ? Number(ps.trim().split(/\s+/)[1]) : 0;
     gate("Helper resident memory", "1.0 GB", `${Math.round(helperRss / 1024)} MB RSS`);
     gate("Planner resident memory", "2.6 GB", `${Math.round(planner / 1024)} MB working set`);

@@ -71,7 +71,7 @@ function build(stmt, args) {
   };
 }
 
-// I3. Runs inside libCall's quiet build/settle (Shrike busy), so these extra reads are never recorded.
+// I3. Runs inside libCall's quiet build/settle (TRACEON busy), so these extra reads are never recorded.
 function pkCols(db, table) {
   let m = pks.get(db);
   if (!m) pks.set(db, (m = new Map()));

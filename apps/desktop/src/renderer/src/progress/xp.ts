@@ -18,7 +18,7 @@ export const XP_TABLE = {
   leveled: 35, // each kept improvement, up to 3
   flowGreen: 15, // a flow you ran passed, once per flow per day
   raceWon: 60,
-  lessonMastered: 50, // RL9: a review lesson not flagged in 5 reviewed PRs since Shrike learned it, once each
+  lessonMastered: 50, // RL9: a review lesson not flagged in 5 reviewed PRs since TRACEON learned it, once each
   toolUnlocked: 20, // MCP8: the first time your agent uses one of your own MCP servers and it works, once per server
 } as const;
 

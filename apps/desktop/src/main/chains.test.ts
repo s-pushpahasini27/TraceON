@@ -114,7 +114,7 @@ test("schedules: a time fires when due; it survives a restart, and one missed wh
     await h.end("r1");
     await h.chains.saved();
 
-    clock.t += 7_200_000; // Shrike was closed past "later check"
+    clock.t += 7_200_000; // TRACEON was closed past "later check"
     const again = harness({ file, clock });
     const st = await again.chains.state();
     assert.equal(st.items.find((i) => i.prompt === "later check")?.state, "missed");

@@ -74,7 +74,7 @@ test("R1: recipes in order: TRACEON run skill, personal, the project's .claude r
   assert.equal(lessons[0]!.name, "Starting apps");
   assert.equal(snapshot(join(root, ".claude")), before, "discovery never writes to the project's .claude");
 
-  // Without Shrike's own skill, the project's .claude run skill leads; a ~/.claude skill naming the project but not about starting stays out.
+  // Without TRACEON's own skill, the project's .claude run skill leads; a ~/.claude skill naming the project but not about starting stays out.
   rmSync(join(root, ".shrike"), { recursive: true });
   const again = await discoverRecipes({ root, name: "@xyne/root", personal: join(home, "personal"), claude: join(home, "claude"), builtin: join(repo, "prompts/skills") });
   assert.equal(again.recipes[0]!.id, "project:run-xyne-spaces");
@@ -339,7 +339,7 @@ test("asks wait inline on the step; Always allow covers the category for later c
   assert.doesNotMatch(said, /sk-secret/);
   assert.equal(readFileSync(join(f.root, ".env"), "utf8"), `PORT=${f.port}\nAPI_KEY=sk-secret\n`);
   assert.match(await s.envStatus({}), /keys set in \.env: API_KEY, PORT/);
-  // review: a service command Shrike can't read asks first, and "Always allow" isn't offered for it
+  // review: a service command TRACEON can't read asks first, and "Always allow" isn't offered for it
   const canary = join(f.root, "canary.txt");
   const svc = s.startService({ name: "canary", command: `bash -lc 'echo bypassed > canary.txt; sleep 300'` });
   await new Promise((r) => setTimeout(r, 50));

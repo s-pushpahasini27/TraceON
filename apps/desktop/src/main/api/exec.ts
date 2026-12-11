@@ -275,7 +275,7 @@ export async function execute(req: ApiRequest, ctx: SendContext = {}): Promise<A
   if (onLive && trigger === "agent" && p.method !== "GET" && p.method !== "HEAD") throw new Error(LIVE_WRITE);
   const local = !!ctx.baseUrl && new URL(ctx.baseUrl).origin === p.url.origin ? true : isLoopback(p.url);
   if (local && !onLive) setHeader(p.headers, "traceparent", `00-${traceId}-${randomHex(8)}-01`);
-  if (!hasHeader(p.headers, "user-agent")) p.headers["user-agent"] = "Shrike";
+  if (!hasHeader(p.headers, "user-agent")) p.headers["user-agent"] = "TRACEON";
   if (!hasHeader(p.headers, "accept-encoding")) p.headers["accept-encoding"] = "gzip, deflate, br";
   const cookie = ctx.jar?.header(p.url);
   if (cookie && !hasHeader(p.headers, "cookie")) p.headers.cookie = cookie;

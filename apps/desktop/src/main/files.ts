@@ -229,7 +229,7 @@ export function watchFiles(root: string, onChange: (path: string) => void): () =
     });
     w.on("error", () => {});
   } catch (err) {
-    console.error("[shrike] file watch failed", err);
+    console.error("[traceon] file watch failed", err);
   }
   return () => {
     w?.close();

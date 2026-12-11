@@ -17,4 +17,4 @@ Pinned lines (docs and tests depend on them): `src/TodoForm.tsx:31` is the "Add 
 
 Run: `npm run dev` (or `pnpm dev`) starts both: frontend on :5173 (`/api` proxied), API on :3001.
 
-Ports follow `APP_PORT` (frontend, default 5173) and `SERVER_PORT` (API and the `/api` proxy, default 3001). Shrike sets them per worktree (W2).
+Ports follow `APP_PORT` (frontend, default 5173) and `SERVER_PORT` (API and the `/api` proxy, default 3001). TRACEON sets them per worktree (W2).

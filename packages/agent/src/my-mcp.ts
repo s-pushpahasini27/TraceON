@@ -61,7 +61,7 @@ export async function readMyMcpServers(projectRoot: string, home = os.homedir())
 }
 
 /**
- * Adds the servers to Claude Code's args next to Shrike's, and allows their tools.
+ * Adds the servers to Claude Code's args next to TRACEON's, and allows their tools.
  * Their config goes in a 0600 temp file, not the command line, so env tokens don't show in `ps`. remove() deletes it.
  */
 export async function withMyMcp(args: string[], mine: Record<string, Server>): Promise<{ args: string[]; remove(): Promise<void> }> {
@@ -123,7 +123,7 @@ const alive = (pid: number) => {
 function plain(err: unknown, s: Server, stderr: string, timedOut: boolean, timeoutMs: number, garbage = false): string {
   const msg = err instanceof Error ? err.message : String(err ?? "");
   const last = stderr.trim().split("\n").filter(Boolean).at(-1)?.trim().slice(0, 200);
-  if (garbage) return "It printed plain text where MCP messages go, so Shrike couldn't talk to it. Check its command and args: it may not be an MCP server, or it logs to its output instead of stderr.";
+  if (garbage) return "It printed plain text where MCP messages go, so TRACEON couldn't talk to it. Check its command and args: it may not be an MCP server, or it logs to its output instead of stderr.";
   if ((err instanceof Error && err.name === "ZodError") || /"code":\s*"invalid_type"/.test(msg)) return "It answered, but not the way an MCP server does. Update it, or check that it's an MCP server.";
   if (typeof s.url === "string" && /Unexpected content type|HTTP (404|405)\b/i.test(msg)) return `Something answered at ${s.url}, but it isn't an MCP server. Check the address.`;
   if (timedOut) return `It didn't answer within ${Math.round(timeoutMs / 1000)} seconds. A first start can be slow while it downloads: try again in a minute.${last ? ` It said: ${last}` : ""}`;

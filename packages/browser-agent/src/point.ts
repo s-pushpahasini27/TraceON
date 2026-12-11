@@ -4,7 +4,7 @@ import { accessibleName, clean } from "./names.ts";
 import { role } from "./page-api.ts";
 import { reactSource } from "./react.ts";
 
-// O1 point mode: outline what's under the mouse, take the next click for Shrike instead of the page.
+// O1 point mode: outline what's under the mouse, take the next click for TRACEON instead of the page.
 
 const CYAN = "#3FE7FF";
 const SWALLOW = ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick", "auxclick", "contextmenu", "touchstart", "touchend"];

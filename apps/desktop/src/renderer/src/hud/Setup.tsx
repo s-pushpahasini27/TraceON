@@ -6,7 +6,7 @@ import { useRun } from "../stores/run.ts";
 import { toast, useUi } from "../stores/ui.ts";
 import { cx, IconButton } from "../components/ui.tsx";
 
-// D12: what Shrike will start, and the places it expects to see. After opening a project, and from the gear.
+// D12: what TRACEON will start, and the places it expects to see. After opening a project, and from the gear.
 
 export const PLACE_GLYPH: Record<PlaceKind, LucideIcon> = { caller: User, client: Monitor, service: Server, queue: Layers, cache: Zap, data: Database, outside: Globe };
 

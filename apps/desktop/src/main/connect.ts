@@ -1,9 +1,9 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { z } from "zod";
 
-// Use Shrike from your own Claude Code: the main MCP server keeps one address and token in <userData>/mcp.json (0600),
-// the file `claude --mcp-config` reads, so a Claude Code set up once still works after Shrike restarts.
-// Shrike only offers these as text to copy; it never writes Claude Code's files.
+// Use TRACEON from your own Claude Code: the main MCP server keeps one address and token in <userData>/mcp.json (0600),
+// the file `claude --mcp-config` reads, so a Claude Code set up once still works after TRACEON restarts.
+// TRACEON only offers these as text to copy; it never writes Claude Code's files.
 
 const Saved = z.object({
   mcpServers: z.object({

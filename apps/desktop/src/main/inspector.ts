@@ -144,7 +144,7 @@ export class InspectHub {
     return `TRACEON hasn't seen your app use this ${thing} yet. Click something in your app that uses it, then look again.`;
   }
 
-  // A process holding the place answers first; else, or when it can't, Shrike's own read-only connection does.
+  // A process holding the place answers first; else, or when it can't, TRACEON's own read-only connection does.
   request(req: InspectRequest): Promise<InspectResult> {
     const placeId = this.resolve(req.placeId);
     const holder = [...this.agents.values()].find((a) => this.alive(a) && a.places.has(placeId));

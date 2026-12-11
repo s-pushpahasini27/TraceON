@@ -1,6 +1,6 @@
-# Shrike design system
+# TRACEON design system
 
-The single visual reference for Shrike. **Every screen, component and 3D element is designed from here.** It records everything we extracted from the mood references, whether we use it today or not, so future work picks from a known vocabulary instead of inventing a new one.
+The single visual reference for TRACEON. **Every screen, component and 3D element is designed from here.** It records everything we extracted from the mood references, whether we use it today or not, so future work picks from a known vocabulary instead of inventing a new one.
 
 - `tokens.ts`: colours, gradients, type, spacing, radii, glows, motion, 3D scene constants, looks. Import it; don't copy hex values.
 - `specimen.html`: a living specimen of the elements that can be drawn in a browser. Open it locally or via the published link.
@@ -68,7 +68,7 @@ See `tokens.ts → color`. Grounds go `void → abyss → navy`. Ink goes `core 
 | Spaced subtitle | 12px caps, 0.32em tracking, coloured (violet or teal) + 24px accent underline | R3 |
 | Micro-label / telemetry | JetBrains Mono 11px caps, 0.16em tracking, `inkDim` | R3, R4, R12 |
 | Big numeral | Space Grotesk 300, 40px, coloured, delta below in `ok` with ↑ | R3 |
-| Caption | Space Grotesk 500, 18px, `ink` | Shrike playback |
+| Caption | Space Grotesk 500, 18px, `ink` | TRACEON playback |
 | Code | JetBrains Mono 13px / 1.55, syntax colours on glass | R5, R6 |
 
 ### F4 Light and glow
@@ -99,7 +99,7 @@ See `tokens.ts → color`. Grounds go `void → abyss → navy`. Ink goes `core 
 
 ### F7 Environments (backgrounds)
 
-| ID | Environment | Use in Shrike | Status |
+| ID | Environment | Use in TRACEON | Status |
 |---|---|---|---|
 | E1 | Grid tunnel room (walls + floor grid, faint) | Default stage behind the flight | Retired with the 3D space |
 | E2 | Radial navy glow on void | Behind everything, subtle | Now |
@@ -114,11 +114,11 @@ See `tokens.ts → color`. Grounds go `void → abyss → navy`. Ink goes `core 
 
 ## Components
 
-Each has an ID to reference in specs and PRs. **Shrike use** says where it belongs; **Status** says whether it's in the current build.
+Each has an ID to reference in specs and PRs. **TRACEON use** says where it belongs; **Status** says whether it's in the current build.
 
 ### Surfaces
 
-| ID | Component | Anatomy | Shrike use | Status |
+| ID | Component | Anatomy | TRACEON use | Status |
 |---|---|---|---|---|
 | C1 | **Code pane** | M1/M2 glass slab, `pane` radius, traffic-light dots (muted), mono caps file label top-left, syntax-coloured code, live-line glow bar, value chip at line end | Every function in a flight | Now |
 | C2 | Exploded layer stack | 3–5 translucent planes offset in depth, edges lit | A file's history or nested calls in overview | Later |
@@ -134,7 +134,7 @@ Each has an ID to reference in specs and PRs. **Shrike use** says where it belon
 Code: `hud/Shell.tsx`, `theme.css`. The row is rail, app pane, stage column (the Thread, its caption and the composer), right dock.
 
 - **Stage min width.** The stage column asks for `--stage-min` (480px, `theme.css`). Short of it, the workspaces rail folds to its icons first (its toggle then reads "Widen the window to show workspaces"), then the app pane (floor 260px, the inspector shrinks back to it) and the open dock (floor 280px) shrink, three times faster than the stage. Nothing scrolls sideways at the 1100px minimum window.
-- **Solid on the stage.** Every `.glass` inside the stage (`section[aria-label="Shrike"]`) is solid (the `glass solid` fill), so lanes and labels never read through a card. The caption's backing is solid `void` behind its text and fades only in its top 34px.
+- **Solid on the stage.** Every `.glass` inside the stage (`section[aria-label="TRACEON"]`) is solid (the `glass solid` fill), so lanes and labels never read through a card. The caption's backing is solid `void` behind its text and fades only in its top 34px.
 - **Caption.** Text clamps to 3 lines (full text in its tooltip); the key hints and `trip · n/N` sit in its flow on the right, so a long caption pushes them up instead of running under them. The hints hide when the caption is under 640px wide.
 - **Toasts** stack at the top of the stage, centred on it, `--s-2` below its top edge (centred in the window when there is no stage). The New trip pill is the first toast in that stack. While one shows, the lane header's labels fade out, so nothing reads half under it; cards that open at the top (System windows, the quest board) start below the 46px header band.
 - **Sheets** (Logs, Network, Details, Terminal, API, Skills, Flows) sit `--s-2` in from the stage's sides, which covers the Thread's outermost cards (they keep `--s-2` from the edge too).
@@ -157,7 +157,7 @@ Stage z scale. Use these steps for anything positioned over the stage; don't inv
 
 ### Nodes and glyphs
 
-| ID | Component | Anatomy | Shrike use | Status |
+| ID | Component | Anatomy | TRACEON use | Status |
 |---|---|---|---|---|
 | N1 | Node tile | M5 rounded square, coloured icon, tiny label below, ports | Collapsed function in overview, MCP tools | Later |
 | N2 | Active node | Same, filled with `cyan`, white-hot centre, bloom | The step under the camera in overview | Later |
@@ -171,7 +171,7 @@ Stage z scale. Use these steps for anything positioned over the stage; don't inv
 
 ### Connectors (how flow is drawn)
 
-| ID | Component | Anatomy | Shrike use | Status |
+| ID | Component | Anatomy | TRACEON use | Status |
 |---|---|---|---|---|
 | L1 | **Fiber bundle** | `fiberCount` thin curves with slight random spread, converging at a port; gradient along length; particles travel along it | Beams between panes; wider bundles for heavier steps | Now |
 | L2 | Orthogonal trace | Manhattan routing with rounded corners, dot ports at joins | Clean overview mode; Blueprint look | Now |
@@ -184,7 +184,7 @@ Stage z scale. Use these steps for anything positioned over the stage; don't inv
 
 ### HUD and controls
 
-| ID | Component | Anatomy | Shrike use | Status |
+| ID | Component | Anatomy | TRACEON use | Status |
 |---|---|---|---|---|
 | H1 | Pill input | Glass pill, search icon, glowing edge on focus | The docked composer (Q1, ⌘K) | Now |
 | H2 | Badge pill | Small dark pill, white bold text ("New") | New flight, beta labels | Now |
@@ -206,7 +206,7 @@ Stage z scale. Use these steps for anything positioned over the stage; don't inv
 | LV1 | Basic-auth sign-in dialog | WS2's centred solid glass card (`card` radius) over a void scrim, 380px: thin caps title `SIGN IN TO host`, one `dim` line (the site's own realm in quotes, then "It's never saved"), Username and Password `field`s with `lbl` captions, Cancel `btn` and the cyan `btn go` **Sign in**; Esc cancels (#55) | Built |
 | LV2 | Sign out of your live site | A `hud-btn` row at the end of the top bar's More menu, lucide `LogOut` (13px), shown only for a live project; a green toast "Signed out of your live site." after (#55) | Built |
 | LV3 | REC share preview | In the REC menu for a live trip or the local vs live split, under Captions: one frame of the clip exactly as it will be saved (early in the drop), max 200px tall, `hair` border, `r-control` radius; under it a `Show the page` checkbox (off each time the menu opens) that redraws the preview with the page screenshot. The faint note says live values are hidden, and the page too while the box is off (#52). With LV4's `Show values on the card` ticked it previews the card instead | Built |
-| LV4 | **Trip card** (#64) | One still image of the trip for posts, 1200x630 (16:9 in the REC menu) or 1080x1350 (9:16), always in the Abyss colours. Navy to `void` radial ground. Left column: a caps mono kicker in `inkDim` (the trip title, then `LIVE` in `slow` for a live trip), the trip verdict in display 600 as big as fits (56px down to 30px, `ink`, fail-tinted for a broken trip), and three stats as caps `inkDim` labels over 44px mono values: TIME, STEPS, ROWS (the last read's count, `slow` at 0; left out when no step said). Right: the trip painted by the clip painter at the verdict, with no header, caption or watermark, in a `hair` frame with `pane` radius; 20+ steps show the path to where it broke. Local vs live: the verdict across the top, the two trips left and right, and between them `LOCAL` / `LIVE` (`slow`) over each stat with both values, the live value in `slow` where it differs. Footer under a `hair` rule: "Seen with Shrike · see what your app does" in `inkDim`, `github.com/SumantxD/shrike` in cyan on the right. Shapes only by default (no value chips, row cells, bodies or query strings), masked like clips on a live trip and without its page unless LV3's Show the page is on. REC menu: a `Show values on the card` checkbox (off each time) and a `Save card` `btn` under Record, which copies the PNG and opens the save dialog | Built |
+| LV4 | **Trip card** (#64) | One still image of the trip for posts, 1200x630 (16:9 in the REC menu) or 1080x1350 (9:16), always in the Abyss colours. Navy to `void` radial ground. Left column: a caps mono kicker in `inkDim` (the trip title, then `LIVE` in `slow` for a live trip), the trip verdict in display 600 as big as fits (56px down to 30px, `ink`, fail-tinted for a broken trip), and three stats as caps `inkDim` labels over 44px mono values: TIME, STEPS, ROWS (the last read's count, `slow` at 0; left out when no step said). Right: the trip painted by the clip painter at the verdict, with no header, caption or watermark, in a `hair` frame with `pane` radius; 20+ steps show the path to where it broke. Local vs live: the verdict across the top, the two trips left and right, and between them `LOCAL` / `LIVE` (`slow`) over each stat with both values, the live value in `slow` where it differs. Footer under a `hair` rule: "Seen with TRACEON · see what your app does" in `inkDim`, `github.com/s-pushpahasini27/TraceON` in cyan on the right. Shapes only by default (no value chips, row cells, bodies or query strings), masked like clips on a live trip and without its page unless LV3's Show the page is on. REC menu: a `Show values on the card` checkbox (off each time) and a `Save card` `btn` under Record, which copies the PNG and opens the save dialog | Built |
 
 ### Motion patterns
 
@@ -297,7 +297,7 @@ A lane is a place where code runs or data lives. Order is fixed by kind (`lane.o
 
 Labels on discovered lanes sit opposite the incoming line: right of the station when the line arrives from the left, left when it arrives from the right; when there's no room on the right they go left and drop below the line.
 
-### Agent surface (A1–A18, Claude Code → Shrike)
+### Agent surface (A1–A18, Claude Code → TRACEON)
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
@@ -308,7 +308,7 @@ Labels on discovered lanes sit opposite the incoming line: right of the station 
 | A5 | **Memory pin** | 12px violet pin glyph with a soft glow 21px above a station; hover or focus shows the note in a violet tooltip. Added after a fix ("Stripe amounts are cents") | Build |
 | A6 | **Checkpoint rail** | 7px violet diamond at the bottom-right corner of a minimap glyph, one per applied patch; click opens a sheet with the diff and Rewind. Rewound = hollow diamond | Build |
 | A7 | **Fuel ring** | Violet ring hugging the ✦ Ask button (track at 18%), length = context used; hidden at 0. Hover title: % used, tokens, cost, rate-limit reset (O12) | Build |
-| A8 | Approval card | The Found it card with Apply / Not now. A proposed fix names who sent it after the title, "From claude-code" or "From Shrike agent" in 12px dim. It goes round the agent pill, the conversation, System windows and an open sheet (below or above them, else it waits out of sight, so a sheet's header stays clickable), and the Thread text under it fades out. Found it stays up through later runs until Hide, a newer Found it or a fix of its own | Build (exists) |
+| A8 | Approval card | The Found it card with Apply / Not now. A proposed fix names who sent it after the title, "From claude-code" or "From TRACEON agent" in 12px dim. It goes round the agent pill, the conversation, System windows and an open sheet (below or above them, else it waits out of sight, so a sheet's header stays clickable), and the Thread text under it fades out. Found it stays up through later runs until Hide, a newer Found it or a fix of its own | Build (exists) |
 | A9 | **Watcher** | Faint eye + "when it breaks: ask" in the trip header | Design |
 | A10 | **Slash palette** | Typing `/` in the composer opens a list above it: `/explain` `/fix` `/replay` `/compare` `/record` `/time` `/issue` `/chain`, each with a plain one-line description; ↑↓ Enter | Build |
 | A11 | **Watched-by eye** | Cyan eye glyph + the reader's name ("Cursor") in the trip header, dim mono | Build |
@@ -321,7 +321,7 @@ Labels on discovered lanes sit opposite the incoming line: right of the station 
 | A18 | Looked-up chip | Chip in the agent column with the source title | Design |
 | A19 | **Run failed** | In the agent status pill, under its header, while the newest run on main has failed: the reason in one plain 12px `fail` sentence (`role=alert`) and a `Try again` hud-btn on its right. The pill stays fully on show (no fade) until a new run starts; the caption says the same reason for 8s. Try again starts the same ask; a follow-up resumes its conversation | Build |
 
-### Orca → Shrike (O1–O14)
+### Orca → TRACEON (O1–O14)
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
@@ -338,7 +338,7 @@ Labels on discovered lanes sit opposite the incoming line: right of the station 
 | O11 | Remote badge | Small caps badge on the project name for remote runs | Design |
 | O12 | Usage | In the A7 hover title | Build (A7) |
 | O13 | Rich previews | In-app file view renders Markdown and images | Build |
-| O14 | Orca CLI | Shrike's MCP server + A11 | Build (exists) |
+| O14 | Orca CLI | TRACEON's MCP server + A11 | Build (exists) |
 
 ### Your app in its own window (AW1–AW3)
 
@@ -371,8 +371,8 @@ The principle: the hidden power move is the obvious next button, shown at its mo
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
-| S1 | **Skill shelf** | Summoned sheet (K, or Skills in the rail strip). Search field, source filter toggles (All, This project, Shrike, From Claude Code), grid of skill cards; the header wraps the filters to a second row when the sheet is narrow. Card: mono name 12px, one "when" line in `inkDim`, meta row (source tag, violet `v3`, `used 9×`, `improved 2 days ago`, `read-only`), Run and Edit (View when read-only). A just-saved skill has a violet border and glow | Build |
-| S2 | **Import Claude skills** | Amber-edged banner at the top of the shelf: "You have 29 Claude Code skills in ~/.claude/skills. Use them in Shrike? Shrike only reads them and never changes that folder." Use them / Not now. Imported cards carry an amber `CLAUDE CODE` tag and `read-only`; View opens the in-app file view with a read-only note. The prototype lists the owner's real folder names (names only) | Build |
+| S1 | **Skill shelf** | Summoned sheet (K, or Skills in the rail strip). Search field, source filter toggles (All, This project, TRACEON, From Claude Code), grid of skill cards; the header wraps the filters to a second row when the sheet is narrow. Card: mono name 12px, one "when" line in `inkDim`, meta row (source tag, violet `v3`, `used 9×`, `improved 2 days ago`, `read-only`), Run and Edit (View when read-only). A just-saved skill has a violet border and glow | Build |
+| S2 | **Import Claude skills** | Amber-edged banner at the top of the shelf: "You have 29 Claude Code skills in ~/.claude/skills. Use them in TRACEON? TRACEON only reads them and never changes that folder." Use them / Not now. Imported cards carry an amber `CLAUDE CODE` tag and `read-only`; View opens the in-app file view with a read-only note. The prototype lists the owner's real folder names (names only) | Build |
 | S3 | **Skill as a live checklist** | Violet-edged glass list just above the caption: caps title `Skill · start-todo-app v3`, one row per step. States: `○` waiting (inkFaint), `•` running (slow, ink), `✓` done (ok), `!` warning (amber, with the result after a `·`), `✕` failed (fail). Steps advance every 650ms in the prototype | Build |
 | S4 | **Evolving skill** | No card and no Keep step (docs/13 S4). What the agent learns waits as a row in the skill's History: `Draft` caps, the skill name, the reason, a dim "Kept by itself once a run like this works" and **Edit before keeping**. A verified outcome applies it with the SL2 [Level Up] window and its Undo; the card then shows one violet history line (`v4: checks the port first`) | Build |
 | S5 | **Save as a skill** | Draft sheet: Name and When inputs, the steps lifted from the trip as a numbered list, "Saved to .shrike/skills in this project", Save skill / Not now | Build |
@@ -419,15 +419,15 @@ Approval boxes (push, merge, remove worktrees) share one look: `sdlc.approval` b
 | B2 | **Flows shelf** | Summoned sheet (F, or Flows in the rail strip): cards with the flow name in display type, steps joined by arrows, a status dot with "last run green/red", a cyan eye `watching` when B3 is on, Run (replays with the O2 ghost cursor and lands a trip) | Build |
 | B3 | **Keep watching** | Sheet: segmented When (On every save, Every 10 minutes), the flows it will re-run, "A flow that turns red raises a dot and a notification", Start watching | Build |
 | B4 | **My tools** | Toggle chip on the composer option row: `My tools · chrome-devtools`, off by default, joined to a 24px plug button that opens Tools (MCP1). With no servers ready: one quiet `Add tools` chip with the plug | Build |
-| B5 | Shrike is drivable | No new mark (every action is an MCP tool) | Build |
+| B5 | TRACEON is drivable | No new mark (every action is an MCP tool) | Build |
 
 #### MCP · Your agent's tools (docs/13 MCP1 to MCP8)
 
-Glyphs: `mcpGlyph` in tokens.ts (12×12, 1.3px round strokes, keys match the catalog's `glyph`: browser, git, data, files, fetch, issue, design, pay, docs, memory, plug for anything unknown). Colour: `mcp.tone` (teal) marks the user's own servers, so they never read as Shrike's own violet agent tools. Status dots are semantic only: `ok` (with a 6px glow) working, `fail` not working, `slow` pulsing while checking or waiting on you, `inkFaint` off or not checked. Source tags take `mcp.source` borders: amber for Claude Code (read-only, as S2), ink for Just me, cyan for This project. Styles in `renderer/src/mcp/mcp.css`.
+Glyphs: `mcpGlyph` in tokens.ts (12×12, 1.3px round strokes, keys match the catalog's `glyph`: browser, git, data, files, fetch, issue, design, pay, docs, memory, plug for anything unknown). Colour: `mcp.tone` (teal) marks the user's own servers, so they never read as TRACEON's own violet agent tools. Status dots are semantic only: `ok` (with a 6px glow) working, `fail` not working, `slow` pulsing while checking or waiting on you, `inkFaint` off or not checked. Source tags take `mcp.source` borders: amber for Claude Code (read-only, as S2), ink for Just me, cyan for This project. Styles in `renderer/src/mcp/mcp.css`.
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
-| MCP1 | **Tools tab** | Right-dock tab with lucide `Plug` and the word Tools; a `warn` dock count of servers not working. Body: a dim one-line count and a `Check all` hud-btn; a full-width hairline switch row ("Your agent gets these when you ask", 26×14 pill switch, `signal` when on); then groups with 12px dim sentence-case headings (From Claude Code, This project's .mcp.json, Shrike's own) and a faint plain note beside each; servers sit in one list with hairline dividers | Build |
+| MCP1 | **Tools tab** | Right-dock tab with lucide `Plug` and the word Tools; a `warn` dock count of servers not working. Body: a dim one-line count and a `Check all` hud-btn; a full-width hairline switch row ("Your agent gets these when you ask", 26×14 pill switch, `signal` when on); then groups with 12px dim sentence-case headings (From Claude Code, This project's .mcp.json, TRACEON's own) and a faint plain note beside each; servers sit in one list with hairline dividers | Build |
 | MCP2 | **Server card** | A plain list row (10px vertical padding, hairline divider between rows): a 22px hairline glyph tile (teal; faint when off), 13px sentence-case name, faint 11px source word, the pill switch on the right. Purpose in 12px dim. Status line: 7px dot, the plain word in its colour, mono time. Error: a 2px `fail` left rule with `--fail-ink` text. Chip row: `▸ 12 tools` (opens details: command or address in mono, the tool list `name · description`), `NAME ••••` secret chips, then hud-btns Fix it (wrench), Check again, Remove. Off cards sit at 60%; a failing card gets a 2px `fail` left bar. Untrusted: one dim sentence and the cyan `Trust and check` | Build |
 | MCP3 | **Suggested for this project** | Dashed `hair-strong` card, 12px dim heading "Might help with this project", one row each: teal glyph, name, dim why, `+ Add` hud-btn, `×` Not now. Never more than three, never glowing | Build |
 | MCP4 | **Popular list and add form** | Rows: glyph, name in 12.5px ink, purpose in 11.5px dim, a faint `+`; added ones read "· added" with a faint glyph. Open row: a `signal` 35% bordered glass form: name, purpose, why (ink), the command or address in faint mono, fields (label, faint mono name, 28px mono input, password for secrets with "Goes to your keychain"), Just me or This project as a segmented control, the one cyan `btn go` Add | Build |
@@ -435,8 +435,8 @@ Glyphs: `mcpGlyph` in tokens.ts (12×12, 1.3px round strokes, keys match the cat
 | MCP6 | **X-ray tools strip and step mark** | Next to the file chips: teal pills (1px teal 55% border, teal 10% fill), glyph, server, faint `×3 · 2.1s`, a 5px `fail` dot when a call failed; hover lists the tools. On a step row: the glyph and the call's time in teal mono 10px before the words | Build |
 | MCP7 | **Skill uses tools** | On a skill card under "when": 20px teal pills per server, at 50% when not ready here. The needs card in Tools: a violet 45% bordered box, the skill in medium ink, Run without it, close | Build |
 | MCP8 | **[New Tool Unlocked]** | A System window (SL frame, tag, scan line): the server's glyph in teal and its name in 15px ink, one dim line "Your agent used it for the first time, and it worked.", `+20 XP` in signal mono caps. 3.2s, waits for skill windows, a click sends it away, Calm shows it still | Build |
-| MCP9 | **Use from your own Claude Code** | A section in Tools above Add a tool: 12px dim heading, a faint 11px note under it ("Copy and paste. Shrike never edits Claude Code's files."), a faint 11px line with the plugin commands in dim mono and a small copy hud-btn, then three numbered steps in one `hair` 10px-radius box with hairline dividers. Each step: 12.5px ink line, 11.5px dim where it goes, a copy hud-btn (lucide `Copy`, turns `Check` for 1.5s). Step 1 shows the command in a 10.5px dim mono well (wraps anywhere) (`c-well` 25%), the token as `••••` until the eye hud-btn reveals it; a faint mono `--mcp-config` line under it with its own copy. Status row under the box: the 7px `ok` dot and each connected client's name with a faint "2m ago", or an `inkFaint` dot and "Nothing connected yet"; `New token` hud-btn (lucide `RotateCcw`) on the right; after it, one faint line with the `claude mcp remove` step. Clipboard only, never a file write | Build |
-| MCP10 | **Trip line in Claude Code** (the plugin's mod, `integrations/claude-code`) | Drawn by Claude Code above its prompt, not by Shrike, so it takes Claude Code's theme keys and no Shrike tokens: one truncating line, `Shrike` dim, two spaces, the trip's name, the verdict in `success` (worked), `warning` (slow) or `error` (broke), then ` at file:line` dim. Absent while Shrike is closed or has no trip; redrawn only when the trip changes, never animated. `/shrike` prints the same as one sentence | Build |
+| MCP9 | **Use from your own Claude Code** | A section in Tools above Add a tool: 12px dim heading, a faint 11px note under it ("Copy and paste. TRACEON never edits Claude Code's files."), a faint 11px line with the plugin commands in dim mono and a small copy hud-btn, then three numbered steps in one `hair` 10px-radius box with hairline dividers. Each step: 12.5px ink line, 11.5px dim where it goes, a copy hud-btn (lucide `Copy`, turns `Check` for 1.5s). Step 1 shows the command in a 10.5px dim mono well (wraps anywhere) (`c-well` 25%), the token as `••••` until the eye hud-btn reveals it; a faint mono `--mcp-config` line under it with its own copy. Status row under the box: the 7px `ok` dot and each connected client's name with a faint "2m ago", or an `inkFaint` dot and "Nothing connected yet"; `New token` hud-btn (lucide `RotateCcw`) on the right; after it, one faint line with the `claude mcp remove` step. Clipboard only, never a file write | Build |
+| MCP10 | **Trip line in Claude Code** (the plugin's mod, `integrations/claude-code`) | Drawn by Claude Code above its prompt, not by TRACEON, so it takes Claude Code's theme keys and no TRACEON tokens: one truncating line, `TRACEON` dim, two spaces, the trip's name, the verdict in `success` (worked), `warning` (slow) or `error` (broke), then ` at file:line` dim. Absent while TRACEON is closed or has no trip; redrawn only when the trip changes, never animated. `/shrike` prints the same as one sentence | Build |
 
 #### R · Get it running (the start quest in the app dock)
 
@@ -476,7 +476,7 @@ Glyphs: `mcpGlyph` in tokens.ts (12×12, 1.3px round strokes, keys match the cat
 | I1 | **Lane header as a button** | The header label is a button; the open lane's label turns `core` with a 1.5px `cyan` underline and a glowing glyph. The dock bar reads `YOUR APP`, or a back arrow + `POSTGRES · orders` (head in caps, sub in normal case). The dock widens to `clamp(380px, 36vw, 640px)` while a lane is open | Build |
 | I2 | **Rows grid** | Tab row (`Rows`, `What this click changed · N`), a faint mono line saying how it is read, table chips with counts (the table the click used has a 5px `cyan` dot), a search field, then a mono 11px table with a sticky caps header (click to sort ↑ ↓). Rows the focused trip picked: `cyan` 9% fill with a 2px `cyan` left rule. `N of M rows` and Show more | Build |
 | I2-copy | **Row copy menu** | Right-click a row, or focus it and press Enter, to open a small menu: Copy as JSON, Copy as SQL INSERT. The copied values are the redacted ones the grid shows. A toast confirms the copy | Build |
-| I3 | **Change rows** | One bordered card per table (`events · 1 added`); each row a caps tag and the values: `added` `ok` rule, `changed` `slow` rule with `before → after` on changed fields, `removed` `fail` rule struck through. Empty: "Nothing changed in the database during this click." Under the cards, when a write came without its rows, a faint 11.5px line: "This click also went through localhost:4620, where Shrike couldn't see every row change, so there may be more." | Build |
+| I3 | **Change rows** | One bordered card per table (`events · 1 added`); each row a caps tag and the values: `added` `ok` rule, `changed` `slow` rule with `before → after` on changed fields, `removed` `fail` rule struck through. Empty: "Nothing changed in the database during this click." Under the cards, when a write came without its rows, a faint 11.5px line: "This click also went through localhost:4620, where TRACEON couldn't see every row change, so there may be more." | Build |
 | I4 | **Cache entries** | Rows of key, value preview, time left and size; this click's marks reuse T15/T16: filled `ok` dot hit, `slow` ring miss, `cyan` dot saved. A key missed and not in the cache shows on top | Build |
 | I5 | **Process output** | Status dot and words, port, the route list (open, scrolls past 40vh; a row click sends that route in the API client with a `cyan` send arrow on hover, AP2), then the process output in mono; lines carrying the trip's logs and errors get the I2 highlight | Build |
 | I6 | **Outside calls** | One row per call (method tag, path, status words in `ok`/`fail`, ms, time), newest first; the focused trip's call is open with Sent and Answered bodies | Build |
@@ -484,7 +484,7 @@ Glyphs: `mcpGlyph` in tokens.ts (12×12, 1.3px round strokes, keys match the cat
 
 #### AP · API client (docs/13 AP1 to AP14)
 
-Bruno's layout in Shrike's materials: one glass workspace, hairline dividers, mono for anything you type. Method colours reuse `MethodTag` (GET `ok`, POST `cyan`, PUT and PATCH `slow`, DELETE `fail`, others `inkDim`); no new tokens. Status pills are semantic only (`ok` 2xx, `slow` 4xx, `fail` 5xx or no answer). The one glow is the Send button while a request is in flight. Under 980px wide the tree floats over the client behind the collections button, and the request behind it hides while it is open, so nothing reads half covered; under 700px (the right dock) the response stacks under the request. Request and response tabs wrap to a second row rather than scroll out of sight; too narrow for the method and the URL, the URL takes its own line. Over the Thread (the A sheet) the client is solid glass. Styles in `renderer/src/api/api.css`.
+Bruno's layout in TRACEON's materials: one glass workspace, hairline dividers, mono for anything you type. Method colours reuse `MethodTag` (GET `ok`, POST `cyan`, PUT and PATCH `slow`, DELETE `fail`, others `inkDim`); no new tokens. Status pills are semantic only (`ok` 2xx, `slow` 4xx, `fail` 5xx or no answer). The one glow is the Send button while a request is in flight. Under 980px wide the tree floats over the client behind the collections button, and the request behind it hides while it is open, so nothing reads half covered; under 700px (the right dock) the response stacks under the request. Request and response tabs wrap to a second row rather than scroll out of sight; too narrow for the method and the URL, the URL takes its own line. Over the Thread (the A sheet) the client is solid glass. Styles in `renderer/src/api/api.css`.
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
@@ -496,7 +496,7 @@ Bruno's layout in Shrike's materials: one glass workspace, hairline dividers, mo
 | AP-env | **Environment picker** | Top right hud-btn with a globe glyph and the env name (No environment in `inkFaint`); the editor is a solid glass card dropped from the top of the client, just under the picker (the import and code cards open there too): envs on the left, AP-kv with a Secret toggle on the right | Build |
 | AP-res | **Response pane** | Header: status pill (plain words), time, size, then tabs Pretty, Raw, Headers, Cookies, Timeline and **Show what the app did** (hud-btn solid). Pretty is a JSON tree: keys `prop`, strings `string`, numbers `number` (code tokens), ▸ folds, a search field that lights matches in `cyan` 15%, a click on a key copies its path (`res.body.items[0].id`). Raw and non-JSON Pretty show a Find search field with a match count ("N of M" or "No matches"), next and previous buttons, and text matches highlighted in `cyan` 18% (`.hit`) with the current match in `cyan` 45% and a 1.5px outline (`.hit.cur`). A Save button beside Copy writes the body to a file, binary as bytes and text as it came back | Build |
 | AP-trip | **Timeline bars** | One row per step of the trip: faint 11px place word, the step name, a bar on a shared ms axis (`cyan`, `slow` for slow, `fail` for broken) | Build |
-| AP-empty | **Shortcut empty state** | Centred: the Shrike emblem at 30% and three rows of word + Kbd (Send request ⌘↵, New request ⌘B, Environments ⌘E), then "Every send becomes a trip on the Thread." | Build |
+| AP-empty | **Shortcut empty state** | Centred: the TRACEON emblem at 30% and three rows of word + Kbd (Send request ⌘↵, New request ⌘B, Environments ⌘E), then "Every send becomes a trip on the Thread." | Build |
 | AP-secret | **Masked field** | A password-style field with an eye toggle (lucide `Eye`/`EyeOff`); the Authorization header value, auth token and password, and secret env values use it | Build |
 | AP-assert | **Assertion row** | AP-kv layout with an operator select between expression and value; after a send a 16px chip on the right: `ok` PASS or `fail` FAIL with the actual value on hover | Build |
 | AP-chip | **Script sandbox chip** | A quiet plain line on the Script tab: "Runs in a locked sandbox: no files, no network, 2 seconds." Then three code fields (before the request, after the response, tests) and the script output when there is some | Build |
@@ -542,8 +542,8 @@ The owner's long-tailed shrike photo as dots. Data, source photo, mask and gener
 
 | ID | Element | Anatomy | Status |
 |---|---|---|---|
-| B-brand1 | **Portrait** (`ShrikeBust`) | Top 42% of the bird, 128 x 128 dot grid: bird dots in their photo colours (Daylight mixes them 45% toward `ink` so the pale throat reads on paper), carved out of a dim field that runs `teal` to `blue` top to bottom at 42% (Daylight: `inkFaint` dots at 55%), with an empty one-dot halo round the bird. A `teal` 60% hairline frame, mono caps `◆  S H R I K E  ◆` above and `⊛  PIN THE BUG  ⊛` below in `teal` mixed with `ink`. Optional draw in: rows appear top to bottom over 900ms, then the eye starts. Reference: `brand/bust-sparkle.gif` | Build |
-| B-brand2 | **Emblem** (`ShrikeEmblem`) | The same bust, bird only, dithered dots in the theme's `cyan` to `blue` to `violet` gradient top to bottom (the Thread's spectrum, so it follows every theme). 40-column grid from 140px tall, 28-column below; under 1.5px a dot is drawn as a solid pixel. Small with the sparkle = Shrike is working. In the terminal: the 28-column braille in 24-bit cyan to blue to violet with a ✦ on the eye, then `S H R I K E` (dev, TTY only). Reference: `brand/emblem-sparkle.gif` | Build |
+| B-brand1 | **Portrait** (`TraceonBust`) | Top 42% of the bird, 128 x 128 dot grid: bird dots in their photo colours (Daylight mixes them 45% toward `ink` so the pale throat reads on paper), carved out of a dim field that runs `teal` to `blue` top to bottom at 42% (Daylight: `inkFaint` dots at 55%), with an empty one-dot halo round the bird. A `teal` 60% hairline frame, mono caps `◆  S H R I K E  ◆` above and `⊛  PIN THE BUG  ⊛` below in `teal` mixed with `ink`. Optional draw in: rows appear top to bottom over 900ms, then the eye starts. Reference: `brand/bust-sparkle.gif` | Build |
+| B-brand2 | **Emblem** (`TraceonEmblem`) | The same bust, bird only, dithered dots in the theme's `cyan` to `blue` to `violet` gradient top to bottom (the Thread's spectrum, so it follows every theme). 40-column grid from 140px tall, 28-column below; under 1.5px a dot is drawn as a solid pixel. Small with the sparkle = TRACEON is working. In the terminal: the 28-column braille in 24-bit cyan to blue to violet with a ✦ on the eye, then `S H R I K E` (dev, TTY only). Reference: `brand/emblem-sparkle.gif` | Build |
 | B-brand4 | **App icon** | The emblem bust in the theme spectrum (`cyan` to `blue` to `violet`) on an `abyss` squircle with a faint `navy` glow, the eye sparkle frozen at its peak (from 64px up). Fewer, bigger dots at small sizes. Source `brand/icon.py`, output `apps/desktop/resources/icon.png` | Build |
 | B-brand3 | **Eye sparkle** | On the eye: a radial glow (pulses with the 1.8s loop), a 4-point star in `core` that twinkles twice a loop and slowly turns, two small satellite glints, a bright `core` dot. Glow is `cyan` mixed 30% with `core` on the portrait, `cyan` on the emblem | Build |
 

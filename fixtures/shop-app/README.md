@@ -7,7 +7,7 @@ A small shop split into four processes, for multi-lane trips (docs/12-feature-ma
 | `web` | 5180 | Vite page, `/api` proxied to the API | `client:http://localhost:5180` |
 | `api` | 4100 | Cart, orders, checkout | `service:api`, `data:postgres:orders` (PGlite, in memory), `cache:lru:orders`, `data:sqlite:events.db` (`.data/events.db`) |
 | `auth` | 4101 | `POST /verify` checks a token against the `sessions` LRU cache | `service:auth`, `cache:lru:sessions` |
-| `payments` | 4199 | A stand-in for Stripe's charges API | declared in `.shrike/config.json` as outside place "Stripe (test double)", so Shrike runs it without the recorder |
+| `payments` | 4199 | A stand-in for Stripe's charges API | declared in `.shrike/config.json` as outside place "Stripe (test double)", so TRACEON runs it without the recorder |
 
 ## Flows
 
@@ -19,6 +19,6 @@ A small shop split into four processes, for multi-lane trips (docs/12-feature-ma
 
 The web page signs in as the seeded demo customer (`authorization: Bearer demo-token`).
 
-Run: Shrike starts the four processes from `.shrike/config.json`. By hand: `npm run dev:web`, `npm run dev:api`, `npm run dev:auth`, `npm run dev:payments` in four terminals.
+Run: TRACEON starts the four processes from `.shrike/config.json`. By hand: `npm run dev:web`, `npm run dev:api`, `npm run dev:auth`, `npm run dev:payments` in four terminals.
 
-Ports follow env vars, with the table above as defaults: `WEB_PORT`, `API_PORT`, `AUTH_PORT`, `PAYMENTS_PORT` (the Vite proxy and the API's clients follow them too). Shrike sets them per worktree (W2), so two copies run side by side.
+Ports follow env vars, with the table above as defaults: `WEB_PORT`, `API_PORT`, `AUTH_PORT`, `PAYMENTS_PORT` (the Vite proxy and the API's clients follow them too). TRACEON sets them per worktree (W2), so two copies run side by side.

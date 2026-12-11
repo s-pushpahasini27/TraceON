@@ -1,4 +1,4 @@
-// Voice end to end with real audio (docs/16, "Hearing"): the real ShrikeVoice helper plays fixture WAVs into its pipeline
+// Voice end to end with real audio (docs/16, "Hearing"): the real TraceonVoice helper plays fixture WAVs into its pipeline
 // instead of the mic (SHRIKE_VOICE_ARGS --wav), through pre-roll, Silero, Nemotron and the token-checked socket, into the
 // real renderer. No mic, no stand-in at the IPC boundary. Needs the helper built and the models (SHRIKE_E2E_MODELS, else
 // the dev app's userData/models); they are hard-linked into the test's userData, so nothing is downloaded or copied.
@@ -13,7 +13,7 @@ import { fixtureCopy, launch, openFolder, shot, sleep } from "./helpers.ts";
 const repo = join(import.meta.dirname, "../../..");
 const voice = join(repo, "fixtures/voice");
 const models = process.env.SHRIKE_E2E_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
-const helper = join(import.meta.dirname, "../native/voice/build/ShrikeVoice.app/Contents/MacOS/ShrikeVoice");
+const helper = join(import.meta.dirname, "../native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const skip = process.platform !== "darwin" ? "macOS only" : !existsSync(helper) ? "helper not built" : !existsSync(join(models, "asr/ready")) ? `no speech model in ${models}` : false;
 
 /** Hard links: the test's userData gets the models without another 600 MB on disk. */

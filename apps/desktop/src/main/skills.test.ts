@@ -100,7 +100,7 @@ test("merge: project over personal over builtin; Claude skills only after import
   await setClaudeImport(d, true);
   assert.equal(await claudeOffer(d), null);
   all = await loadSkills(d);
-  assert.deepEqual(all.map((s) => `${s.source}:${s.id}`), ["builtin:auth", "personal:cache", "project:slow", "claude:loose", "claude:navigate-app"]); // claude "auth" loses to Shrike's
+  assert.deepEqual(all.map((s) => `${s.source}:${s.id}`), ["builtin:auth", "personal:cache", "project:slow", "claude:loose", "claude:navigate-app"]); // claude "auth" loses to TRACEON's
   const nav = all.find((s) => s.id === "navigate-app")!;
   assert.equal(nav.when, "Use when asked to click through a flow or take screenshots");
   assert.deepEqual(nav.steps, ["Attach", "Log in"]);

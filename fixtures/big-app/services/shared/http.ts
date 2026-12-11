@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 export type Handler = (req: IncomingMessage, res: ServerResponse, params: Record<string, string>) => Promise<void> | void;
 
 const port = (name: string, fallback: number) => Number(process.env[`${name}_PORT`] ?? fallback);
-// Every service's address. Shrike sets <NAME>_PORT per worktree (W2), so two copies run side by side.
+// Every service's address. TRACEON sets <NAME>_PORT per worktree (W2), so two copies run side by side.
 export const PORTS = {
   gateway: port("GATEWAY", 4400),
   auth: port("AUTH", 4401),

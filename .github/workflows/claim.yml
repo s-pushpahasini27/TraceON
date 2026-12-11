@@ -1,6 +1,6 @@
 name: Claim
 
-# Answers "can I work on this?" comments with the contribution policy (CONTRIBUTING.md, Taking an issue).
+# Answers "can I work on this?" comments with the contribution policy (README.md, Taking an issue).
 # Good first issues aren't assigned; help wanted and add-your-stack issues get one owner for 7 days.
 on:
   issue_comment:
@@ -31,7 +31,7 @@ jobs:
             if (comments.some((c) => (c.body || "").includes(marker))) return; // one reply per person per issue
 
             const reply = (text) => github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `${marker}\n${text}` });
-            const setup = "Setup is in [CONTRIBUTING.md](https://github.com/SumantxD/shrike/blob/main/CONTRIBUTING.md), and questions are welcome right here.";
+            const setup = "Setup is in [README.md](https://github.com/s-pushpahasini27/TraceON/blob/main/README.md), and questions are welcome right here.";
 
             if (labels.includes("help wanted") || labels.includes("add-your-stack")) {
               const others = issue.assignees.map((a) => a.login).filter((l) => l !== user);

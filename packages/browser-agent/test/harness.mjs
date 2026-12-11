@@ -168,7 +168,7 @@ try {
   out.enterRoots = out.msgs.slice(rootsBefore).flatMap((m) => (m.type === "events" ? m.events : [])).filter((e) => e.kind === "user_action" && e.durationMs === undefined).map((e) => `${e.trigger} ${e.name}`);
   out.steps.missingRef = await evaluate(`window.__shrike.click("nope")`);
 
-  // O1 point mode: hover outlines the element, the click goes to Shrike and never reaches the page.
+  // O1 point mode: hover outlines the element, the click goes to TRACEON and never reaches the page.
   const c = await evaluate(`(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.includes("Add")); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   const pointMsgs = () => out.msgs.filter((m) => m.type === "point");
   out.point = { addsBefore: await evaluate("window.__results.adds ?? 0") };

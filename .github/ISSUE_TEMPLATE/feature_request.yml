@@ -1,10 +1,10 @@
 name: Feature request
-description: Suggest something Shrike should do
+description: Suggest something TRACEON should do
 labels: [enhancement, needs-triage]
 body:
   - type: markdown
     attributes:
-      value: For open-ended ideas, start a thread in [Discussions → Ideas](https://github.com/SumantxD/shrike/discussions/categories/ideas) first.
+      value: For open-ended ideas, start a thread in [Discussions → Ideas](https://github.com/s-pushpahasini27/TraceON/discussions/categories/ideas) first.
   - type: textarea
     id: problem
     attributes:

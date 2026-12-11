@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Shrike's MCP server for Claude Code: a stdio bridge to the running Shrike app's Streamable HTTP server on 127.0.0.1.
-// The address and token are read from Shrike's own mcp.json, never stored in the plugin. A new session re-reads it,
-// so Shrike restarting (new port or token) needs no reconfiguring.
-// ponytail: no GET stream, so Shrike's own server-initiated notifications aren't forwarded; none are sent today.
+// TRACEON's MCP server for Claude Code: a stdio bridge to the running TRACEON app's Streamable HTTP server on 127.0.0.1.
+// The address and token are read from TRACEON's own mcp.json, never stored in the plugin. A new session re-reads it,
+// so TRACEON restarting (new port or token) needs no reconfiguring.
+// ponytail: no GET stream, so TRACEON's own server-initiated notifications aren't forwarded; none are sent today.
 import { realpathSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import http from "node:http";
@@ -11,18 +11,18 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
-export const DOWN = "Shrike isn't running. Open Shrike, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.";
+export const DOWN = "TRACEON isn't running. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.";
 const URL_OK = /^http:\/\/127\.0\.0\.1:\d{2,5}\/mcp$/;
 const AUTH_OK = /^Bearer [0-9a-f]{64}$/;
 
-/** Where Shrike keeps mcp.json: its userData folder, packaged ("Shrike") or from source ("@shrike/desktop"). */
+/** Where TRACEON keeps mcp.json: its userData folder, packaged ("TRACEON") or from source ("@shrike/desktop"). */
 export function configPaths(env = process.env, platform = process.platform, home = homedir()) {
   if (env.SHRIKE_MCP_CONFIG) return [env.SHRIKE_MCP_CONFIG];
   const base = platform === "darwin" ? join(home, "Library", "Application Support") : platform === "win32" ? (env.APPDATA ?? join(home, "AppData", "Roaming")) : (env.XDG_CONFIG_HOME ?? join(home, ".config"));
   return [join(base, "Shrike", "mcp.json"), join(base, "@shrike", "desktop", "mcp.json")];
 }
 
-/** The newest valid saved config (Shrike rewrites it on each launch), or undefined. Only a 127.0.0.1 address is accepted. */
+/** The newest valid saved config (TRACEON rewrites it on each launch), or undefined. Only a 127.0.0.1 address is accepted. */
 export async function readShrike(paths) {
   let best;
   for (const p of paths) {
@@ -90,7 +90,7 @@ function post(conf, session, msg, onMessage, onSession = () => {}) {
 export function startBridge({ paths = configPaths(), input = process.stdin, write = (m) => process.stdout.write(`${JSON.stringify(m)}\n`), log = (s) => process.stderr.write(`shrike: ${s}\n`) } = {}) {
   let conf;
   let session;
-  let init; // the client's initialize request, replayed when Shrike restarts
+  let init; // the client's initialize request, replayed when TRACEON restarts
   let reopening;
 
   const reply = (msg, message) => msg.id !== undefined && msg.method && write({ jsonrpc: "2.0", id: msg.id, error: { code: -32000, message } });
@@ -117,11 +117,11 @@ export function startBridge({ paths = configPaths(), input = process.stdin, writ
     const keep = (s) => typeof s === "string" && (session = s);
     const send = async () => (conf ? post(conf, session, msg, write, keep).catch(() => undefined) : undefined);
     let r = await send();
-    // Shrike restarted (refused, unknown session) or got a new token: start over once from its current mcp.json.
+    // TRACEON restarted (refused, unknown session) or got a new token: start over once from its current mcp.json.
     if ((!r || r.status === 401 || r.status === 404) && msg.method !== "initialize" && init && (await reopen())) r = await send();
     if (!r) return (log(DOWN), reply(msg, DOWN));
-    if (r.status === 401) return reply(msg, "Shrike refused the saved token. Open Shrike, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.");
-    if (r.status >= 400) reply(msg, `Shrike answered ${r.status}.`);
+    if (r.status === 401) return reply(msg, "TRACEON refused the saved token. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.");
+    if (r.status >= 400) reply(msg, `TRACEON answered ${r.status}.`);
   };
 
   const pending = new Set();

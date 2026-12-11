@@ -1,5 +1,5 @@
 // OTLP/HTTP traces in (POST /v1/traces): any OpenTelemetry backend (.NET, Python, Go, Java) shows real steps in its lane.
-// ponytail: only the ExportTraceServiceRequest subset Shrike maps (no logs, metrics, links, gRPC). Upgrade path: @opentelemetry/otlp-transformer, or a gRPC listener on its own port.
+// ponytail: only the ExportTraceServiceRequest subset TRACEON maps (no logs, metrics, links, gRPC). Upgrade path: @opentelemetry/otlp-transformer, or a gRPC listener on its own port.
 import { basename } from "node:path";
 import { z } from "zod";
 import type { DebugEvent, IngestMessage, Place } from "@shrike/schema";

@@ -1,4 +1,4 @@
-// Release smoke test against the PACKAGED app (docs/RELEASING.md): SHRIKE_PACKAGED_APP=/path/to/Shrike.app.
+// Release smoke test against the PACKAGED app (docs/RELEASING.md): SHRIKE_PACKAGED_APP=/path/to/TRACEON.app.
 // Sample project, Run, the Add Todo bug, FOUND IT (recorded Claude stream), the voice helper hearing a WAV, the planner loading.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -78,7 +78,7 @@ test("packaged app: sample, Run, Add Todo bug, FOUND IT, voice helper, planner",
       await win.keyboard.up("Alt");
       await sleep(2500);
     }
-    const ev = await waitFor("a final transcript from ShrikeVoice", async () => {
+    const ev = await waitFor("a final transcript from TraceonVoice", async () => {
       const e = await win.evaluate(() => (window as unknown as { __ev: string[] }).__ev);
       return e.some((x) => /^final:\S/.test(x)) && e;
     }, 30_000);

@@ -105,7 +105,7 @@ export function authFrom(mode: string | undefined, find: (name: string) => BruBl
     const b = find("auth:apikey");
     return { type: "apikey", key: get(b, "key") ?? "", value: get(b, "value") ?? "", placement: get(b, "placement") === "queryparams" || get(b, "placement") === "query" ? "query" : "header" };
   }
-  return { type: "inherit" }; // inherit, or a mode Shrike doesn't send (oauth2, awsv4, digest...): kept in the file untouched
+  return { type: "inherit" }; // inherit, or a mode TRACEON doesn't send (oauth2, awsv4, digest...): kept in the file untouched
 }
 
 function authBlocks(a: ApiAuth): BruBlock[] {

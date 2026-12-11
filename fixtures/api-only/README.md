@@ -1,6 +1,6 @@
 # fixtures/api-only
 
-A backend with no web page: one Node 24 TypeScript API on `node:http` and SQLite (`node:sqlite`, `.data/users.db`, seeded with sam@example.com and lee@example.com on every start). Shrike shows no page for it; send requests from the API explorer or curl.
+A backend with no web page: one Node 24 TypeScript API on `node:http` and SQLite (`node:sqlite`, `.data/users.db`, seeded with sam@example.com and lee@example.com on every start). TRACEON shows no page for it; send requests from the API explorer or curl.
 
 | Route | What it does |
 |---|---|
@@ -8,7 +8,7 @@ A backend with no web page: one Node 24 TypeScript API on `node:http` and SQLite
 | `GET /v1/users` | Lists users. |
 | `GET /health` | Readiness check. |
 
-`src/nightly.ts` is a cron-style job that syncs the CRM export into accounts. Run `npm run nightly`. Under Shrike, run it with `SHRIKE_CALLER=cron` (for example as an extra process `SHRIKE_CALLER=cron node src/nightly.ts`) so its trips start in a CRON lane instead of "from outside the app". Plain curl calls show up as CURL trips.
+`src/nightly.ts` is a cron-style job that syncs the CRM export into accounts. Run `npm run nightly`. Under TRACEON, run it with `SHRIKE_CALLER=cron` (for example as an extra process `SHRIKE_CALLER=cron node src/nightly.ts`) so its trips start in a CRON lane instead of "from outside the app". Plain curl calls show up as CURL trips.
 
 ## Planted bug
 
@@ -20,4 +20,4 @@ Fix: lowercase the email before the lookup and the insert (`const key = email.tr
 curl -X POST localhost:4300/v1/users -d '{"email":"Sam@Example.com","name":"Sam Rivera"}'   # 409, should be 200
 ```
 
-The port follows `API_PORT` (default 4300). Shrike sets it per worktree (W2).
+The port follows `API_PORT` (default 4300). TRACEON sets it per worktree (W2).

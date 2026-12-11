@@ -125,9 +125,9 @@ test("models: a server that ignores Range starts the file over instead of corrup
 // ---------- V1 helper protocol ----------
 
 const nativeDir = join(import.meta.dirname, "../../native/voice");
-const built = existsSync(join(nativeDir, "build/ShrikeVoice.app/Contents/MacOS/ShrikeVoice"));
+const built = existsSync(join(nativeDir, "build/TraceonVoice.app/Contents/MacOS/TraceonVoice"));
 
-test("helper: the real ShrikeVoice binary in --fake mode speaks the protocol over the token-checked socket", { skip: process.platform !== "darwin" || !built ? "ShrikeVoice.app not built (native/voice/build.sh)" : false }, async () => {
+test("helper: the real TraceonVoice binary in --fake mode speaks the protocol over the token-checked socket", { skip: process.platform !== "darwin" || !built ? "TraceonVoice.app not built (native/voice/build.sh)" : false }, async () => {
   const events: VoiceEvent[] = [];
   const h = new VoiceHelper({ nativeDir, emit: (e) => events.push(e), testArgs: ["--fake", "show the logs please|next"] });
   const until = async (pred: () => boolean) => {
@@ -225,14 +225,14 @@ test("planner: a model that won't load says broken once, isn't reloaded every tu
 
 // ---------- reliability: a missing or crashing helper ----------
 
-/** A stand-in ShrikeVoice that says hello, notes each launch in `log`, and exits when a turn starts (a crash mid-session). */
+/** A stand-in TraceonVoice that says hello, notes each launch in `log`, and exits when a turn starts (a crash mid-session). */
 function fakeHelperDir(): { dir: string; log: string } {
   const dir = mkdtempSync(join(tmpdir(), "shrike-voice-"));
   const log = join(dir, "launches");
-  const bin = join(dir, "build/ShrikeVoice.app/Contents/MacOS");
+  const bin = join(dir, "build/TraceonVoice.app/Contents/MacOS");
   mkdirSync(bin, { recursive: true });
   writeFileSync(
-    join(bin, "ShrikeVoice"),
+    join(bin, "TraceonVoice"),
     `#!${process.execPath}
 const a = process.argv.slice(2), o = (k) => a[a.indexOf(k) + 1];
 require("fs").appendFileSync(${JSON.stringify(log)}, "x");

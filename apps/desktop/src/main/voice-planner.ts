@@ -5,7 +5,7 @@ import type { VoicePlanRequest, VoicePlanResult } from "@shrike/schema";
 import { PLANNER_MODEL } from "./voice-planner-model.ts";
 
 // V9 planner, the main side (docs/16 §2.4): one utilityProcess, started when voice turns on, kept warm while voice is used,
-// unloaded after 15 minutes without a turn. A crash there never takes Shrike down; the next turn starts it again.
+// unloaded after 15 minutes without a turn. A crash there never takes TRACEON down; the next turn starts it again.
 // A model that won't load (a corrupt file, node-llama-cpp can't start) is "broken" until the file changes, so turns don't reload it.
 
 const IDLE_MS = 15 * 60_000;
@@ -15,7 +15,7 @@ const PLAN_MS = 1500; // docs/16: on timeout, "Didn't catch that" with chips
 type Reply = { type: "reply"; id: number; ok: true; json?: unknown; ms: number } | { type: "reply"; id: number; ok: false; error: string };
 type Proc = Pick<UtilityProcess, "on" | "postMessage" | "kill">;
 export type Fork = (script: string) => Proc | Promise<Proc>;
-const electronFork: Fork = async (script) => (await import("electron")).utilityProcess.fork(script, [], { serviceName: "Shrike voice planner", stdio: "ignore" });
+const electronFork: Fork = async (script) => (await import("electron")).utilityProcess.fork(script, [], { serviceName: "TRACEON voice planner", stdio: "ignore" });
 
 function isGguf(file: string): boolean {
   const head = Buffer.alloc(4);
