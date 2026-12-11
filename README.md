@@ -21,7 +21,7 @@ The Electron desktop app records local projects and external websites. A paired 
 Install **Node.js 24**, **pnpm 10**, and Git. Clone this repository and install its dependencies:
 
 ```powershell
-git clone https://github.com/s-pushpahasini27/traceon-app.git traceon
+git clone https://github.com/s-pushpahasini27/TraceON.git traceon
 cd traceon
 pnpm.cmd install --frozen-lockfile
 ```
