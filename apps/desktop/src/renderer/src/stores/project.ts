@@ -11,6 +11,9 @@ interface Recent {
 
 interface ProjectState {
   project: ProjectInfo | null;
+  home: boolean;
+  showHome(): void;
+  showWorkspace(): void;
   files: FileNode[];
   sampleRoot?: string;
   opening: boolean;
@@ -48,11 +51,14 @@ function remember(p: ProjectInfo): Recent[] {
 
 export const useProject = create<ProjectState>((set, get) => ({
   project: null,
+  home: false,
+  showHome: () => set({ home: true }),
+  showWorkspace: () => set({ home: false }),
   files: [],
   opening: false,
   recent: loadRecent(),
   setProject(p) {
-    set({ project: p, files: [], ...(p ? { recent: remember(p) } : {}) });
+    set({ project: p, home: false, files: [], ...(p ? { recent: remember(p) } : {}) });
     if (p) void get().refreshFiles();
   },
   async openRoot(root) {

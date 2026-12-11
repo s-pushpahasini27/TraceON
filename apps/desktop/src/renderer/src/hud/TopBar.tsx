@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { BookOpen, Ellipsis, GitPullRequest, LogOut, Palette, Play, Route, Settings, Share2, Square } from "lucide-react";
+import { BookOpen, Ellipsis, GitPullRequest, House, LogOut, Palette, Play, Route, Settings, Share2, Square } from "lucide-react";
 import { isLiveSite, useProject } from "../stores/project.ts";
 import { useRun } from "../stores/run.ts";
 import { useAgent } from "../stores/agent.ts";
@@ -67,9 +67,10 @@ export function TopBar() {
   return (
     <header className={cx("drag flex h-11 shrink-0 items-center gap-[14px] border-b border-hair max-xl:gap-2.5", isMac ? "pr-1.5 pl-[84px]" : "pr-[calc(100%-env(titlebar-area-width,100%)+6px)] pl-3")}>
       {/* Under xl the wordmark goes and the gaps tighten, so a quest result chip never pushes Ask off. */}
-      <span className="contents max-xl:hidden">
-        <Wordmark />
-      </span>
+      <button type="button" className="no-drag flex shrink-0 items-center gap-2 rounded px-1 py-1 text-dim hover:text-ink focus-visible:outline-2 focus-visible:outline-signal" aria-label="Go to home" title="Home" onClick={() => useProject.getState().showHome()}>
+        <House size={15} aria-hidden />
+        <span className="max-xl:hidden"><Wordmark /></span>
+      </button>
       <span className="max-w-[220px] min-w-0 shrink-0 truncate text-[13px] font-medium text-ink max-xl:shrink" title={project?.root}>
         {project?.name}
       </span>

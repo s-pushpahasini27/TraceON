@@ -9,6 +9,7 @@ import { Spinner } from "./components/ui.tsx";
 
 export function App() {
   const project = useProject((s) => s.project);
+  const home = useProject((s) => s.home);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export function App() {
             <Spinner size={14} />
           </div>
         </Frame>
-      ) : project ? (
+      ) : project && !home ? (
         <Shell key={project.root} />
       ) : (
         <Welcome />

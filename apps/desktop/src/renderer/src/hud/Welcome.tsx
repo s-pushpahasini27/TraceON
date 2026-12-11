@@ -13,7 +13,7 @@ import { isMac } from "../lib/platform.ts";
 const PickUpCard = slot(SLOTS.pickUp); // flows engineer's "Pick up where you left off"
 
 export function Welcome() {
-  const { recent, opening, openDialog, openSample, openRoot, openLive } = useProject();
+  const { project, recent, opening, openDialog, openSample, openRoot, openLive, showWorkspace } = useProject();
   const [liveUrl, setLiveUrl] = useState("");
 
   return (
@@ -30,6 +30,11 @@ export function Welcome() {
           <p className="mt-6 font-display text-[18px] font-medium text-ink">See what your code actually did.</p>
 
           <div className="mt-9 flex w-full flex-col gap-2">
+            {project && (
+              <button type="button" disabled={opening} onClick={showWorkspace} className="btn h-11 px-4" aria-label="Back to workspace">
+                <span className="truncate">Back to {project.name}</span>
+              </button>
+            )}
             <button type="button" disabled={opening} onClick={() => void openSample()} className="btn go h-11 justify-between px-4">
               Open the sample project
               {opening ? <Spinner size={13} /> : <ArrowRight size={14} />}
