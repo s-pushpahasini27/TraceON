@@ -1,6 +1,6 @@
 // The Thread's camera follows every focus move, even onto the step already in focus after the feed was scrolled away
 // (by the wheel, or a click on another trip's header): ! and "where did it break" land on the break it was on.
-// Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>).
+// Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>).
 import { test } from "node:test";
 import type { Page } from "playwright";
 import { addTodoAction, dismissResult, fixtureCopy, freePort, key, launch, openFolder, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
@@ -13,9 +13,9 @@ const inView = (win: Page) =>
   });
 
 test("thread camera: ! brings the break into view after the feed scrolled away from it", { timeout: 300_000 }, async () => {
-  const [web, api] = [Number(process.env.SHRIKE_E2E_WEB) || (await freePort()), Number(process.env.SHRIKE_E2E_API) || (await freePort())];
+  const [web, api] = [Number(process.env.TRACEON_E2E_WEB) || (await freePort()), Number(process.env.TRACEON_E2E_API) || (await freePort())];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await openFolder(win);
     await win.getByRole("banner").getByRole("button", { name: "Run", exact: true }).click();

@@ -1,4 +1,4 @@
-import type { AgentRunInfo, AgentStep } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep } from "@traceon/schema";
 
 // The composer's pure parts (Q1–Q3): the @file query under the caret and the conversation's turns.
 

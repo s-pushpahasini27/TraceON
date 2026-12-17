@@ -1,14 +1,15 @@
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
 import { createHash, randomBytes } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, rename, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
-import type { McpAddRequest, McpCatalogEntry, McpHealth, McpHubState, McpRecommendation, McpServerView, McpSource, Place } from "@shrike/schema";
-import { checkMcpServer, mcpServersOf, readClaudeMcp, type McpCheck, type McpServerConfig } from "@shrike/agent";
-import { redactText } from "@shrike/redact";
+import type { McpAddRequest, McpCatalogEntry, McpHealth, McpHubState, McpRecommendation, McpServerView, McpSource, Place } from "@traceon/schema";
+import { checkMcpServer, mcpServersOf, readClaudeMcp, type McpCheck, type McpServerConfig } from "@traceon/agent";
+import { redactText } from "@traceon/redact";
 import catalogJson from "./mcp-catalog.json" with { type: "json" };
 
 // MCP: the tools hub (docs/13 MCP). Electron-free so it tests with node:test; ipc.ts brings the keychain, approvals and the shell.
-// TRACEON only ever writes its own config (~/.shrike/mcp.json, <project>/.shrike/mcp.json), never ~/.claude.json, .mcp.json or .claude/.
+// TRACEON only ever writes its own config (~/.traceon/mcp.json, <project>/.traceon/mcp.json), never ~/.claude.json, .mcp.json or .claude/.
 
 type Server = McpServerConfig;
 export interface Keychain {
@@ -18,7 +19,7 @@ export interface Keychain {
 
 // ---- zod: every config TRACEON reads from disk or the renderer pastes ----
 
-export const serverName = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "use letters, digits, dash or underscore").refine((n) => n !== "shrike", "shrike is TRACEON's own server");
+export const serverName = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "use letters, digits, dash or underscore").refine((n) => n !== "traceon", "traceon is TRACEON's own server");
 const envKey = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/);
 const headerKey = z.string().regex(/^[A-Za-z0-9-]{1,128}$/);
 const webUrl = z.string().max(2048).url().refine((u) => /^https?:\/\//i.test(u), "use an http or https address");
@@ -169,10 +170,10 @@ export interface Entry {
 }
 
 // TRACEON's own beat Claude Code's (TRACEON can't change those, so its own copy is how you change one); within each, the narrower scope wins.
-export const PRECEDENCE: McpSource[] = ["shrike-project", "shrike-personal", "claude-local", "claude-project", "claude-user"];
-export const shrikeFile = (scope: "personal" | "project", home: string, root: string) => (scope === "personal" ? join(home, ".shrike", "mcp.json") : join(root, ".shrike", "mcp.json"));
+export const PRECEDENCE: McpSource[] = ["traceon-project", "traceon-personal", "claude-local", "claude-project", "claude-user"];
+export const traceonFile = (scope: "personal" | "project", home: string, root: string) => (scope === "personal" ? metadataPath(home, "mcp.json") : metadataPath(root, "mcp.json"));
 
-async function readShrike(file: string): Promise<Record<string, Server>> {
+async function readTraceon(file: string): Promise<Record<string, Server>> {
   try {
     const v = configFile.safeParse(JSON.parse(await readFile(file, "utf8")));
     return v.success ? mcpServersOf(v.data.mcpServers) : {};
@@ -184,8 +185,8 @@ async function readShrike(file: string): Promise<Record<string, Server>> {
 export async function readSources(root: string, home: string): Promise<{ entries: Entry[]; approved: { all: boolean; names: string[]; denied: string[] } }> {
   const claude = await readClaudeMcp(root, home);
   const files: Record<McpSource, [Record<string, Server>, string]> = {
-    "shrike-project": [await readShrike(shrikeFile("project", home, root)), shrikeFile("project", home, root)],
-    "shrike-personal": [await readShrike(shrikeFile("personal", home, root)), shrikeFile("personal", home, root)],
+    "traceon-project": [await readTraceon(traceonFile("project", home, root)), traceonFile("project", home, root)],
+    "traceon-personal": [await readTraceon(traceonFile("personal", home, root)), traceonFile("personal", home, root)],
     "claude-local": [claude.local, join(home, ".claude.json")],
     "claude-project": [claude.project, join(root, ".mcp.json")],
     "claude-user": [claude.user, join(home, ".claude.json")],
@@ -220,7 +221,7 @@ const hubFile = z.object({ projects: z.record(projectState).default({}) });
 const secretsFile = z.record(z.record(z.string()));
 
 export const fingerprint = (c: Server) => createHash("sha1").update(JSON.stringify(c)).digest("hex").slice(0, 16);
-const needsTrust = (s: McpSource) => s === "claude-project" || s === "shrike-project";
+const needsTrust = (s: McpSource) => s === "claude-project" || s === "traceon-project";
 
 async function readJson<T>(file: string, schema: z.ZodType<T>, empty: T): Promise<T> {
   try {
@@ -248,10 +249,10 @@ async function readStrict<T>(file: string, schema: z.ZodType<T>, empty: T): Prom
   if (!v.success) throw new Error(`TRACEON can't read ${file}, so it left it alone. Fix or delete that file, then try again.`);
   return v.data;
 }
-/** A project's .shrike folder that is really a link somewhere else (a cloned repo's trick) is refused. */
+/** A project's .traceon folder that is really a link somewhere else (a cloned repo's trick) is refused. */
 async function ownDir(file: string, project: boolean): Promise<void> {
   await mkdir(dirname(file), { recursive: true });
-  if (project && basename(await realpath(dirname(file))) !== ".shrike") throw new Error(`${dirname(file)} points somewhere else, so TRACEON won't write there.`);
+  if (project && (!metadataFolders.some(name => name === basename(dirname(file))) || (await lstat(dirname(file))).isSymbolicLink())) throw new Error(`${dirname(file)} points somewhere else, so TRACEON won't write there.`);
   if (await lstat(file).then((s) => s.isSymbolicLink(), () => false)) throw new Error(`${file} points somewhere else, so TRACEON won't write there.`); // a linked mcp.json would copy its target into the project
 }
 async function writeJson(file: string, v: unknown): Promise<void> {
@@ -341,7 +342,7 @@ export function createMcpHub(d: HubDeps) {
       fn(proj(h, root));
       await writeJson(stateFile, h);
     });
-  const secretScope = (e: Pick<Entry, "source">, root: string) => (e.source === "shrike-project" ? `project:${root}` : "personal");
+  const secretScope = (e: Pick<Entry, "source">, root: string) => (e.source === "traceon-project" ? `project:${root}` : "personal");
   async function secrets(scope: string, server: string): Promise<Record<string, string>> {
     const all = await readJson(secretFile, secretsFile, {});
     const out: Record<string, string> = {};
@@ -366,8 +367,8 @@ export function createMcpHub(d: HubDeps) {
     const p = st.projects[root] ?? { off: [], trusted: {}, dismissed: [] };
     return Promise.all(
       merge(entries).map(async (e) => {
-        const shrike = e.source.startsWith("shrike");
-        const { config, missing } = shrike ? fill(e.config, await secrets(secretScope(e, root), e.name), root) : { config: e.config, missing: [] as string[] };
+        const traceon = e.source.startsWith("traceon");
+        const { config, missing } = traceon ? fill(e.config, await secrets(secretScope(e, root), e.name), root) : { config: e.config, missing: [] as string[] };
         const trusted = !needsTrust(e.source) || p.trusted[e.name] === fingerprint(e.config) || (e.source === "claude-project" && !approved.denied.includes(e.name) && (approved.all || approved.names.includes(e.name)));
         return { ...e, filled: config, missing, trusted, enabled: !p.off.includes(e.name) };
       }),
@@ -454,13 +455,13 @@ export function createMcpHub(d: HubDeps) {
         const plainFields = Object.fromEntries(e.fields.filter((f) => !f.secret).map((f) => [f.name, r.values[f.name]!.trim()]));
         const config2 = fill(config, plainFields, "${PROJECT_ROOT}").config;
         const had = existing.find((x) => x.name === e.id);
-        out.push({ name: e.id, scope, file: shrikeFile(scope, d.home, root), config: config2, values, ...(e.install ? { install: e.install } : {}), ...(had ? { replaces: had.source } : {}), catalog: e });
+        out.push({ name: e.id, scope, file: traceonFile(scope, d.home, root), config: config2, values, ...(e.install ? { install: e.install } : {}), ...(had ? { replaces: had.source } : {}), catalog: e });
       } else {
         const p = parsePaste(r.text, r.name);
         for (const [name, config] of Object.entries(p.servers)) {
           const mine = Object.fromEntries(placeholders(config).map((k) => [k, r.values[k] ?? p.values[k] ?? ""]).filter(([, v]) => v));
           const had = existing.find((x) => x.name === name);
-          out.push({ name, scope, file: shrikeFile(scope, d.home, root), config, values: mine, ...(had ? { replaces: had.source } : {}) });
+          out.push({ name, scope, file: traceonFile(scope, d.home, root), config, values: mine, ...(had ? { replaces: had.source } : {}) });
         }
       }
       return out;
@@ -483,10 +484,10 @@ export function createMcpHub(d: HubDeps) {
     },
     /** Only TRACEON's own config: Claude Code's servers are switched off here instead. */
     async remove(root: string, name: string): Promise<void> {
-      const e = (await readSources(root, d.home)).entries.find((x) => x.name === name && x.source.startsWith("shrike"));
+      const e = (await readSources(root, d.home)).entries.find((x) => x.name === name && x.source.startsWith("traceon"));
       if (!e) throw new Error(`${name} comes from Claude Code's settings. TRACEON never edits those: switch it off here instead.`);
       await serial(async () => {
-        await ownDir(e.file, e.source === "shrike-project");
+        await ownDir(e.file, e.source === "traceon-project");
         const cur = await readStrict(e.file, configFile, { mcpServers: {} });
         delete cur.mcpServers[name];
         await writeJson(e.file, cur);

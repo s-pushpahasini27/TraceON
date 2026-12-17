@@ -1,4 +1,4 @@
-import { THEME_IDS, themes, type ThemeId } from "@shrike/design";
+import { THEME_IDS, themes, type ThemeId } from "@traceon/design";
 
 // Z: theme choice. Pure so themes.test.ts can check it and every theme's contrast.
 

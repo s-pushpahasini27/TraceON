@@ -1,9 +1,10 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { app, dialog, type BrowserWindow } from "electron";
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import type { ProcessSpec, ProjectInfo } from "@shrike/schema";
-import { detectProject, plannedPlaces } from "@shrike/scanner";
+import type { ProcessSpec, ProjectInfo } from "@traceon/schema";
+import { detectProject, plannedPlaces } from "@traceon/scanner";
 import { livePartition } from "./app-view.ts";
 import { runSkillId, runSkillPath } from "./start/runskill.ts";
 import { writeAtomicSync } from "./state-file.ts";
@@ -44,14 +45,14 @@ const liveZ = z.object({ liveUrl: httpUrl.optional().catch(undefined), origins: 
 
 export function readConfig(root: string): Record<string, unknown> {
   try {
-    const v: unknown = JSON.parse(readFileSync(join(root, ".shrike/config.json"), "utf8"));
+    const v: unknown = JSON.parse(readFileSync(metadataPath(root, "config.json"), "utf8"));
     return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
   } catch {
     return {};
   }
 }
 
-/** D12: write `processes` into .shrike/config.json, keeping every other key. */
+/** D12: write `processes` into .traceon/config.json, keeping every other key. */
 export function saveProcesses(root: string, processes: ProcessSpec[]): void {
   saveConfig(root, { processes });
 }
@@ -68,14 +69,14 @@ export function liveUrlFrom(input: string): string {
   return u.href;
 }
 
-/** #54: a live site with no folder gets a scratch project in userData/live/<host>/ holding only .shrike/config.json. */
+/** #54: a live site with no folder gets a scratch project in userData/live/<host>/ holding only .traceon/config.json. */
 export function liveProjectRoot(url: string): string {
   const root = join(app.getPath("userData"), "live", new URL(url).host.replace(/[^\w.-]/g, "_"));
   saveConfig(root, { liveUrl: url });
   return root;
 }
 
-/** #54: the user said once per host that they own the app or may test it; saved in the project's .shrike/config.json. */
+/** #54: the user said once per host that they own the app or may test it; saved in the project's .traceon/config.json. */
 export async function liveConsent(root: string, url: string, win: BrowserWindow | undefined): Promise<boolean> {
   const host = new URL(url).host;
   const said = readConfig(root).liveConsent;
@@ -94,9 +95,9 @@ export async function liveConsent(root: string, url: string, win: BrowserWindow 
   return true;
 }
 
-/** Merge `patch` into .shrike/config.json, keeping every other key (null removes one). */
+/** Merge `patch` into .traceon/config.json, keeping every other key (null removes one). */
 export function saveConfig(root: string, patch: Record<string, unknown>): void {
-  const file = join(root, ".shrike", "config.json");
+  const file = metadataPath(root, "config.json");
   let config: Record<string, unknown> = {};
   if (existsSync(file)) {
     const v: unknown = (() => {
@@ -106,7 +107,7 @@ export function saveConfig(root: string, patch: Record<string, unknown>): void {
         return undefined;
       }
     })();
-    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("TRACEON can't read .shrike/config.json, so it didn't change it. Fix that file, then try again.");
+    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("TRACEON can't read .traceon/config.json, so it didn't change it. Fix that file, then try again.");
     config = v as Record<string, unknown>;
   }
   const next: Record<string, unknown> = { ...config, ...patch };
@@ -115,8 +116,8 @@ export function saveConfig(root: string, patch: Record<string, unknown>): void {
 }
 
 export async function pickFolder(win: BrowserWindow | undefined): Promise<string | undefined> {
-  // ponytail: test-only stand-in for the native folder picker, like SHRIKE_EDITOR_LOG.
-  if (process.env.SHRIKE_OPEN_FOLDER) return process.env.SHRIKE_OPEN_FOLDER;
+  // ponytail: test-only stand-in for the native folder picker, like TRACEON_EDITOR_LOG.
+  if (process.env.TRACEON_OPEN_FOLDER) return process.env.TRACEON_OPEN_FOLDER;
   const opts = { title: "Open a project", properties: ["openDirectory" as const] };
   const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
   return r.canceled ? undefined : r.filePaths[0];

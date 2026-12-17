@@ -1,7 +1,7 @@
 // M: the option tree, combine picks, the history trail and the mockup sandbox.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { OptionInput, OptionsSession } from "@shrike/schema";
+import type { OptionInput, OptionsSession } from "@traceon/schema";
 import { addRound, answerProblem, approvedCards, approvedOf, cardNames, MOCKUP_CSP, MOCKUP_SANDBOX, mockupDoc, roundFor, stepIndex, toggleCard, trail } from "./logic.ts";
 
 const opt = (label: string): OptionInput => ({ label, description: label, mockupHtml: `<b>${label}</b>` });

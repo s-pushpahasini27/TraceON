@@ -3,12 +3,12 @@ import { mkdtempSync, readFileSync, symlinkSync, writeFileSync, mkdirSync } from
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Patch } from "@shrike/schema";
+import type { Patch } from "@traceon/schema";
 import { fileTree, resolveInside } from "./files.ts";
 import { applyEdits, checkPatchPath, proposePatch, revertPatch, type PatchDeps } from "./patches.ts";
 
 function project() {
-  const root = mkdtempSync(join(tmpdir(), "shrike-patch-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-patch-"));
   mkdirSync(join(root, "server"));
   mkdirSync(join(root, "node_modules/x"), { recursive: true });
   writeFileSync(join(root, "server/a.ts"), "const a = req.body.user;\nconst b = 1;\n");

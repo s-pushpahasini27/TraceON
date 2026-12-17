@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { LearnComment, ReviewLessonsView, ShrikeEvents } from "@shrike/schema";
+import type { LearnComment, ReviewLessonsView, TraceonEvents } from "@traceon/schema";
 import { api, errorMessage } from "../../lib/api.ts";
 
 // RL: the Lessons tab, the PR panel's chips and Ship's self-check share this. Main mines and clusters; this only shows.
 
-type Mastered = ShrikeEvents["lessons:mastered"];
+type Mastered = TraceonEvents["lessons:mastered"];
 
 interface LessonsStore {
   view: ReviewLessonsView | null;

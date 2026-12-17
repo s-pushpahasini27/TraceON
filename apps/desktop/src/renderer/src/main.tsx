@@ -11,7 +11,7 @@ import { installTheme } from "./themes/store.ts";
 
 async function boot(): Promise<void> {
   installTheme(); // the design tokens as CSS variables, for the saved theme
-  if (!window.shrike) (await import("./dev/mock-api.ts")).installMockApi();
+  if (!window.traceon) (await import("./dev/mock-api.ts")).installMockApi();
   const { App } = location.hash === "#app-window" ? { App: (await import("./appwindow/AppWindow.tsx")).AppWindow } : await import("./app.tsx");
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

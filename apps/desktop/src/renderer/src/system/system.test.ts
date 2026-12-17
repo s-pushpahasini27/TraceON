@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { SkillEvent } from "@shrike/schema";
+import type { SkillEvent } from "@traceon/schema";
 import { enqueue, MAX_QUEUE, mergeLog } from "./queue.ts";
 import { LEVEL_XP, rankOf } from "./ranks.ts";
 import { useSystem } from "./store.ts";

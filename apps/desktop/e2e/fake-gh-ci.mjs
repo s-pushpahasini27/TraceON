@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// A fake gh for the CI lessons e2e (SHRIKE_GH_BIN): run history and the hosted run of a pushed commit, reads only.
-// $SHRIKE_FAKE_GH_DIR/hosted.json is what CI "reports" for any pushed commit; every call is one JSON line in calls.log; anything else is refused.
+// A fake gh for the CI lessons e2e (TRACEON_GH_BIN): run history and the hosted run of a pushed commit, reads only.
+// $TRACEON_FAKE_GH_DIR/hosted.json is what CI "reports" for any pushed commit; every call is one JSON line in calls.log; anything else is refused.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const a = process.argv.slice(2);
-const dir = process.env.SHRIKE_FAKE_GH_DIR;
-if (!dir) (process.stderr.write("fake-gh-ci: set SHRIKE_FAKE_GH_DIR\n"), process.exit(2));
+const dir = process.env.TRACEON_FAKE_GH_DIR;
+if (!dir) (process.stderr.write("fake-gh-ci: set TRACEON_FAKE_GH_DIR\n"), process.exit(2));
 appendFileSync(join(dir, "calls.log"), JSON.stringify(a) + "\n");
 const out = (o) => process.stdout.write(typeof o === "string" ? o : JSON.stringify(o));
 const k = a.slice(0, 2).join(" ");

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, RotateCcw } from "lucide-react";
-import type { ActionRecipe, RecipeAgent, Skill } from "@shrike/schema";
+import type { ActionRecipe, RecipeAgent, Skill } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { cx } from "../components/ui.tsx";
 import { useAgent } from "../stores/agent.ts";

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ActionView, Cell } from "@shrike/schema";
+import type { ActionView, Cell } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { Spinner } from "../components/ui.tsx";
 import { toast } from "../stores/ui.ts";

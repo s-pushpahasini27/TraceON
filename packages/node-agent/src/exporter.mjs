@@ -9,7 +9,7 @@ export function createExporter(ingestUrl, token) {
     try {
       fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", "x-shrike-token": token ?? "" },
+        headers: { "content-type": "application/json", "x-traceon-token": token ?? "" },
         body: JSON.stringify(message),
       })
         .then((r) => r.arrayBuffer())

@@ -1,4 +1,4 @@
-// TRACEON's mod: the latest trip in a line above the prompt, /shrike for the same in text, and an opt-in nudge
+// TRACEON's mod: the latest trip in a line above the prompt, /traceon for the same in text, and an opt-in nudge
 // toward propose_patch. Read-only: it only calls list_trips, through the plugin's own TRACEON connection.
 import { SERVER, bandParts, guardReason, parseTrip, resultText, sameView, summaryText } from "./trips.js";
 
@@ -23,11 +23,11 @@ async function poll($) {
 export function register(on, options) {
   on("session.start", async ($, e, next) => {
     $.clock.every(POLL_MS, () => poll($));
-    await $.command.register({ name: "shrike", description: "Show the latest TRACEON trip", immediate: true });
+    await $.command.register({ name: "traceon", description: "Show the latest TRACEON trip", immediate: true });
     return next(e);
   });
 
-  on("command.run", { command: "shrike" }, async ($) => {
+  on("command.run", { command: "traceon" }, async ($) => {
     await poll($);
     return { text: summaryText(view) };
   });
@@ -42,7 +42,7 @@ export function register(on, options) {
   });
 
   on("tool.call", { tool: ["Edit", "Write", "MultiEdit", "NotebookEdit"] }, async ($, e, next) => {
-    if (!options?.edits_through_shrike) return next(e);
+    if (!options?.edits_through_traceon) return next(e);
     const deny = guardReason({ enabled: true, up: view.up, tool: e.tool, path: e.file_path ?? e.notebook_path, root: await $.session.root() });
     return deny ? { deny } : next(e);
   });

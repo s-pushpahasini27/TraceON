@@ -14,12 +14,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "drivers");
 const register = pathToFileURL(path.join(here, "..", "src", "register.mjs")).href;
-const PW = "shrike-secret-pw";
+const PW = "traceon-secret-pw";
 const URLS = {
-  PG_URL: `postgresql://postgres:${PW}@127.0.0.1:25432/shrike`,
-  MYSQL_URL: `mysql://root:${PW}@127.0.0.1:23306/shrike`,
+  PG_URL: `postgresql://postgres:${PW}@127.0.0.1:25432/traceon`,
+  MYSQL_URL: `mysql://root:${PW}@127.0.0.1:23306/traceon`,
   REDIS_URL: `redis://:${PW}@127.0.0.1:26379/0`,
-  MONGO_URL: "mongodb://127.0.0.1:27117/shrike",
+  MONGO_URL: "mongodb://127.0.0.1:27117/traceon",
 };
 
 const listen = (server) => new Promise((r) => server.listen(0, "127.0.0.1", () => r(server.address().port)));
@@ -101,7 +101,7 @@ describe("database driver hooks", () => {
   const out = {};
 
   before(async () => {
-    dir = mkdtempSync(path.join(tmpdir(), "shrike-drivers-"));
+    dir = mkdtempSync(path.join(tmpdir(), "traceon-drivers-"));
     ingest = await startIngest();
     fake = await startFake();
     const env = { ...URLS, FAKE_URL: `http://127.0.0.1:${fake.port}`, SQLITE_DIR: dir, DATABASE_URL: `file:${path.join(dir, "prisma.db")}` };
@@ -110,7 +110,7 @@ describe("database driver hooks", () => {
     if (!existsSync(path.join(root, "prisma", "generated"))) await prisma("generate");
     await prisma("db", "push", "--skip-generate");
     plain = await startApp(env);
-    withAgent = await startApp({ ...env, NODE_OPTIONS: `--import=${register}`, SHRIKE_INGEST_URL: ingest.url, SHRIKE_TOKEN: "t", SHRIKE_PROJECT_ROOT: root, SHRIKE_SERVICE: "api", NODE_ENV: "development" });
+    withAgent = await startApp({ ...env, NODE_OPTIONS: `--import=${register}`, TRACEON_INGEST_URL: ingest.url, TRACEON_TOKEN: "t", TRACEON_PROJECT_ROOT: root, TRACEON_SERVICE: "api", NODE_ENV: "development" });
   });
 
   after(() => {
@@ -141,7 +141,7 @@ describe("database driver hooks", () => {
 
   test("pg: Pool and Client, params, RETURNING, update, error, callback", { skip: !avail.pg && "postgres container not up" }, async () => {
     const evs = dbs(await run("/pg"), "postgres");
-    assert.ok(evs.every((e) => e.place.id === "data:postgres:localhost:25432/shrike" && e.place.name === "POSTGRES · shrike"), JSON.stringify(evs.map((e) => e.place)));
+    assert.ok(evs.every((e) => e.place.id === "data:postgres:localhost:25432/traceon" && e.place.name === "POSTGRES · traceon"), JSON.stringify(evs.map((e) => e.place)));
     const ins = evs.find((e) => e.db.statement.startsWith("INSERT INTO notes (title, api_token)"));
     assert.match(ins.db.params, /'first'/);
     assert.deepEqual(ins.change, { table: "notes", op: "insert", count: 1, rows: [{ pk: "1", after: { id: 1, title: "first" } }] });
@@ -155,7 +155,7 @@ describe("database driver hooks", () => {
   test("postgres.js", { skip: !avail.pg && "postgres container not up" }, async () => {
     const evs = dbs(await run("/postgresjs"), "postgres");
     const ins = evs.find((e) => /^INSERT INTO pjs/.test(e.db.statement));
-    assert.equal(ins.place.id, "data:postgres:localhost:25432/shrike");
+    assert.equal(ins.place.id, "data:postgres:localhost:25432/traceon");
     assert.match(ins.db.statement, /VALUES \(\$1\) RETURNING/);
     assert.deepEqual(ins.change.rows, [{ pk: "1", after: { id: 1, name: "ada" } }]);
   });
@@ -172,7 +172,7 @@ describe("database driver hooks", () => {
 
   test("mysql2 promise pool: execute, query, insertId", { skip: !avail.mysql && "mysql container not up" }, async () => {
     const evs = dbs(await run("/mysql"), "mysql");
-    assert.ok(evs.every((e) => e.place.id === "data:mysql:localhost:23306/shrike"));
+    assert.ok(evs.every((e) => e.place.id === "data:mysql:localhost:23306/traceon"));
     const ins = evs.find((e) => e.db.statement.startsWith("INSERT INTO users"));
     assert.deepEqual(ins.change, { table: "users", op: "insert", count: 1, rows: [{ pk: "1", after: { id: 1, firstName: "Ada", password: "[redacted]" } }] });
     assert.doesNotMatch(JSON.stringify(ins), /hunter2/);
@@ -189,7 +189,7 @@ describe("database driver hooks", () => {
   test("mongodb driver: insert, update, find, count", { skip: !avail.mongo && "mongo container not up" }, async () => {
     const evs = dbs(await run("/mongo"), "mongodb");
     assert.ok(evs.length >= 4, JSON.stringify(evs.map((e) => e.name)));
-    assert.ok(evs.every((e) => e.place.id === "data:mongodb:localhost:27117/shrike"));
+    assert.ok(evs.every((e) => e.place.id === "data:mongodb:localhost:27117/traceon"));
     const ins = evs.find((e) => e.db.statement === "db.users.insertMany()");
     assert.equal(ins.change.op, "insert");
     assert.equal(ins.change.rows[0].after.password, "[redacted]");
@@ -208,7 +208,7 @@ describe("database driver hooks", () => {
     const evs = dbs(await run("/mongo3"), "mongodb");
     for (const coll of ["unified", "legacy"]) {
       assert.ok(evs.some((e) => e.db.statement === `db.${coll}.insertMany()` && e.change?.count === 1), JSON.stringify(evs.map((e) => e.name)));
-      assert.ok(evs.some((e) => e.db.statement === `db.${coll}.find()` && e.place.id === "data:mongodb:localhost:27117/shrike"), JSON.stringify(evs.map((e) => e.place.id)));
+      assert.ok(evs.some((e) => e.db.statement === `db.${coll}.find()` && e.place.id === "data:mongodb:localhost:27117/traceon"), JSON.stringify(evs.map((e) => e.place.id)));
     }
   });
 

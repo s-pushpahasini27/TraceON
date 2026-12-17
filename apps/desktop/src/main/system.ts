@@ -20,7 +20,7 @@ exit 3
 function tryCli(abs: string, line: number): Promise<string | undefined> {
   if (isWin) return Promise.resolve(undefined); // ponytail: Windows opens the file in its default app. Upgrade: try code.cmd -g through cmd.exe.
   return new Promise((resolve) => {
-    execFile(defaultShell(), ["-lc", EDITOR_SCRIPT, "shrike", abs, String(line)], { timeout: 15_000 }, (err, stdout) => {
+    execFile(defaultShell(), ["-lc", EDITOR_SCRIPT, "traceon", abs, String(line)], { timeout: 15_000 }, (err, stdout) => {
       resolve(err ? undefined : stdout.trim().split("\n").pop() || undefined);
     });
   });
@@ -35,8 +35,8 @@ export async function openInEditor(root: string, file: string, line: number): Pr
   }
   if (!existsSync(abs)) return { ok: false, error: `That file doesn't exist: ${file}` };
   // ponytail: test-only stand-in for the editor CLI.
-  if (process.env.SHRIKE_EDITOR_LOG) {
-    await appendFile(process.env.SHRIKE_EDITOR_LOG, `${file}:${line}\n`);
+  if (process.env.TRACEON_EDITOR_LOG) {
+    await appendFile(process.env.TRACEON_EDITOR_LOG, `${file}:${line}\n`);
     return { ok: true, editor: "test editor" };
   }
   const editor = await tryCli(abs, line);
@@ -52,7 +52,7 @@ export async function saveClip(win: BrowserWindow | undefined, project: string, 
   const name = `traceon-${safe}-${time}.${ext}`;
   let path: string | undefined;
   // ponytail: test-only bypass of the save dialog.
-  if (process.env.SHRIKE_SAVE_DIR) path = join(process.env.SHRIKE_SAVE_DIR, name);
+  if (process.env.TRACEON_SAVE_DIR) path = join(process.env.TRACEON_SAVE_DIR, name);
   else {
     const opts = { title: "Save clip", defaultPath: join(app.getPath("videos"), name), filters: [{ name: "Video", extensions: [ext] }] };
     const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
@@ -68,7 +68,7 @@ export async function saveResponseBody(win: BrowserWindow | undefined, bytes: Ui
   const safe = name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "response.txt";
   let path: string;
   // ponytail: test-only bypass of the save dialog, like saveClip.
-  if (process.env.SHRIKE_SAVE_DIR) path = join(process.env.SHRIKE_SAVE_DIR, safe);
+  if (process.env.TRACEON_SAVE_DIR) path = join(process.env.TRACEON_SAVE_DIR, safe);
   else {
     const opts = { title: "Save response body", defaultPath: join(app.getPath("downloads"), safe) };
     const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);

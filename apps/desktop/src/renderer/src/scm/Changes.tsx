@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, FileDiff, FileMinus, FileOutput, FilePen, FilePlus, FileWarning, GitBranch, GitPullRequest, MessageSquare, Minus, Plus, RefreshCw, Undo2 } from "lucide-react";
-import type { ScmArea, ScmCommit, ScmFile, ScmState } from "@shrike/schema";
+import type { ScmArea, ScmCommit, ScmFile, ScmState } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { useAgent, useInlineApproval } from "../stores/agent.ts";
 import { useUi } from "../stores/ui.ts";
@@ -306,7 +306,7 @@ function FileRow({ f, sha }: { f: ScmFile; sha?: string }) {
       className={cx("scm-row group/row", open && "on")}
       draggable
       onDragStart={(e) => {
-        e.dataTransfer.setData("application/x-shrike-file", JSON.stringify({ path: f.path }));
+        e.dataTransfer.setData("application/x-traceon-file", JSON.stringify({ path: f.path }));
         e.dataTransfer.setData("text/plain", f.path);
         e.dataTransfer.effectAllowed = "copy";
       }}

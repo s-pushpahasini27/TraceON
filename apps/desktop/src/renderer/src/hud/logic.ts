@@ -1,4 +1,4 @@
-import type { ActionView, AgentStep, AgentUsage, Checkpoint, DebugEvent, Finding, Flow, Patch, PointPick, Race, SdlcState, Skill, SourceLocation, TimelineNode } from "@shrike/schema";
+import type { ActionView, AgentStep, AgentUsage, Checkpoint, DebugEvent, Finding, Flow, Patch, PointPick, Race, SdlcState, Skill, SourceLocation, TimelineNode } from "@traceon/schema";
 import type { Station, Trip } from "../lib/thread-layout.ts";
 import { lineDiff } from "../lib/hud.ts";
 import { currentStage } from "../../../main/sdlc.ts";

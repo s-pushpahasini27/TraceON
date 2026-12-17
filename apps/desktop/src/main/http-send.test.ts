@@ -19,7 +19,7 @@ test("#53: on a live origin an agent can't change data, and no traceparent is ad
   let seen: string | undefined;
   const srv = createServer((req, res) => {
     seen = req.headers.traceparent as string | undefined;
-    if (req.url === "/out") return void res.writeHead(302, { location: "https://shrike-outside.test/x" }).end();
+    if (req.url === "/out") return void res.writeHead(302, { location: "https://traceon-outside.test/x" }).end();
     res.end("ok");
   }).listen(0, "127.0.0.1");
   await new Promise((r) => srv.once("listening", r));
@@ -70,7 +70,7 @@ test("sendRequest records an explorer action with traceparent", async () => {
 
 test("sendRequest: redirects stay on localhost, big and binary bodies are capped, TLS says why", async () => {
   const srv = createServer((q, r) => {
-    if (q.url === "/out") return void r.writeHead(302, { location: "http://shrike-outside.test/x" }).end();
+    if (q.url === "/out") return void r.writeHead(302, { location: "http://traceon-outside.test/x" }).end();
     if (q.url === "/hop") return void r.writeHead(303, { location: "/done" }).end();
     if (q.url === "/done") return void r.end(`${q.method} done`);
     if (q.url === "/bin") return void r.writeHead(200, { "content-type": "image/png" }).end(Buffer.from([0x89, 0x50, 0, 1, 2, 255]));

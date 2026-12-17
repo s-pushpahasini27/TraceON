@@ -1,5 +1,5 @@
-import type { AgentRunInfo, AgentStep, BrainId, ProjectInfo, ToolNeed } from "@shrike/schema";
-import { startAgentRun } from "@shrike/agent";
+import type { AgentRunInfo, AgentStep, BrainId, ProjectInfo, ToolNeed } from "@traceon/schema";
+import { startAgentRun } from "@traceon/agent";
 import type { Recipe } from "./recipes.ts";
 import { runSkillId } from "./runskill.ts";
 import type { StartSession } from "./session.ts";
@@ -13,7 +13,7 @@ export const NUDGE =
   "The app is up, but you haven't ended with a skill yet. Call save_run_skill now with the whole recipe that worked (or mark_skill_used if you followed the run skill exactly and learned nothing), then propose_lesson for anything generic, then stop.";
 
 const SOURCE_WORDS: Record<Recipe["source"], string> = {
-  "shrike-skill": "TRACEON run skill",
+  "traceon-skill": "TRACEON run skill",
   "project-skill": "the project's own Claude Code skill (read-only)",
   "claude-skill": "the user's Claude Code skill (read-only)",
   readme: "README setup section",
@@ -49,11 +49,11 @@ export function startGoal(project: ProjectInfo, recipes: Recipe[], tools: ToolNe
   const best = recipes[0];
   const id = runSkillId(project.name);
   const first = best
-    ? best.source === "shrike-skill"
+    ? best.source === "traceon-skill"
       ? `Start with the skill: follow the TRACEON run skill ${best.skillId ?? id} (your playbook above) step by step.`
       : `Start with the skill: your playbook is ${best.name} (${SOURCE_WORDS[best.source]}). Follow it; it's read-only, so what you learn goes into TRACEON's own run skill ${id}.`
     : "There's no recipe yet: explore the project first (README, scripts, task runner, compose, flake, CI, env templates), then plan.";
-  return `Get ${project.name} running in TRACEON: every service healthy and the page loaded in the app pane.\n${first}\nThen plan_steps, run each step, fix what fails, app_ready, and end with a skill: save_run_skill (${id}) or mark_skill_used, then propose_lesson for generic lessons.${tools.length ? `\nShrike checked this computer. The user already sees this, and TRACEON never installs tools, so don't install or work around them: ${tools.map((t) => t.message).join(" ")}` : ""}`;
+  return `Get ${project.name} running in TRACEON: every service healthy and the page loaded in the app pane.\n${first}\nThen plan_steps, run each step, fix what fails, app_ready, and end with a skill: save_run_skill (${id}) or mark_skill_used, then propose_lesson for generic lessons.${tools.length ? `\nTraceon checked this computer. The user already sees this, and TRACEON never installs tools, so don't install or work around them: ${tools.map((t) => t.message).join(" ")}` : ""}`;
 }
 
 export const LESSON_NUDGE =

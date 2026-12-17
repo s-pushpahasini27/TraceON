@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, Place, PlaceKind, ProjectInfo, RunStatus, Status } from "@shrike/schema";
+import type { ActionView, DebugEvent, Place, PlaceKind, ProjectInfo, RunStatus, Status } from "@traceon/schema";
 import { placeWords, refusal, serviceWords, statusWords, toSteps, type PlayStep } from "./steps.ts";
 
 // The Thread: pure layout shared by the on-screen view (thread/**) and the clip painter (capture/**).
@@ -218,7 +218,7 @@ export function fitHead(head: string, room: number, ch: number): string {
   return fits(short) ? short : "";
 }
 
-/** Place glyphs: the path form of @shrike/design placeGlyph (12x12, stroke), for lane headers in the DOM and on canvas. */
+/** Place glyphs: the path form of @traceon/design placeGlyph (12x12, stroke), for lane headers in the DOM and on canvas. */
 export const PLACE_GLYPH = {
   browser: "M3 2l6 4.2-2.6.6L8 10l-1.3.6L5.2 7.4 3 9z",
   terminal: "M2 3.5l3 2.5-3 2.5M6.5 9.5H10",

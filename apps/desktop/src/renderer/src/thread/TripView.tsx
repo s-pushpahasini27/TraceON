@@ -1,8 +1,8 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { ActionView, FlowStep } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { ActionView, FlowStep } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 import { buildTrip, subLine, type Trip, type TripGeometry, type PlacedStation } from "../lib/thread-layout.ts";
-import { maskAction } from "@shrike/redact";
+import { maskAction } from "@traceon/redact";
 import { firstFailure, otherSide, projectPlaces, useThread } from "../stores/thread.ts";
 import { BeforeShot, AfterShot, TerminalCard, SHOT_W } from "./Shot.tsx";
 import { TripDecor } from "./TripDecor.tsx";
@@ -61,7 +61,7 @@ function Coil({ st }: { st: St }) {
 
 const FORK_W = 140; // ponytail: "at the same time" is ~115px in 10px mono; measure if the copy changes
 
-export const STATION_MIME = "application/x-shrike-station"; // O8: drag a station onto Ask
+export const STATION_MIME = "application/x-traceon-station"; // O8: drag a station onto Ask
 
 /** How long ago the trip started ("just now", "4m ago"). Own 1s clock subscription,
     so only this span re-renders each tick, not TripView or the Thread. */

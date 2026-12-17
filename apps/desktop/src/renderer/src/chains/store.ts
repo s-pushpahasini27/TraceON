@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { ChainDef, ChainEvent, ChainsState, UpNextItem, UpNextWhen } from "@shrike/schema";
+import type { ChainDef, ChainEvent, ChainsState, UpNextItem, UpNextWhen } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { mainHead, useAgent } from "../stores/agent.ts";
 import { useProject } from "../stores/project.ts";

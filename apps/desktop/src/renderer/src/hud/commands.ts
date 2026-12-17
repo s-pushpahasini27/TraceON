@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { openTools } from "../mcp/store.ts"; // mcp: MCP1
 import { openApi } from "../api/store.ts"; // api: AP
-import type { AgentOptions, PointPick } from "@shrike/schema";
+import type { AgentOptions, PointPick } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { clockTime } from "../lib/format.ts";
 import { useActions } from "../stores/actions.ts";
@@ -78,7 +78,7 @@ export function onPicked(pick: PointPick): void {
 
 // ---------- O8 drag to Ask ----------
 
-export const DRAG_TYPES = ["application/x-shrike-station", "application/x-shrike-log", "application/x-shrike-file"] as const;
+export const DRAG_TYPES = ["application/x-traceon-station", "application/x-traceon-log", "application/x-traceon-file"] as const;
 export const acceptsDrop = (dt: DataTransfer): boolean => DRAG_TYPES.some((t) => dt.types.includes(t));
 
 function parse(dt: DataTransfer, type: string): Record<string, unknown> | null {

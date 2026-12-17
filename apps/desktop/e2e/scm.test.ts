@@ -1,5 +1,5 @@
 // SC1–SC7 in the built app: the right dock's Changes tab on a throwaway todo-app repo with a local bare "GitHub" remote.
-// gh is fake-gh-scm.mjs (SHRIKE_GH_BIN), Claude is fake-claude.mjs; discard and push wait for Allow; nothing reaches GitHub.
+// gh is fake-gh-scm.mjs (TRACEON_GH_BIN), Claude is fake-claude.mjs; discard and push wait for Allow; nothing reaches GitHub.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -26,11 +26,11 @@ test("scm: sections, diff, stage, discard behind Allow, live updates, write, com
   mkdirSync(join(proj, "notes"));
   writeFileSync(join(proj, "notes/plan.md"), "# Plan\n\n1. Fix it\n");
 
-  const gh = mkdtempSync(join(tmpdir(), "shrike-e2e-gh-"));
+  const gh = mkdtempSync(join(tmpdir(), "traceon-e2e-gh-"));
   writeFileSync(join(gh, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-scm.mjs")}" "$@"\n`, { mode: 0o755 });
   const ghLog = join(gh, "calls.log");
   const claude = fakeClaude(40);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(gh, "gh"), FAKE_GH_LOG: ghLog, ...claude.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(gh, "gh"), FAKE_GH_LOG: ghLog, ...claude.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);

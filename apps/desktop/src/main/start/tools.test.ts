@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { checkTools, missingFrom, nodeAgentOk, projectNeeds, type Probe } from "./tools.ts";
 
 const project = (files: Record<string, string>) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-tools-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-tools-"));
   for (const [f, text] of Object.entries(files)) {
     mkdirSync(join(root, f, ".."), { recursive: true });
     writeFileSync(join(root, f), text);

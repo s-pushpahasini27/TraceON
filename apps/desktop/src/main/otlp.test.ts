@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import type { DebugEvent, IngestMessage, TimelineNode } from "@shrike/schema";
+import type { DebugEvent, IngestMessage, TimelineNode } from "@traceon/schema";
 import { startIngest } from "./ingest.ts";
 import { decodeTraces, otlpMessages } from "./otlp.ts";
 import { Runner } from "./runner.ts";
@@ -100,7 +100,7 @@ test("JSON: new semconv names, outside calls, and services another recorder cove
       res("orders", [
         { traceId: T.toUpperCase(), spanId: "AAAAAAAAAAAAAAAA", parentSpanId: "", name: "POST /orders", kind: 2, startTimeUnixNano: String(NS), endTimeUnixNano: String(NS + 5_000_000n), attributes: a({ "http.request.method": "POST", "url.path": "/orders", "url.query": "x=1", "server.address": "localhost", "server.port": 5000, "http.response.status_code": 201 }) },
         { traceId: T, spanId: "bbbbbbbbbbbbbbbb", parentSpanId: "aaaaaaaaaaaaaaaa", name: "POST", kind: 3, startTimeUnixNano: Number(NS), endTimeUnixNano: Number(NS), attributes: a({ "http.request.method": "POST", "url.full": "https://api.stripe.com/v1/charges", "http.response.status_code": 402 }) },
-        { traceId: T, spanId: "cccccccccccccccc", name: "GET /health", kind: 2, startTimeUnixNano: String(NS), endTimeUnixNano: String(NS), attributes: [...a({ "http.method": "GET", "http.target": "/health" }), { key: "http.request.header.x_shrike_internal", value: { arrayValue: { values: [{ stringValue: "1" }] } } }] },
+        { traceId: T, spanId: "cccccccccccccccc", name: "GET /health", kind: 2, startTimeUnixNano: String(NS), endTimeUnixNano: String(NS), attributes: [...a({ "http.method": "GET", "http.target": "/health" }), { key: "http.request.header.x_traceon_internal", value: { arrayValue: { values: [{ stringValue: "1" }] } } }] },
       ]),
       res("web", [{ traceId: T, spanId: "dddddddddddddddd", name: "x", kind: 1, startTimeUnixNano: "0", endTimeUnixNano: "0" }]),
     ],
@@ -111,22 +111,22 @@ test("JSON: new semconv names, outside calls, and services another recorder cove
   assert.deepEqual([post!.id, post!.traceId, post!.parentId, post!.name, post!.status], ["aaaaaaaaaaaaaaaa", T, undefined, "POST /orders", "ok"]);
   assert.deepEqual(post!.http, { method: "POST", url: "/orders?x=1", status: 201, reqHeaders: { host: "localhost:5000" } });
   assert.deepEqual([stripe!.kind, stripe!.name, stripe!.status, stripe!.place], ["external_call", "POST api.stripe.com/v1/charges", "error", { id: "outside:api.stripe.com", kind: "outside", name: "STRIPE", detail: "api.stripe.com" }]);
-  assert.equal(health!.http?.reqHeaders?.["x-shrike-internal"], "1", "TRACEON's readiness checks stay recognisable");
+  assert.equal(health!.http?.reqHeaders?.["x-traceon-internal"], "1", "TRACEON's readiness checks stay recognisable");
 });
 
 test("POST /v1/traces: token, protobuf and JSON (gzip too), OTLP responses; node-agent services aren't doubled", async () => {
   const got: IngestMessage[] = [];
   const ing = await startIngest((m) => got.push(m));
   const post = (body: Uint8Array | string, type: string, headers: Record<string, string> = {}) =>
-    fetch(`${ing.url}/v1/traces`, { method: "POST", headers: { "x-shrike-token": ing.token, "content-type": type, ...headers }, body: typeof body === "string" ? body : new Uint8Array(body) }).then(async (r) => [r.status, r.headers.get("content-type"), await r.text()]);
-  assert.deepEqual(await post(pythonPayload(), "application/x-protobuf", { "x-shrike-token": "nope" }), [401, null, ""]);
+    fetch(`${ing.url}/v1/traces`, { method: "POST", headers: { "x-traceon-token": ing.token, "content-type": type, ...headers }, body: typeof body === "string" ? body : new Uint8Array(body) }).then(async (r) => [r.status, r.headers.get("content-type"), await r.text()]);
+  assert.deepEqual(await post(pythonPayload(), "application/x-protobuf", { "x-traceon-token": "nope" }), [401, null, ""]);
   assert.deepEqual(await post(pythonPayload(), "application/x-protobuf"), [200, "application/x-protobuf", ""]);
   assert.deepEqual(await post(gzipSync(pythonPayload()), "application/x-protobuf", { "content-encoding": "gzip" }), [200, "application/x-protobuf", ""]);
   assert.deepEqual(await post(JSON.stringify({ resourceSpans: [] }), "application/json"), [200, "application/json", "{}"]);
   assert.deepEqual((await post("{nope", "application/json"))[0], 400);
   assert.equal(eventsOf(got).length, 6);
   got.length = 0;
-  await fetch(`${ing.url}/ingest`, { method: "POST", headers: { "x-shrike-token": ing.token }, body: JSON.stringify({ type: "hello", source: "server", place: { id: "service:api", kind: "service", name: "API" }, at: 1 }) });
+  await fetch(`${ing.url}/ingest`, { method: "POST", headers: { "x-traceon-token": ing.token }, body: JSON.stringify({ type: "hello", source: "server", place: { id: "service:api", kind: "service", name: "API" }, at: 1 }) });
   await post(pythonPayload(), "application/x-protobuf");
   assert.deepEqual(got.map((m) => m.type), ["hello"], "a Node service with its own OpenTelemetry SDK is recorded once");
   await ing.close();
@@ -159,7 +159,7 @@ const pyApp = join(import.meta.dirname, "../../../../fixtures/py-app");
 test("fixtures/py-app live: the runner's env makes a real FastAPI app's 500 and its query join the page's click", { skip: !existsSync(join(pyApp, "api/.venv")) && "needs fixtures/py-app/api/.venv (see its README)" }, async () => {
   const store = new Store({ projectRoot: () => pyApp, onUpdate: () => {} });
   const ing = await startIngest((m) => store.handle(m));
-  const api = { ...JSON.parse(readFileSync(join(pyApp, ".shrike/config.json"), "utf8")).processes.find((p: { name: string }) => p.name === "api"), command: ".venv/bin/opentelemetry-instrument .venv/bin/uvicorn main:app --port 8018", url: "http://localhost:8018" }; // not 8010: python.test.ts runs that port in parallel
+  const api = { ...JSON.parse(readFileSync(join(pyApp, ".traceon/config.json"), "utf8")).processes.find((p: { name: string }) => p.name === "api"), command: ".venv/bin/opentelemetry-instrument .venv/bin/uvicorn main:app --port 8018", url: "http://localhost:8018" }; // not 8010: python.test.ts runs that port in parallel
   const runner = new Runner({ onStatus: () => {}, onOutput: () => {} });
   try {
     await runner.start({ root: pyApp, name: "py-app", devCommand: "", routes: [], expectedPlaces: [], processes: [api] }, { nodeAgentRegister: "/none.mjs", ingestUrl: ing.url, token: ing.token });

@@ -36,7 +36,7 @@ Approved 2026-10-10. This is the voice architecture as built. The measured bench
 6. **Stop words.** A partial or final that is only "stop", "cancel", "ruko", "bas" or "rehne do" (either script) sends `barge` at once, so a running plan can stop before the turn ends.
 7. **Apple fallback.** Until the speech model is downloaded and verified, English runs on Apple's on-device `SpeechTranscriber` (macOS 26). The old `SFSpeechRecognizer` path, which sends Hindi to Apple's servers, is gone.
 
-Protocol additions (`@shrike/schema`): commands `arm`, `reload`; events `alt`, `barge`, plus `vad`, `lang`, `turn` and `engine`. `--wav "a.wav|b.wav"` plays files in real time instead of the mic (one per press, or all of them in hands-free), `--autostop` releases at the end of each file, `--stats` adds timing lines that main never relays. Main replays the last `config`, `context` and `hands` to a helper it restarts, so a restart never falls back to auto language; if the helper dies while hands-free is on, main restarts it at once (up to 3 times a minute) because no key press will. The default models folder is `$SHRIKE_MODELS`, then the dev app's `userData/models`, so the eval can call the helper directly.
+Protocol additions (`@traceon/schema`): commands `arm`, `reload`; events `alt`, `barge`, plus `vad`, `lang`, `turn` and `engine`. `--wav "a.wav|b.wav"` plays files in real time instead of the mic (one per press, or all of them in hands-free), `--autostop` releases at the end of each file, `--stats` adds timing lines that main never relays. Main replays the last `config`, `context` and `hands` to a helper it restarts, so a restart never falls back to auto language; if the helper dies while hands-free is on, main restarts it at once (up to 3 times a minute) because no key press will. The default models folder is `$TRACEON_MODELS`, then the dev app's `userData/models`, so the eval can call the helper directly.
 
 **The runtime bake-off** (80 synthetic clips, real time through the helper, M4 Pro; WER with script-agnostic CER in brackets; final is from release):
 
@@ -49,7 +49,7 @@ Protocol additions (`@shrike/schema`): commands `arm`, `reload`; events `alt`, `
 
 MLX INT5 is the smallest quantisation and the only runtime well inside the 1 GB memory gate, with the best English and Hinglish. Core ML reads Hindi better (CER 10 against 17); MLX INT8 (733 MB on disk) is the next lever if your recordings miss the Hindi gate (it did not fit on this disk next to the planner). **Chunk: 320 ms**, the only geometry the published MLX bundles accept. The 80 ms chunk is not published for the multilingual model on any Apple runtime; first words arrive about 0.8 to 1.1 s in on every runtime and chunk measured (sherpa at 160 ms was no faster), so the model's emission, not the chunk, sets it. The orb's level ring stays the instant feedback.
 
-**Gates** (`node --test fixtures/voice/asr.test.ts`, real time, models from `$SHRIKE_MODELS`; e2e `e2e/voice-asr.test.ts`):
+**Gates** (`node --test fixtures/voice/asr.test.ts`, real time, models from `$TRACEON_MODELS`; e2e `e2e/voice-asr.test.ts`):
 
 | Gate | Target | Measured |
 |---|---|---|
@@ -147,7 +147,7 @@ In hands-free, a command and chatter 1.5 s later can land in one turn (Smart Tur
 
 - `corpus.json` (80 synthetic clips, WAVs in `audio/`), `heldout.json`, `nearmiss.json`, `hallucinations.json`, `context.json` (the live state the eval runs against), `transcripts/` (benchmark ASR output).
 - **How to record your 40 commands:** `fixtures/voice/README.md` (the list, the convert command, and the yes / haan / nahi / stop files). `node fixtures/voice/eval.ts --prompts` prints every id you can record. Save each as `<id>.wav` in `fixtures/voice/recordings/` (add `-fan`, `-music` or `-noisy` for noisy takes), or any name with a `<name>.json` beside it holding `{lang, plan}`. The eval transcribes them through the real helper (`--wav`), caches the text, and a `<name>.txt` beside a WAV overrides it.
-- `node --test fixtures/voice/eval.test.ts` prints every table and fails on any gate that ran and missed. The model is used when it is in userData/models (`SHRIKE_EVAL_PLANNER=0` skips it).
+- `node --test fixtures/voice/eval.test.ts` prints every table and fails on any gate that ran and missed. The model is used when it is in userData/models (`TRACEON_EVAL_PLANNER=0` skips it).
 
 | Gate | Target | Now |
 |---|---|---|
@@ -165,7 +165,7 @@ Downloaded on first use into `userData/models/` with a progress bar and a sha256
 
 ## Privacy
 
-Audio never leaves the Mac and is never written to disk. Transcripts stay in memory; anything stored or sent to the agent goes through `@shrike/redact` first. The planner and ASR have no telemetry.
+Audio never leaves the Mac and is never written to disk. Transcripts stay in memory; anything stored or sent to the agent goes through `@traceon/redact` first. The planner and ASR have no telemetry.
 
 ## Phases
 

@@ -1,4 +1,4 @@
-import type { ScmArea, ScmDiff, ScmDiffLine, ScmFile, ScmState } from "@shrike/schema";
+import type { ScmArea, ScmDiff, ScmDiffLine, ScmFile, ScmState } from "@traceon/schema";
 
 // SC1–SC7 pure helpers: plain words, sections, split-view rows, changed words. Tested in logic.test.ts.
 

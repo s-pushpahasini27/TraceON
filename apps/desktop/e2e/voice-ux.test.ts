@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { ElectronApplication, Page } from "playwright";
-import type { VoiceCommand, VoiceEvent } from "@shrike/schema";
+import type { VoiceCommand, VoiceEvent } from "@traceon/schema";
 import { fixtureCopy, launch, openFolder, shot as snap, sleep, waitFor } from "./helpers.ts";
 
 const shot = async (app: ElectronApplication, name: string, prefix: string) => (await sleep(120), snap(app, name, prefix)); // let the frame present
@@ -16,11 +16,11 @@ async function fakeHelper(app: ElectronApplication): Promise<void> {
     const g = globalThis as Main;
     g.__cmds = [];
     g.__pushes = 0;
-    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("shrike:event:voice:event", e);
-    ipcMain.removeHandler("shrike:voiceSend");
-    ipcMain.handle("shrike:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
-    ipcMain.removeHandler("shrike:scmSync");
-    ipcMain.handle("shrike:scmSync", () => {
+    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("traceon:event:voice:event", e);
+    ipcMain.removeHandler("traceon:voiceSend");
+    ipcMain.handle("traceon:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
+    ipcMain.removeHandler("traceon:scmSync");
+    ipcMain.handle("traceon:scmSync", () => {
       g.__pushes++;
       throw new Error("e2e: nothing may push");
     });
@@ -59,7 +59,7 @@ async function ptt(app: ElectronApplication, win: Page, text: string): Promise<n
 
 test("voice UX: instant orb, live words, plan card that waits for yes, hands-free, misses with a way out, settings", { timeout: 240_000 }, async () => {
   const proj = fixtureCopy("todo-app", { git: true });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" }); // a background test window doesn't tick CSS animations; this is also the Calm variant
     await openFolder(win);

@@ -1,4 +1,4 @@
-import type { AgentOptions, AgentRunInfo, AgentStep, AgentUsage, BrainId, BrainInfo, ShrikeHost } from "@shrike/schema";
+import type { AgentOptions, AgentRunInfo, AgentStep, AgentUsage, BrainId, BrainInfo, TraceonHost } from "@traceon/schema";
 import type { Effort } from "./claude-code.ts";
 import { randomUUID } from "node:crypto";
 import { basename } from "node:path";
@@ -26,7 +26,7 @@ export { checkMcpServer, mcpPromptLine, readClaudeMcp, readMyMcpServers, servers
 export * from "./branches.ts"; // C1–C7
 
 /** A run's tools stay on the folder it started in: after a workspace switch they refuse, rather than read or patch the other folder. */
-export function bindHost(host: ShrikeHost, root: string, current: () => string | undefined): ShrikeHost {
+export function bindHost(host: TraceonHost, root: string, current: () => string | undefined): TraceonHost {
   return new Proxy(host, {
     get(t, k, r) {
       const v = Reflect.get(t, k, r);

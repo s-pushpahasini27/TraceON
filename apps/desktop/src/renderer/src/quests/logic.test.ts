@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Quest, SdlcState } from "@shrike/schema";
+import type { Quest, SdlcState } from "@traceon/schema";
 import { focusedQuest, ideaPreview, lookOf, nextObjective, objectivePrompt, planThis, railMode, inFlight, workspaceName } from "./logic.ts";
 
 const q = (p: Partial<Quest> = {}): Quest => ({

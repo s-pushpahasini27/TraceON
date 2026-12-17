@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { buildActionView, compareActions, compareLocalLive, findFlags, formatActionTree, relativize } from "../src/index.ts";
 import { normalizeSql } from "../src/flags.ts";
 import { addTodo, addTodoFixed, corsBlocked, ev, mixedContent, payNow, sameOriginDown } from "./fixtures.ts";

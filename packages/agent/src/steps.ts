@@ -1,8 +1,8 @@
-import type { AgentStep, Finding } from "@shrike/schema";
+import type { AgentStep, Finding } from "@traceon/schema";
 
 export type StepInput = Omit<AgentStep, "id" | "runId" | "createdAt">;
 
-const PREFIX = "mcp__shrike__";
+const PREFIX = "mcp__traceon__";
 
 export function toolName(name: string) {
   return name.startsWith(PREFIX) ? name.slice(PREFIX.length) : name;

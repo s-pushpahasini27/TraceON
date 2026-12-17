@@ -1,9 +1,9 @@
 import { hasLocalSource, EXTERNAL_SOURCE_MESSAGE } from "../../../../../../packages/schema/src/source-visibility.ts";
 import "./thread.css";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { ActionView, Place } from "@shrike/schema";
+import type { ActionView, Place } from "@traceon/schema";
 import { useRun } from "../stores/run.ts";
-import { cssColor as color, font, motion } from "@shrike/design";
+import { cssColor as color, font, motion } from "@traceon/design";
 import { useActions } from "../stores/actions.ts";
 import { useProject } from "../stores/project.ts";
 import { firstFailure, tripOrder, useThread } from "../stores/thread.ts";

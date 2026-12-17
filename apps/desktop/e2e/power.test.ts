@@ -10,7 +10,7 @@ import { actions, addTodoAction, launch, listening, openSampleAndRun, shot, slee
 test("power: telemetry, point mode, drag to Ask, slash palette, quick open, issue copy, shortcuts card", { timeout: 300_000 }, async () => {
   assert.equal(listening([5173, 3001]), "", "todo ports must be free");
   const { app, win, userData, cleanup } = await launch();
-  const ISSUES = join(userData, "sample/todo-app/.shrike/issues"); // the sample opens as a copy in userData
+  const ISSUES = join(userData, "sample/todo-app/.traceon/issues"); // the sample opens as a copy in userData
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     const guest = await openSampleAndRun(app, win);
@@ -27,7 +27,7 @@ test("power: telemetry, point mode, drag to Ask, slash palette, quick open, issu
     await sleep(300);
     const add = guest.getByRole("button", { name: "Add Todo" });
     await add.hover();
-    const tag = guest.locator('[data-shrike-point="tag"]');
+    const tag = guest.locator('[data-traceon-point="tag"]');
     await waitFor("the hover label", async () => (await tag.textContent()) === "button · Add Todo", 5000);
     await sleep(300);
     await shot(app, "power-01-point-hover");
@@ -108,7 +108,7 @@ test("power: telemetry, point mode, drag to Ask, slash palette, quick open, issu
     console.log(copied.split("\n").slice(0, 12).join("\n"));
     assert.match(copied, /^# /);
     assert.match(copied, /todos\.controller\.ts:18/);
-    assert.ok(readdirSync(ISSUES).some((f) => f.endsWith(".md")), "the issue is saved under .shrike/issues");
+    assert.ok(readdirSync(ISSUES).some((f) => f.endsWith(".md")), "the issue is saved under .traceon/issues");
     await sleep(300);
     await shot(app, "power-07-issue-card");
     await win.keyboard.press("Escape");

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { ProjectInfo, Race } from "@shrike/schema";
+import type { ProjectInfo, Race } from "@traceon/schema";
 import { sendRequest } from "./http-send.ts";
 import { proposePatch } from "./patches.ts";
 import * as race from "./race.ts";
@@ -41,13 +41,13 @@ test("trips survive a worktree switch; a re-run request leaves redacted headers 
 });
 
 test("W2+W4: a sandbox fix runs in its own worktree on shifted ports, goes green, comes over on approval and cleans up", async (t) => {
-  const main = realpathSync(mkdtempSync(join(tmpdir(), "shrike-race-")));
+  const main = realpathSync(mkdtempSync(join(tmpdir(), "traceon-race-")));
   const probe = createServer().listen(0, "127.0.0.1");
   await new Promise((r) => probe.once("listening", r));
   const port = (probe.address() as { port: number }).port;
   probe.close();
-  mkdirSync(join(main, ".shrike"));
-  writeFileSync(join(main, ".shrike/config.json"), JSON.stringify({ processes: [{ name: "api", command: "node server.mjs", url: `http://127.0.0.1:${port}/health` }] }));
+  mkdirSync(join(main, ".traceon"));
+  writeFileSync(join(main, ".traceon/config.json"), JSON.stringify({ processes: [{ name: "api", command: "node server.mjs", url: `http://127.0.0.1:${port}/health` }] }));
   writeFileSync(join(main, "calc.mjs"), "export const ok = false;\n");
   writeFileSync(join(main, "server.mjs"), `import http from "node:http"; import { ok } from "./calc.mjs";\nhttp.createServer((q, r) => r.writeHead(q.url === "/health" || ok ? 200 : 500).end(process.env.API_PORT)).listen(Number(process.env.API_PORT), "127.0.0.1");\n`);
   writeFileSync(join(main, "none.mjs"), "");
@@ -115,7 +115,7 @@ test("W2+W4: a sandbox fix runs in its own worktree on shifted ports, goes green
 });
 
 test("W1: a project in a subfolder of its repo (monorepo) keeps that subfolder in every worktree tab", async () => {
-  const repoRoot = realpathSync(mkdtempSync(join(tmpdir(), "shrike-mono-")));
+  const repoRoot = realpathSync(mkdtempSync(join(tmpdir(), "traceon-mono-")));
   const root = join(repoRoot, "todo-app");
   mkdirSync(root);
   writeFileSync(join(root, "a.js"), "1\n");
@@ -139,7 +139,7 @@ test("W1: a project in a subfolder of its repo (monorepo) keeps that subfolder i
     skillsDir: "/none",
   });
   const w = await race.createWorktree("try-a");
-  assert.equal(w.path, join(repoRoot, ".shrike/worktrees/try-a/todo-app"));
+  assert.equal(w.path, join(repoRoot, ".traceon/worktrees/try-a/todo-app"));
   assert.deepEqual((await race.listWorktrees()).map((x) => [x.name, x.current, x.path]), [["main", true, root], ["try-a", false, w.path]]);
   await race.removeWorktree("try-a");
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { entropy, maskText, maskValues, type PiiSeen, redactCell, redactEvent, redactPii, redactText } from "../src/index.ts";
 
 test("keys inside JSON keep the key and stay valid JSON", () => {

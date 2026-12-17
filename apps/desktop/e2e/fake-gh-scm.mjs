@@ -1,4 +1,4 @@
-// A stand-in `gh` for SHRIKE_GH_BIN in the source control e2e: no pull request, every call logged, every write refused.
+// A stand-in `gh` for TRACEON_GH_BIN in the source control e2e: no pull request, every call logged, every write refused.
 import { appendFileSync } from "node:fs";
 
 const args = process.argv.slice(2);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, DebugEvent, SourceLocation, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, SourceLocation, TimelineNode } from "@traceon/schema";
 import { buildTrip } from "../lib/thread-layout.ts";
 import { cardsOf, fileSteps, flatRows, focusKey, layoutStrip, links, moveOf, placeKey, section, stateAt, treeLayout } from "./logic.ts";
 

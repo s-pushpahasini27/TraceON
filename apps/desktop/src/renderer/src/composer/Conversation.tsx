@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, GitBranch, X } from "lucide-react";
-import type { AgentStep } from "@shrike/schema";
+import type { AgentStep } from "@traceon/schema";
 import { useAgent } from "../stores/agent.ts";
 import { useWorktrees } from "../stores/worktrees.ts";
 import { useProject } from "../stores/project.ts";

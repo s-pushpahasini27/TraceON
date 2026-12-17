@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ShapeOutput } from "@modelcontextprotocol/sdk/server/zod-compat.js";
-import type { StartPlan, StartStep } from "@shrike/schema";
-import { redactText } from "@shrike/redact";
+import type { StartPlan, StartStep } from "@traceon/schema";
+import { redactText } from "@traceon/redact";
 
 // R: the start agent's tools. Served only by the start agent's own MCP server, so the debug agent never gets a shell.
 // TRACEON runs every command itself (policy R6 in main); Claude Code's own Bash stays off.
@@ -36,7 +36,7 @@ export interface StartHost {
 }
 
 const KIND = z.enum(["check", "install", "build", "infra", "service", "env", "health", "other"]);
-const SOURCE = z.enum(["shrike-skill", "project-skill", "claude-skill", "readme", "explored"]);
+const SOURCE = z.enum(["traceon-skill", "project-skill", "claude-skill", "readme", "explored"]);
 
 export function registerStartTools(mcp: McpServer, h: StartHost): void {
   const tool = <S extends z.ZodRawShape>(name: string, description: string, inputSchema: S, run: (args: ShapeOutput<S>) => Promise<string>) => {
@@ -173,7 +173,7 @@ export function registerStartTools(mcp: McpServer, h: StartHost): void {
 
   tool(
     "save_run_skill",
-    "End with a skill (always, once the app is up). Writes what worked as this project's run skill in TRACEON (.shrike/skills/run-<project>.md): prerequisites, every step with its exact command and folder, ports, health checks, the gotchas you hit and how you fixed them, how to stop it. A first save is the user's new skill; when one exists and you learned something, the change is a draft that TRACEON keeps by itself once this start ends verified ready. If nothing changed, call mark_skill_used instead.",
+    "End with a skill (always, once the app is up). Writes what worked as this project's run skill in TRACEON (.traceon/skills/run-<project>.md): prerequisites, every step with its exact command and folder, ports, health checks, the gotchas you hit and how you fixed them, how to stop it. A first save is the user's new skill; when one exists and you learned something, the change is a draft that TRACEON keeps by itself once this start ends verified ready. If nothing changed, call mark_skill_used instead.",
     {
       body: z.string().min(1).max(40_000).describe("The whole skill in Markdown, without front matter"),
       when: z.string().max(200).optional().describe("One line: when to use it"),

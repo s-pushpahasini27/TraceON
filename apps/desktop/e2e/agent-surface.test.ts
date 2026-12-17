@@ -1,5 +1,5 @@
 // The agent surface on a real Claude Code run (A1 plan, A4 skill, A5 memory, A6 checkpoints, A7 usage, A11 watched-by, A13 diff comments, O2 cursor, O9 unread).
-// Uses the user's subscription, so it only runs with SHRIKE_E2E_AGENT=1.
+// Uses the user's subscription, so it only runs with TRACEON_E2E_AGENT=1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, rmSync } from "node:fs";
@@ -22,11 +22,11 @@ async function externalCall(url: string, token: string, client: string, name: st
   return (await post({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name, arguments: args } }, sid)).text();
 }
 
-test("agent surface: plan route, skill chip, usage ring, ghost cursor, pinned note, diff comment revision, checkpoint rewind and re-apply, watched-by, unread", { skip: process.env.SHRIKE_E2E_AGENT !== "1", timeout: 1_500_000 }, async () => {
+test("agent surface: plan route, skill chip, usage ring, ghost cursor, pinned note, diff comment revision, checkpoint rewind and re-apply, watched-by, unread", { skip: process.env.TRACEON_E2E_AGENT !== "1", timeout: 1_500_000 }, async () => {
   const original = readFileSync(fixtureController);
   const { app, win, userData: ud, cleanup } = await launch();
   const controller = join(ud, "sample/todo-app/server/todos.controller.ts"); // the sample opens as a copy in userData
-  const memoryFile = join(ud, "sample/todo-app/.shrike/memory.md");
+  const memoryFile = join(ud, "sample/todo-app/.traceon/memory.md");
   rmSync(memoryFile, { force: true });
   const seen: Record<string, boolean> = {};
   try {
@@ -167,8 +167,8 @@ test("agent surface: plan route, skill chip, usage ring, ghost cursor, pinned no
 
     // A11: an outside MCP client reads the latest trip; its eye shows on that trip.
     const userData = await app.evaluate(({ app: a }) => a.getPath("userData"));
-    const cfg = JSON.parse(readFileSync(join(userData, "mcp.json"), "utf8")) as { mcpServers: { shrike: { url: string; headers: { Authorization: string } } } };
-    const { url, headers } = cfg.mcpServers.shrike;
+    const cfg = JSON.parse(readFileSync(join(userData, "mcp.json"), "utf8")) as { mcpServers: { traceon: { url: string; headers: { Authorization: string } } } };
+    const { url, headers } = cfg.mcpServers.traceon;
     const out = await externalCall(url, headers.Authorization.replace(/^Bearer /, ""), "Cursor", "get_action", { actionId: fixed.id });
     assert.match(out, /Clicked/);
     await win.locator(`.th-trip[data-trip="${fixed.id}"] .td-watch`).filter({ hasText: "Cursor" }).waitFor({ timeout: 10_000 });
@@ -194,7 +194,7 @@ test("agent surface: plan route, skill chip, usage ring, ghost cursor, pinned no
     await sleep(800);
     await shot(app, "10-watched-unread", SHOT);
 
-    // The note is in .shrike/memory.md, human-readable, and pinned in the file view on its line.
+    // The note is in .traceon/memory.md, human-readable, and pinned in the file view on its line.
     const md = readFileSync(memoryFile, "utf8");
     console.log(`memory.md:\n${md}`);
     assert.match(md, /^- .+<!-- id:\w+ by:agent at:\d+ -->$/m);

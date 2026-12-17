@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { AgentOptions, Flow, GitState } from "@shrike/schema";
+import type { AgentOptions, Flow, GitState } from "@traceon/schema";
 import { branchName, commitMessage, createGit, exec, gitMissing, parseStatus, readGit, type GitDeps } from "./git.ts";
 import { listPrs, makeGh, type ExecResult, type Gh } from "./github.ts";
 
@@ -12,7 +12,7 @@ const sh = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, 
 
 /** A bare "GitHub" remote and a clone of it with one commit on main. */
 function repo(): { dir: string; remote: string } {
-  const tmp = mkdtempSync(join(tmpdir(), "shrike-git-"));
+  const tmp = mkdtempSync(join(tmpdir(), "traceon-git-"));
   const remote = join(tmp, "remote.git");
   const dir = join(tmp, "work");
   sh(tmp, "init", "--quiet", "--bare", "--initial-branch=main", remote);
@@ -53,7 +53,7 @@ function service(dir: string, over: Partial<GitDeps> = {}) {
     approve: async (title, reason) => (approvals.push({ title, reason }), true),
     startAgent: async (goal, opts) => (agents.push({ goal, opts }), { id: "run1", goal, brain: "builtin", status: "running" }),
     issue: async () => "# Checkout fails: total is a string\n\n## What happened\n\nThe server failed.\n\n## What the agent found\n\ntotal was sent as text, so the sum broke.\n",
-    shrikeFiles: () => ["app.ts"],
+    traceonFiles: () => ["app.ts"],
     lastFix: () => "Fix total",
     flows: async () => [],
     runFlow: async (id) => (ran.push(id), { ok: true }),
@@ -90,7 +90,7 @@ test("readGit: a real repo, a folder that isn't one", async () => {
   assert.equal(state.base, "main");
   assert.equal(remote, "origin");
   assert.deepEqual(state.changed, [{ path: "app.ts", status: "M" }]);
-  const plain = (await readGit(mkdtempSync(join(tmpdir(), "shrike-nogit-")))).state;
+  const plain = (await readGit(mkdtempSync(join(tmpdir(), "traceon-nogit-")))).state;
   assert.deepEqual([plain.isRepo, plain.gitMissing], [false, undefined], "git is there; the folder just isn't a repo");
   // No git at all: spawn ENOENT (127) or macOS's stand-in without the developer tools.
   assert.equal(gitMissing({ code: 127, stderr: "spawn git ENOENT" }), true);
@@ -172,7 +172,7 @@ test("G1 shipFix: refuses files without changes and an empty ship", async () => 
 
 test("G1 shipFix: commits already on a branch (the Changes dock) push after approval and open the PR, nothing new committed", async () => {
   const { dir, remote } = repo();
-  sh(dir, "switch", "--quiet", "-c", "shrike/cents");
+  sh(dir, "switch", "--quiet", "-c", "traceon/cents");
   writeFileSync(join(dir, "app.ts"), "export const total = 5;\n");
   sh(dir, "commit", "--quiet", "-am", "Total in cents\n\nWhole cents only.");
   const head = sh(dir, "rev-parse", "HEAD");
@@ -182,9 +182,9 @@ test("G1 shipFix: commits already on a branch (the Changes dock) push after appr
   assert.equal((await git.state()).onBranch, 1);
   assert.equal((await git.shipFix({})).number, 8);
   assert.equal(sh(dir, "rev-parse", "HEAD"), head, "no new commit");
-  assert.equal(sh(remote, "rev-parse", "shrike/cents"), head, "pushed");
-  assert.match(approvals[0]!.reason, /your commit "Total in cents" on shrike\/cents/);
-  assert.deepEqual(gh.calls.find((c) => c[1] === "create")!.slice(2, 8), ["--base", "main", "--head", "shrike/cents", "--title", "Total in cents"]);
+  assert.equal(sh(remote, "rev-parse", "traceon/cents"), head, "pushed");
+  assert.match(approvals[0]!.reason, /your commit "Total in cents" on traceon\/cents/);
+  assert.deepEqual(gh.calls.find((c) => c[1] === "create")!.slice(2, 8), ["--base", "main", "--head", "traceon/cents", "--title", "Total in cents"]);
   assert.equal(body, "Total in cents\n\nWhole cents only.\n");
 });
 
@@ -194,7 +194,7 @@ function conflicted(): { dir: string } {
   sh(dir, "switch", "--quiet", "-c", "fix/total");
   writeFileSync(join(dir, "app.ts"), "export const total = Number(input);\nexport const name = 'shop';\n");
   sh(dir, "commit", "--quiet", "-am", "mine");
-  const other = mkdtempSync(join(tmpdir(), "shrike-other-"));
+  const other = mkdtempSync(join(tmpdir(), "traceon-other-"));
   sh(other, "clone", "--quiet", sh(dir, "remote", "get-url", "origin"), "o");
   const o = join(other, "o");
   for (const [k, v] of [["user.name", "Other"], ["user.email", "o@example.com"], ["commit.gpgsign", "false"]]) sh(o, "config", k!, v!);
@@ -336,17 +336,17 @@ test("prSeen: the PR panel's green re-run refreshes the state, so the rail stops
 });
 
 test("a gh that never answers (packets dropped) is stopped and reads as a network problem", async () => {
-  const bin = join(mkdtempSync(join(tmpdir(), "shrike-gh-hang-")), "gh");
+  const bin = join(mkdtempSync(join(tmpdir(), "traceon-gh-hang-")), "gh");
   writeFileSync(bin, "#!/usr/bin/env node\nsetTimeout(() => {}, 60_000);\n", { mode: 0o755 }); // one process, like the real gh binary
-  const prev = process.env.SHRIKE_GH_BIN;
-  process.env.SHRIKE_GH_BIN = bin;
+  const prev = process.env.TRACEON_GH_BIN;
+  process.env.TRACEON_GH_BIN = bin;
   try {
     const gh = makeGh((cmd, args, o) => exec(cmd, args, { ...o, timeoutMs: 500 }));
     const t = Date.now();
     await assert.rejects(listPrs(gh, tmpdir()), /^Error: Couldn't list pull requests\. The network didn't answer\. Check your internet connection/);
     assert.ok(Date.now() - t < 5000);
   } finally {
-    if (prev === undefined) delete process.env.SHRIKE_GH_BIN;
-    else process.env.SHRIKE_GH_BIN = prev;
+    if (prev === undefined) delete process.env.TRACEON_GH_BIN;
+    else process.env.TRACEON_GH_BIN = prev;
   }
 });

@@ -1,6 +1,6 @@
 // Supabase look-inside when no database URL is known: PostgREST reads (GET only) with the project's API key,
 // so it shows what that key may see (row level security applies). With the database itself known, postgres.ts reads it.
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 

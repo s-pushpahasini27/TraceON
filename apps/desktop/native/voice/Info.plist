@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>dev.shrike.voice</string>
+  <key>CFBundleIdentifier</key><string>dev.traceon.voice</string>
   <key>CFBundleName</key><string>TRACEON Voice</string>
   <key>CFBundleDisplayName</key><string>TRACEON Voice</string>
   <key>CFBundleExecutable</key><string>TraceonVoice</string>

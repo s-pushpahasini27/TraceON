@@ -1,4 +1,4 @@
-/* FV: the Files view. Look and motion: ~/Desktop/shrike-map/prototype-map.html. Colours are the theme's tokens (set on .th-root). */
+/* FV: the Files view. Look and motion: ~/Desktop/traceon-map/prototype-map.html. Colours are the theme's tokens (set on .th-root). */
 .fm {
   --cy-a: color-mix(in srgb, var(--cyan) 18%, transparent);
   --cy-b: color-mix(in srgb, var(--cyan) 6%, transparent);

@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { ReviewLessonsView } from "@shrike/schema";
-import { redactText } from "@shrike/redact";
+import type { ReviewLessonsView } from "@traceon/schema";
+import { redactText } from "@traceon/redact";
 import type { ExecResult } from "./github.ts";
 import { checkList, codeowners, createReviewLessons, emptyCache, itemsOf, lessonStats, parseCluster, parseSearch, type RawSearch } from "./review-lessons.ts";
 import { configureSkills, listDrafts, type SkillDirs } from "./skills.ts";
@@ -38,7 +38,7 @@ function fakeBrain(prompt: string): string {
 }
 
 function setup() {
-  const base = mkdtempSync(join(tmpdir(), "shrike-rl-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-rl-"));
   const proj = join(base, "proj");
   mkdirSync(join(proj, ".github"), { recursive: true });
   writeFileSync(join(proj, ".github/CODEOWNERS"), "# owners\n*       @bo\nweb/    @ana\n");
@@ -97,7 +97,7 @@ function setup() {
   return { proj, dirs, nodes, calls, asks, goals, mastered, views, svc };
 }
 
-const skillText = (proj: string) => readFileSync(join(proj, ".shrike/skills/review-lessons.md"), "utf8");
+const skillText = (proj: string) => readFileSync(join(proj, ".traceon/skills/review-lessons.md"), "utf8");
 const version = (proj: string) => Number(/^version: (\d+)$/m.exec(skillText(proj))?.[1]);
 
 test("recorded gh JSON: items per reviewer thread and review, yours and bot noise left out, fixes from the next commit", () => {

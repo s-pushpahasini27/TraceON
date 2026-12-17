@@ -1,4 +1,4 @@
-import type { ReviewLessonsView, SelfCheck, SkillRank } from "@shrike/schema";
+import type { ReviewLessonsView, SelfCheck, SkillRank } from "@traceon/schema";
 
 // RL: pure helpers shared by main/review-lessons.ts and the Lessons tab. No runtime imports.
 

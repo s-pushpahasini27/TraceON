@@ -1,4 +1,4 @@
-// Fake window.shrike for working on the renderer in a plain browser. Installed only when the preload
+// Fake window.traceon for working on the renderer in a plain browser. Installed only when the preload
 // didn't provide one, so it never runs inside the real app.
 import type {
   ActionView,
@@ -27,8 +27,8 @@ import type {
   PointPick,
   ProjectInfo,
   RunStatus,
-  ShrikeApi,
-  ShrikeEvents,
+  TraceonApi,
+  TraceonEvents,
   StartPlan,
   StartSettings,
   StartStep,
@@ -37,7 +37,7 @@ import type {
   WhatHappened,
   VoiceModel,
   VoiceModels,
-} from "@shrike/schema";
+} from "@traceon/schema";
 import { files, MOCK_ROOT } from "./mock-files.ts";
 import { issueMarkdown, failingLocation } from "../hud/logic.ts";
 import { sdlc } from "../../../main/sdlc.ts";
@@ -46,7 +46,7 @@ import { ACTIONS, changedFrom, merged, parseArgs } from "../recipes/catalog.ts";
 import { CARDS, scoreQuest, titleOf, XP_TABLE, type QuestFacts } from "../progress/xp.ts";
 import { blankChain, moveItem, tidy, whenLabel } from "../chains/logic.ts"; // chains: P
 import { addRound, answerProblem, roundFor } from "../options/logic.ts"; // options: M
-import type { OptionInput, OptionsSession } from "@shrike/schema";
+import type { OptionInput, OptionsSession } from "@traceon/schema";
 import { prMock } from "../pr/mock.ts"; // pr-ci: PR1–PR10
 import { lessonsMock } from "../lessons/review/mock.ts"; // review-lessons: RL
 import { mockScm, onMockScm } from "./mock-scm.ts"; // scm: SC
@@ -103,7 +103,7 @@ let voiceModels: VoiceModels = {
   ],
 };
 
-function emit<K extends keyof ShrikeEvents>(ch: K, payload: ShrikeEvents[K]): void {
+function emit<K extends keyof TraceonEvents>(ch: K, payload: TraceonEvents[K]): void {
   listeners.get(ch)?.forEach((cb) => cb(payload));
   if (ch !== "sdlc:update") sdlc.observe(ch, payload); // the same rail logic as main
 }
@@ -134,9 +134,9 @@ const skills: Skill[] = [
   { id: "auth", name: "Auth", when: "Logins, sessions or permissions fail", source: "builtin", uses: 0, kind: "debug" },
   { id: "ship-this-fix", name: "Ship this fix", when: "Branch, commit, push and open a PR for a verified fix", source: "builtin", uses: 2, kind: "git" },
 ];
-const skillLog: ShrikeEvents["skill:event"][] = [];
-const mockDrafts: import("@shrike/schema").SkillDraft[] = [{ id: "mockpending", skillId: "bad-value", name: "Bad value", reason: "Check the form field names before the server code", expect: "fix", at: Date.now() - 600_000, status: "pending", missed: "the fix wasn't verified" }];
-function sysEvent(kind: ShrikeEvents["skill:event"]["kind"], s: Skill, extra: Partial<ShrikeEvents["skill:event"]> = {}): void {
+const skillLog: TraceonEvents["skill:event"][] = [];
+const mockDrafts: import("@traceon/schema").SkillDraft[] = [{ id: "mockpending", skillId: "bad-value", name: "Bad value", reason: "Check the form field names before the server code", expect: "fix", at: Date.now() - 600_000, status: "pending", missed: "the fix wasn't verified" }];
+function sysEvent(kind: TraceonEvents["skill:event"]["kind"], s: Skill, extra: Partial<TraceonEvents["skill:event"]> = {}): void {
   if (kind === "used") s.proficiency = (s.proficiency ?? 0) + 1;
   const r = rankOf(s.version, s.proficiency);
   const e = { kind, skillId: s.id, name: s.name, level: r.level, rank: r.rank, proficiency: r.proficiency, ...(r.nextRankAt !== undefined ? { nextRankAt: r.nextRankAt } : {}), at: Date.now(), ...extra };
@@ -157,7 +157,7 @@ const setGit = (p: Partial<GitState>): GitState => {
   return git;
 };
 let worktrees: Worktree[] = [{ name: "main", path: MOCK_ROOT, branch: "main", current: true, running: true, portOffset: 0 }];
-const ws = (w: Partial<Workspace> & Pick<Workspace, "name" | "branch" | "group">): Workspace => ({ path: `${MOCK_ROOT}/.shrike/worktrees/${w.name}`, projectRoot: MOCK_ROOT, project: "todo-app", kind: "shrike", current: false, running: false, portOffset: 0, agent: "idle", changes: 0, ...w });
+const ws = (w: Partial<Workspace> & Pick<Workspace, "name" | "branch" | "group">): Workspace => ({ path: `${MOCK_ROOT}/.traceon/worktrees/${w.name}`, projectRoot: MOCK_ROOT, project: "todo-app", kind: "traceon", current: false, running: false, portOffset: 0, agent: "idle", changes: 0, ...w });
 let workspaces: Workspace[] = [
   ws({ name: "main", path: MOCK_ROOT, kind: "main", branch: "main", group: "idle", current: true, running: true, port: 5173, ahead: 0, behind: 2 }),
   ws({ name: "fix-userid", branch: "traceon/fix-userid", group: "needs-you", agent: "waiting", running: true, port: 5273, portOffset: 100, changes: 1 }),
@@ -747,7 +747,7 @@ const makeProject = (root: string): ProjectInfo => ({
   ],
 });
 
-export const mockApi: ShrikeApi = {
+export const mockApi: TraceonApi = {
   ...mockScm, // scm: SC
   ...questsMock, // quests: QB
   ...mcpMock, // mcp: MCP
@@ -885,10 +885,10 @@ export const mockApi: ShrikeApi = {
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: ext === "mp4" ? "video/mp4" : "video/webm" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `shrike-clip.${ext}`;
+    a.download = `traceon-clip.${ext}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    return `~/Downloads/shrike-clip.${ext}`;
+    return `~/Downloads/traceon-clip.${ext}`;
   },
   async setProcesses(list) {
     if (!project) throw new Error("No project is open.");
@@ -907,7 +907,7 @@ export const mockApi: ShrikeApi = {
   },
   async signOutLive() {},
   async appPartition() {
-    return "persist:shrike-app";
+    return "persist:traceon-app";
   },
   async answerLiveLogin() {},
   async getMemory() {
@@ -955,7 +955,7 @@ export const mockApi: ShrikeApi = {
     const withClip = new URLSearchParams(location.search).has("clip");
     const clipName = withClip ? `2026-10-08-clicked-add-todo-${actionId.slice(0, 6)}.mp4` : undefined;
     const markdown = issueMarkdown({ view, appUrl: project?.appUrl, pagePath: "/", excerpt, clipName });
-    return { markdown, ...(clipName ? { clipPath: `${MOCK_ROOT}/.shrike/issues/${clipName}` } : {}) };
+    return { markdown, ...(clipName ? { clipPath: `${MOCK_ROOT}/.traceon/issues/${clipName}` } : {}) };
   },
   async watchedBy() {
     return [];
@@ -992,7 +992,7 @@ export const mockApi: ShrikeApi = {
     d.status = "undone";
   },
   async editSkillDraft(id) {
-    return `.shrike/skill-drafts/${id}.md`;
+    return `.traceon/skill-drafts/${id}.md`;
   },
   async saveAsSkill(from) {
     await wait(200);
@@ -1014,7 +1014,7 @@ export const mockApi: ShrikeApi = {
     return [...skills];
   },
   async editSkill(skillId) {
-    const path = `.shrike/skills/${skillId}.md`;
+    const path = `.traceon/skills/${skillId}.md`;
     files[path] ??= `# ${skills.find((s) => s.id === skillId)?.name ?? skillId}\n\nWhen: ${skills.find((s) => s.id === skillId)?.when ?? ""}\n\n1. Reproduce the trip.\n2. Find the first wrong value.\n`;
     return path;
   },
@@ -1148,7 +1148,7 @@ export const mockApi: ShrikeApi = {
   },
   async workspaceSources() {
     await wait(300);
-    return { current: "main", location: `${MOCK_ROOT}/.shrike/worktrees`, branches: [{ name: "main", remote: false }, { name: "fix/add-todo", remote: false }, { name: "origin/feature/dark-mode", remote: true }], prs: [{ number: 42, title: "Send the user id when adding a todo", branch: "fix/add-todo", author: "sam" }, { number: 39, title: "Dark mode", branch: "feature/dark-mode", draft: true }] };
+    return { current: "main", location: `${MOCK_ROOT}/.traceon/worktrees`, branches: [{ name: "main", remote: false }, { name: "fix/add-todo", remote: false }, { name: "origin/feature/dark-mode", remote: true }], prs: [{ number: 42, title: "Send the user id when adding a todo", branch: "fix/add-todo", author: "sam" }, { number: 39, title: "Dark mode", branch: "feature/dark-mode", draft: true }] };
   },
   async createWorkspace(opts) {
     const name = opts.from.kind === "pr" ? `pr-${opts.from.number}` : opts.from.kind === "branch" ? opts.from.branch.replace(/\W+/g, "-") : (opts.from.kind === "name" ? opts.from.name : opts.from.text).toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -1482,8 +1482,8 @@ async function mockQuest(): Promise<void> {
 }
 
 // ---- XP: a tiny in-memory ledger (progression) ----
-const ledger = { xp: 0, quests: 0, fixes: 0, medals: { bronze: 0, silver: 0, gold: 0 }, cards: {} as Record<string, number>, recent: [] as import("@shrike/schema").QuestResult[] };
-function mockProgress(): import("@shrike/schema").Progress {
+const ledger = { xp: 0, quests: 0, fixes: 0, medals: { bronze: 0, silver: 0, gold: 0 }, cards: {} as Record<string, number>, recent: [] as import("@traceon/schema").QuestResult[] };
+function mockProgress(): import("@traceon/schema").Progress {
   const t = titleOf(ledger.xp);
   return {
     xp: ledger.xp, title: t.title, titleIndex: t.index, titleFrom: t.from, ...(t.next ? { nextTitle: t.next, nextAt: t.nextAt } : {}),
@@ -1511,8 +1511,8 @@ function mockQuestResult(quest: string, f: QuestFacts): void {
 }
 
 export function installMockApi(): void {
-  window.shrike = mockApi;
-  window.__shrikeMock = true;
+  window.traceon = mockApi;
+  window.__traceonMock = true;
   // ?demo opens the sample, runs it and clicks "Add Todo", landing on the killer bug.
   if (new URLSearchParams(location.search).has("demo")) {
     project = makeProject(MOCK_ROOT);

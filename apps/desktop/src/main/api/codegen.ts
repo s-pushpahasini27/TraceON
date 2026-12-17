@@ -1,5 +1,5 @@
 // The request as code, after vars and auth are applied. The user's own values, for the user's clipboard.
-import type { ApiCodeLang } from "@shrike/schema";
+import type { ApiCodeLang } from "@traceon/schema";
 import type { Prepared } from "./exec.ts";
 
 const sh = (s: string) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);

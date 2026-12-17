@@ -1,10 +1,10 @@
-import type { ReviewLessonsView, SelfCheck, ShrikeApi } from "@shrike/schema";
+import type { ReviewLessonsView, SelfCheck, TraceonApi } from "@traceon/schema";
 
 // The browser mock's Lessons tab (dev/mock-api.ts): two lessons, two reviewers, a self-check.
 
 const day = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 const ex = (commentId: string, pr: number, path: string, line: number, reviewer: string, quote: string, d: number) => ({ commentId, pr, path, line, reviewer, quote, at: day(d), url: `https://github.com/you/todo-app/pull/${pr}` });
-const check: SelfCheck = { key: "mock", at: Date.now(), state: "done", reviewers: ["ana"], checked: 2, found: [{ lessonId: "missing-loading-state", title: "Missing loading state", where: "web/src/TodoForm.tsx:31 the save button has no spinner" }], by: "shrike" };
+const check: SelfCheck = { key: "mock", at: Date.now(), state: "done", reviewers: ["ana"], checked: 2, found: [{ lessonId: "missing-loading-state", title: "Missing loading state", where: "web/src/TodoForm.tsx:31 the save button has no spinner" }], by: "traceon" };
 
 const view: ReviewLessonsView = {
   ready: true, repo: "you/todo-app", viewer: "you", limit: 50, prs: 14, reviewed: 12, minedAt: Date.now() - 3600_000,
@@ -22,7 +22,7 @@ const view: ReviewLessonsView = {
   check,
 };
 
-export const lessonsMock: Pick<ShrikeApi, "reviewLessons" | "refreshReviewLessons" | "learnFromComment" | "selfCheck" | "fixSelfCheck"> = {
+export const lessonsMock: Pick<TraceonApi, "reviewLessons" | "refreshReviewLessons" | "learnFromComment" | "selfCheck" | "fixSelfCheck"> = {
   reviewLessons: async () => view,
   refreshReviewLessons: async () => view,
   learnFromComment: async () => view,

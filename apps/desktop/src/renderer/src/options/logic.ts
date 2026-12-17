@@ -1,4 +1,4 @@
-import type { OptionCard, OptionInput, OptionsAnswer, OptionsRound, OptionsSession } from "@shrike/schema";
+import type { OptionCard, OptionInput, OptionsAnswer, OptionsRound, OptionsSession } from "@traceon/schema";
 
 // M: the option tree, shared by main/options.ts and the cards. Pure, tested in logic.test.ts.
 

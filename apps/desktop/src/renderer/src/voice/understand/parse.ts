@@ -1,4 +1,4 @@
-import type { VoiceChip } from "@shrike/schema";
+import type { VoiceChip } from "@traceon/schema";
 import { ACTIONS, BY_ID, type ActionDef, type LiveContext, type Slot } from "../../actions/registry.ts";
 import { known, normalize } from "./normalize.ts";
 import { decide, nameScore, snapAll, type Snap } from "./snap.ts";

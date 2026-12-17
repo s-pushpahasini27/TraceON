@@ -1,12 +1,13 @@
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import type { ActionView, ApiAssertion, AppElement, AppSnapshot, DebugEvent, Flow, FlowStep, HttpRequestSpec, HttpResponseSpec, ShrikeEvents } from "@shrike/schema";
-import { redactEvent, redactText } from "@shrike/redact";
+import type { ActionView, ApiAssertion, AppElement, AppSnapshot, DebugEvent, Flow, FlowStep, HttpRequestSpec, HttpResponseSpec, TraceonEvents } from "@traceon/schema";
+import { redactEvent, redactText } from "@traceon/redact";
 import { runAssertions } from "./api/assert.ts";
 import { writeAtomic } from "./state-file.ts";
 
-// B1 record, B2 replay, B3 keep watching. Flows live in <project>/.shrike/flows/<id>.json.
+// B1 record, B2 replay, B3 keep watching. Flows live in <project>/.traceon/flows/<id>.json.
 // Electron-free: main/ipc.ts wires the page, the app driver, notifications and file watching in.
 
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -44,7 +45,7 @@ export interface FlowDeps {
     record(on: boolean): Promise<void>;
     listen(cb: (msg: unknown) => void): () => void; // raw binding messages from the page
   };
-  emit<K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]): void;
+  emit<K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]): void;
   notify(title: string, body: string): void;
   watchFiles(root: string, cb: (path: string) => void): () => void;
   secrets?: { encrypt(s: string): string; decrypt(s: string): string }; // OS keychain (Electron safeStorage)
@@ -53,7 +54,7 @@ export interface FlowDeps {
 
 // ---- storage ----
 
-export const flowsDir = (root: string) => join(root, ".shrike", "flows");
+export const flowsDir = (root: string) => metadataPath(root, "flows");
 
 export function checkId(id: string): string {
   if (!ID.test(id)) throw new Error(`Not a flow id: ${id}`);
@@ -425,7 +426,7 @@ export class Flows {
   }
 
   private onSaved(path: string): void {
-    if (path.startsWith(".shrike/")) return; // our own writes (flows, memory) are not the user's saves
+    if (metadataFolders.some(folder => path.startsWith(folder + "/"))) return; // our own writes (flows, memory) are not the user's saves
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => void this.runSaved(), SAVE_DEBOUNCE_MS);
   }

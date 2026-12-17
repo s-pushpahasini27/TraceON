@@ -1,7 +1,7 @@
 // SQLite look-inside: the file opened read-only by node:sqlite (Electron's Node), closed after each read.
 import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 

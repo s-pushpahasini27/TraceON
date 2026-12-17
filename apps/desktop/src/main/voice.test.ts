@@ -7,7 +7,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { VoiceEvent, VoiceModels } from "@shrike/schema";
+import type { VoiceEvent, VoiceModels } from "@traceon/schema";
 import { VoiceHelper, VoiceModelStore, type ModelSpec } from "./voice.ts";
 import { VoicePlanner, type Fork } from "./voice-planner.ts";
 import { PLANNER_MODEL } from "./voice-planner-model.ts";
@@ -43,7 +43,7 @@ const spec = (base: string, aSha = sha(A)): ModelSpec[] => [
 
 test("models: downloads into userData, verifies sha256, marks the bundle ready and tells the helper", async () => {
   const srv = await files();
-  const dir = mkdtempSync(join(tmpdir(), "shrike-models-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-models-"));
   const events: VoiceModels[] = [];
   let reloads = 0;
   try {
@@ -71,7 +71,7 @@ test("models: downloads into userData, verifies sha256, marks the bundle ready a
 
 test("models: a cut download resumes from its .part with a Range request", async () => {
   const srv = await files({ cut: 100_000 });
-  const dir = mkdtempSync(join(tmpdir(), "shrike-models-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-models-"));
   try {
     const store = new VoiceModelStore(dir, () => {}, () => {}, spec(srv.base).slice(0, 1));
     await store.download();
@@ -90,7 +90,7 @@ test("models: a cut download resumes from its .part with a Range request", async
 
 test("models: a checksum mismatch deletes the file and fails in plain words; nothing is marked ready", async () => {
   const srv = await files();
-  const dir = mkdtempSync(join(tmpdir(), "shrike-models-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-models-"));
   try {
     const store = new VoiceModelStore(dir, () => {}, () => assert.fail("no reload for a bad file"), spec(srv.base, "0".repeat(64)).slice(0, 1));
     await store.download();
@@ -107,7 +107,7 @@ test("models: a checksum mismatch deletes the file and fails in plain words; not
 
 test("models: a server that ignores Range starts the file over instead of corrupting it", async () => {
   const srv = await files({ noRange: true });
-  const dir = mkdtempSync(join(tmpdir(), "shrike-models-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-models-"));
   try {
     const store = new VoiceModelStore(dir, () => {}, () => {}, spec(srv.base).slice(0, 1));
     mkdirSync(join(dir, "vad"), { recursive: true });
@@ -163,7 +163,7 @@ test("helper: the real TraceonVoice binary in --fake mode speaks the protocol ov
 // ---------- reliability: a planner model that won't load ----------
 
 test("planner: a model that won't load says broken once, isn't reloaded every turn, and is tried again after a new download", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-planner-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-planner-"));
   const model = join(dir, PLANNER_MODEL.file);
   const fd = openSync(model, "w");
   ftruncateSync(fd, PLANNER_MODEL.bytes); // sparse: right size, not a model
@@ -227,7 +227,7 @@ test("planner: a model that won't load says broken once, isn't reloaded every tu
 
 /** A stand-in TraceonVoice that says hello, notes each launch in `log`, and exits when a turn starts (a crash mid-session). */
 function fakeHelperDir(): { dir: string; log: string } {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-voice-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-voice-"));
   const log = join(dir, "launches");
   const bin = join(dir, "build/TraceonVoice.app/Contents/MacOS");
   mkdirSync(bin, { recursive: true });
@@ -250,7 +250,7 @@ const launches = (log: string) => (existsSync(log) ? readFileSync(log, "utf8").l
 const settle = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 
 test("helper: missing from this copy of TRACEON fails in plain words, and stop or hands off never tries to start it", macOnly, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-voice-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-voice-"));
   const events: VoiceEvent[] = [];
   const h = new VoiceHelper({ nativeDir: dir, emit: (e) => events.push(e) });
   try {

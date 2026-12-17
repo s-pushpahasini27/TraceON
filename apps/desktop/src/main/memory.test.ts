@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { addMemory, formatMemory, loadMemory, memoryPath, parseMemory, removeMemory } from "./memory.ts";
 
 test("memory.md round trip: format, parse back, hand-written lines too", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-mem-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-mem-"));
   assert.deepEqual(await loadMemory(root), []);
 
   const a = await addMemory(root, { text: "  userId must be a   number ", file: "server/todos.controller.ts", line: 18, by: "agent" });
@@ -40,10 +40,10 @@ test("memory.md round trip: format, parse back, hand-written lines too", async (
 });
 
 test("adding and removing notes keeps a person's headings, prose and own bullets", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-mem-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-mem-"));
   const mine = "# Team notes\n\nWritten by the team, read by the agent.\n\n## Server\n\n* Prices are in cents\n- The API runs on 3001\n\nAsk before deleting anything below.\n";
   const { mkdirSync } = await import("node:fs");
-  mkdirSync(join(root, ".shrike"));
+  mkdirSync(join(root, ".traceon"));
   writeFileSync(memoryPath(root), mine);
   const added = await addMemory(root, { text: "insertTodo needs a userId", file: "server/db.ts", line: 33, by: "agent" });
   const md = readFileSync(memoryPath(root), "utf8");

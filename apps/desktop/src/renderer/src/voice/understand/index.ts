@@ -1,4 +1,4 @@
-import type { VoiceChip } from "@shrike/schema";
+import type { VoiceChip } from "@traceon/schema";
 import type { LiveContext } from "../../actions/registry.ts";
 import { checkPlan, plannerContext, plannerSchema, PLANNER_PREFIX, type Checked } from "./plan.ts";
 import { nearest, parse, type Step } from "./parse.ts";

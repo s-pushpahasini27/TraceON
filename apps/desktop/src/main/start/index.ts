@@ -1,10 +1,10 @@
 import { app } from "electron";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { ShrikeEvents, StartCategory, StartPlan, StartSettings } from "@shrike/schema";
-import { detectBrains } from "@shrike/agent";
-import { startMcpServer, type StartHost } from "@shrike/mcp-server";
-import { setupFiles } from "@shrike/scanner";
+import type { TraceonEvents, StartCategory, StartPlan, StartSettings } from "@traceon/schema";
+import { detectBrains } from "@traceon/agent";
+import { startMcpServer, type StartHost } from "@traceon/mcp-server";
+import { setupFiles } from "@traceon/scanner";
 import { appView, beforeProjectSwitch, getServerUrl, host, requireProject, runner, store } from "../host.ts";
 import { startIngest, type Ingest } from "../ingest.ts";
 import { inspector } from "../inspector.ts";
@@ -20,7 +20,7 @@ import { checkTools } from "./tools.ts";
 
 // R: Run is Claude-driven from the first click. ipc.ts registers getStartPlan / startApp / stopApp / answerStart.
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 
 let emit: Emit = () => {};
 let session: StartSession | undefined;

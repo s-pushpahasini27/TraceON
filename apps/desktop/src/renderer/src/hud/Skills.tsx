@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, History, ListChecks, Pencil, Play, Search, X } from "lucide-react";
-import type { Skill } from "@shrike/schema";
+import type { Skill } from "@traceon/schema";
 import { cx, IconButton, Kbd } from "../components/ui.tsx";
 import { useAgent } from "../stores/agent.ts";
 import { checklist, filterSkills, improvedAgo, sourceLabel, useSkills, useSkillsBridge } from "../stores/skills.ts";
@@ -27,11 +27,11 @@ export function SkillsOverlay() {
 const SOURCES = [
   { id: "all", word: "All" },
   { id: "project", word: "This project" },
-  { id: "shrike", word: "TRACEON" },
+  { id: "traceon", word: "TRACEON" },
   { id: "claude", word: "From Claude Code" },
 ] as const;
 type SourceId = (typeof SOURCES)[number]["id"];
-const inSource = (s: Skill, f: SourceId) => f === "all" || (f === "shrike" ? s.source !== "project" && s.source !== "claude" : s.source === f);
+const inSource = (s: Skill, f: SourceId) => f === "all" || (f === "traceon" ? s.source !== "project" && s.source !== "claude" : s.source === f);
 
 /** S1: a summoned sheet (K). Your own skills first (this project, yours, Claude Code's), TRACEON's built-in ones last. Esc closes (commands.ts). */
 export function SkillShelf({ open, onClose }: { open: boolean; onClose(): void }) {

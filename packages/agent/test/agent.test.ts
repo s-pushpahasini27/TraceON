@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AgentStep, Finding } from "@shrike/schema";
+import type { AgentStep, Finding } from "@traceon/schema";
 import { buildSystemPrompt, claudeArgs, createStreamParser, effortFor, fillTemplate, goalWithOptions, PLAN_FIRST, startAgentRun, type UsageInput } from "../src/index.ts";
 import { runClaudeCode } from "../src/claude-code.ts";
 import type { StepInput } from "../src/steps.ts";
@@ -24,10 +24,10 @@ function parseAll(text: string, chunk = 7) {
 }
 
 test("parses a real Claude Code stream-json run, split across odd chunk boundaries", async () => {
-  // Recorded from `claude -p ... --output-format stream-json --verbose --tools "" --allowedTools mcp__shrike` v2.1.280.
+  // Recorded from `claude -p ... --output-format stream-json --verbose --tools "" --allowedTools mcp__traceon` v2.1.280.
   const text = await fixture("claude-stream.jsonl");
   const init = JSON.parse(text.split("\n").find((l) => l.includes('"subtype":"init"'))!);
-  assert.deepEqual(init.tools, ["mcp__shrike__get_action"]); // --tools "" leaves only MCP tools
+  assert.deepEqual(init.tools, ["mcp__traceon__get_action"]); // --tools "" leaves only MCP tools
 
   for (const chunk of [1, 7, 4096]) {
     const { steps, state } = parseAll(text, chunk);
@@ -64,12 +64,12 @@ test("maps findings, patches, action ids and friendly tool text", () => {
   const lines = [
     "not json at all",
     JSON.stringify({ type: "assistant", message: { content: [
-      { type: "tool_use", id: "t1", name: "mcp__shrike__app_click", input: { name: "Add Todo" } },
-      { type: "tool_use", id: "t2", name: "mcp__shrike__read_file", input: { path: "server/todos.controller.ts" } },
-      { type: "tool_use", id: "t3", name: "mcp__shrike__send_request", input: { method: "post", url: "/api/todos" } },
-      { type: "tool_use", id: "t4", name: "mcp__shrike__run_scenario", input: { steps: [] } },
-      { type: "tool_use", id: "t5", name: "mcp__shrike__propose_patch", input: {} },
-      { type: "tool_use", id: "t6", name: "mcp__shrike__report_findings", input: { findings, summary: "Wrong field name." } },
+      { type: "tool_use", id: "t1", name: "mcp__traceon__app_click", input: { name: "Add Todo" } },
+      { type: "tool_use", id: "t2", name: "mcp__traceon__read_file", input: { path: "server/todos.controller.ts" } },
+      { type: "tool_use", id: "t3", name: "mcp__traceon__send_request", input: { method: "post", url: "/api/todos" } },
+      { type: "tool_use", id: "t4", name: "mcp__traceon__run_scenario", input: { steps: [] } },
+      { type: "tool_use", id: "t5", name: "mcp__traceon__propose_patch", input: {} },
+      { type: "tool_use", id: "t6", name: "mcp__traceon__report_findings", input: { findings, summary: "Wrong field name." } },
       { type: "thinking", thinking: "hidden" },
     ] } }),
     JSON.stringify({ type: "user", message: { content: [
@@ -113,8 +113,8 @@ test("claude args match the contract", () => {
   const args = claudeArgs("why?", { url: "http://127.0.0.1:1/mcp", token: "t" }, "SYS");
   assert.deepEqual(args, [
     "-p", "why?", "--output-format", "stream-json", "--verbose",
-    "--mcp-config", '{"mcpServers":{"shrike":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t","x-shrike-internal":"1"}}}}',
-    "--strict-mcp-config", "--tools", "", "--allowedTools", "mcp__shrike", "--append-system-prompt-file", "SYS",
+    "--mcp-config", '{"mcpServers":{"traceon":{"type":"http","url":"http://127.0.0.1:1/mcp","headers":{"Authorization":"Bearer t","x-traceon-internal":"1"}}}}',
+    "--strict-mcp-config", "--tools", "", "--allowedTools", "mcp__traceon", "--append-system-prompt-file", "SYS",
   ]);
   assert.deepEqual(claudeArgs("fix it", { url: "u", token: "t" }, "S", "sess-1").slice(0, 4), ["--resume", "sess-1", "-p", "fix it"]);
   assert.deepEqual(claudeArgs("x", { url: "u", token: "t" }, "S", undefined, "xhigh").slice(-2), ["--effort", "xhigh"]);
@@ -144,10 +144,10 @@ test("usage and session id from a real stream: per message, then the result's to
 
 test("plan, load_skill and remember become narration steps, not probe steps", () => {
   const line = JSON.stringify({ type: "assistant", message: { content: [
-    { type: "tool_use", id: "a", name: "mcp__shrike__plan", input: { checks: ["check what the page sent", " check what the server saved "], stationLabels: ["createTodo()"] } },
-    { type: "tool_use", id: "b", name: "mcp__shrike__load_skill", input: { skill: "Bad-Value" } },
-    { type: "tool_use", id: "c", name: "mcp__shrike__remember", input: { text: "userId must be a number", file: "server/todos.controller.ts", line: 18 } },
-    { type: "tool_use", id: "d", name: "mcp__shrike__propose_skill_update", input: { skillId: "bad-value", reason: "Check the port first", after: "1. x" } },
+    { type: "tool_use", id: "a", name: "mcp__traceon__plan", input: { checks: ["check what the page sent", " check what the server saved "], stationLabels: ["createTodo()"] } },
+    { type: "tool_use", id: "b", name: "mcp__traceon__load_skill", input: { skill: "Bad-Value" } },
+    { type: "tool_use", id: "c", name: "mcp__traceon__remember", input: { text: "userId must be a number", file: "server/todos.controller.ts", line: 18 } },
+    { type: "tool_use", id: "d", name: "mcp__traceon__propose_skill_update", input: { skillId: "bad-value", reason: "Check the port first", after: "1. x" } },
   ] } });
   const { steps } = parseAll(line + "\n");
   assert.deepEqual(steps.map((s) => [s.kind, s.tool, s.text]), [
@@ -239,7 +239,7 @@ test("reliability: every way a Claude Code run can go wrong ends in one plain er
   assert.deepEqual(quiet.steps.map((s) => s.kind), ["message", "error"]);
   assert.match(quiet.steps[0]!.text, /No word from Claude Code/);
   assert.match(quiet.steps[1]!.text, /stopped answering/);
-  const busyTool = JSON.stringify({ type: "assistant", message: { id: "m1", content: [{ type: "tool_use", id: "t1", name: "mcp__shrike__run_scenario", input: {} }] } });
+  const busyTool = JSON.stringify({ type: "assistant", message: { id: "m1", content: [{ type: "tool_use", id: "t1", name: "mcp__traceon__run_scenario", input: {} }] } });
   // A tool call open (an approval card waiting on lunch): never a note, never stopped.
   const steps: StepInput[] = [];
   const r = runClaudeCode({ bin: fixtureBin, args: ["-e", `console.log(${JSON.stringify(busyTool)}); setTimeout(() => {}, 30000)`], cwd: os.tmpdir(), emit: (s) => steps.push(s), onExit: () => {}, silence: { noteMs: 1000, stopMs: 1500 } });
@@ -249,7 +249,7 @@ test("reliability: every way a Claude Code run can go wrong ends in one plain er
 });
 
 test("stop() kills the process", async () => {
-  const stopDir = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-stop-"));
+  const stopDir = await fs.mkdtemp(path.join(os.tmpdir(), "traceon-stop-"));
   made.push(stopDir);
   const ready = path.join(stopDir, "ready");
   const script = `process.on("SIGTERM", () => {}); require("fs").writeFileSync(${JSON.stringify(ready)}, ""); setTimeout(() => {}, 30000)`;

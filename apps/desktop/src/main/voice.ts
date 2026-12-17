@@ -6,7 +6,7 @@ import { createServer, type Server, type Socket } from "node:net";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import type { VoiceCommand, VoiceEvent, VoiceModel, VoiceModelId, VoiceModels } from "@shrike/schema";
+import type { VoiceCommand, VoiceEvent, VoiceModel, VoiceModelId, VoiceModels } from "@traceon/schema";
 import { PLANNER_MODEL } from "./voice-planner-model.ts";
 
 // V1: talks to TraceonVoice.app (native/voice): mic, VAD and Nemotron ASR in its own bundle so the mic prompt names it.
@@ -70,7 +70,7 @@ export class VoiceHelper {
     await new Promise<void>((ok, fail) => (server.listening ? ok() : server.once("error", fail).listen(0, "127.0.0.1", () => ok())));
     const port = (server.address() as { port: number }).port;
     const got = new Promise<Socket>((ok, fail) => {
-      const timer = setTimeout(() => fail(new Error("Voice didn't start. Try again, or rebuild it with pnpm --filter @shrike/desktop voice:build.")), HELLO_MS);
+      const timer = setTimeout(() => fail(new Error("Voice didn't start. Try again, or rebuild it with pnpm --filter @traceon/desktop voice:build.")), HELLO_MS);
       server.on("connection", (s) => {
         let buf = "";
         let trusted = false;

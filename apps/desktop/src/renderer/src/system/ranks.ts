@@ -1,5 +1,5 @@
-import type { SkillRank } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { SkillRank } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 
 // SL4 levels and ranks. Pure: main/skills.ts and the renderer both use it.
 //   Level       = the skill's version (v1 = Lv.1). Every kept improvement is a level.

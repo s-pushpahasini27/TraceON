@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import type { OptionsAnswer, OptionsAsk, OptionsReply, OptionsSession } from "@shrike/schema";
-import { optionsReplyText } from "@shrike/mcp-server";
+import type { OptionsAnswer, OptionsAsk, OptionsReply, OptionsSession } from "@traceon/schema";
+import { optionsReplyText } from "@traceon/mcp-server";
 import { addRound, answerProblem, MAX_OPTIONS, roundFor } from "../renderer/src/options/logic.ts";
 
 // M: options and mockups. ask_options blocks here until the user answers a card; the answer goes back to that same call and

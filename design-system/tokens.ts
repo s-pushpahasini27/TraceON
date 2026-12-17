@@ -158,7 +158,7 @@ export const mcpGlyph = {
 export const mcp = {
   tone: "teal", // MCP6: a call to one of the user's own servers (TRACEON's own tools stay violet)
   dot: 7, // MCP2 status dot: ok, fail, slow pulsing while checking, inkFaint not checked or off
-  source: { "claude-user": "amber", "claude-project": "amber", "claude-local": "amber", "shrike-personal": "ink", "shrike-project": "cyan" }, // MCP2 source tag borders, like S1/S2
+  source: { "claude-user": "amber", "claude-project": "amber", "claude-local": "amber", "traceon-personal": "ink", "traceon-project": "cyan" }, // MCP2 source tag borders, like S1/S2
 } as const satisfies { tone: keyof typeof color; dot: number; source: Record<string, keyof typeof color> };
 
 // Syntax colours for code (file view, dive card, panes). Abyss values; themes override them below.

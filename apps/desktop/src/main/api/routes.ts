@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { z } from "zod";
-import type { ApiRequest, JsonSchema, Route, RouteDoc, RouteGuess, RouteParam, RouteResponse } from "@shrike/schema";
-import { redactText } from "@shrike/redact";
+import type { ApiRequest, JsonSchema, Route, RouteDoc, RouteGuess, RouteParam, RouteResponse } from "@traceon/schema";
+import { redactText } from "@traceon/redact";
 import { blankRequest } from "./collections.ts";
 import { colonPath, pathParamsOf } from "./import.ts";
 import { skeleton } from "../../renderer/src/api/routes.ts";
@@ -19,7 +19,7 @@ const json = (v: unknown) => JSON.stringify(v, null, 2);
 // ---- discovery ----
 
 export const SPEC_FILE = /^(?:openapi|swagger)\.(?:json|ya?ml)$|\.openapi\.(?:json|ya?ml)$/i;
-const SKIP = new Set(["node_modules", ".git", ".venv", "venv", "dist", "build", "out", ".next", "__pycache__", ".shrike", ".claude", "coverage", "target", "vendor"]);
+const SKIP = new Set(["node_modules", ".git", ".venv", "venv", "dist", "build", "out", ".next", "__pycache__", ".traceon", ".claude", "coverage", "target", "vendor"]);
 
 /** Spec files in the repo, shallowest first (three folders deep at most). */
 export function findSpecFiles(root: string, depth = 3): string[] {
@@ -60,7 +60,7 @@ export async function fetchSpec(base: string | undefined, f: typeof fetch = fetc
   for (const p of SPEC_PATHS) {
     const url = `${origin.origin}${p}`;
     try {
-      const res = await f(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "error", headers: { accept: "application/json", "x-shrike-internal": "1" } }); // TRACEON's own look, kept off the Thread
+      const res = await f(url, { signal: AbortSignal.timeout(timeoutMs), redirect: "error", headers: { accept: "application/json", "x-traceon-internal": "1" } }); // TRACEON's own look, kept off the Thread
       if (!res.ok) continue;
       const text = await res.text();
       if (text.length > 5 * 1024 * 1024) continue;

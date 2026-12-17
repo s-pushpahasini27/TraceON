@@ -6,7 +6,7 @@ import { closeSync, ftruncateSync, mkdirSync, mkdtempSync, openSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ElectronApplication, Page } from "playwright";
-import type { VoiceCommand, VoiceEvent } from "@shrike/schema";
+import type { VoiceCommand, VoiceEvent } from "@traceon/schema";
 import { PLANNER_MODEL } from "../src/main/voice-planner-model.ts";
 import { fixtureCopy, launch, openFolder, shot as snap, sleep, waitFor } from "./helpers.ts";
 
@@ -17,9 +17,9 @@ async function fakeHelper(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ ipcMain, BrowserWindow }) => {
     const g = globalThis as Main;
     g.__cmds = [];
-    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("shrike:event:voice:event", e);
-    ipcMain.removeHandler("shrike:voiceSend");
-    ipcMain.handle("shrike:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
+    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("traceon:event:voice:event", e);
+    ipcMain.removeHandler("traceon:voiceSend");
+    ipcMain.handle("traceon:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
   });
 }
 
@@ -53,14 +53,14 @@ async function handsOn(app: ElectronApplication, win: Page): Promise<void> {
 }
 
 test("voice failures: a broken planner model, a helper that dies, a denied mic; voice says why and the app carries on", { timeout: 180_000, skip: process.platform !== "darwin" ? "voice is macOS only" : false }, async () => {
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   mkdirSync(join(userData, "models"), { recursive: true });
   const fd = openSync(join(userData, "models", PLANNER_MODEL.file), "w"); // right size and magic, zeros after: the real worker's node-llama-cpp rejects it
   writeSync(fd, "GGUF");
   ftruncateSync(fd, PLANNER_MODEL.bytes);
   closeSync(fd);
   const proj = fixtureCopy("todo-app", { git: true });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj }, userData);
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj }, userData);
   const fails: string[] = []; // every case runs, then all failures are reported together
   const check = (ok: boolean, what: string) => void (ok || fails.push(what));
   try {

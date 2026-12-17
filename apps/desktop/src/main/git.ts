@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
-import type { AgentOptions, AgentRunInfo, BrainId, Flow, GitState, PullRequest } from "@shrike/schema";
+import type { AgentOptions, AgentRunInfo, BrainId, Flow, GitState, PullRequest } from "@traceon/schema";
 import * as hub from "./github.ts";
 import type { Exec, Gh, PrDetail } from "./github.ts";
 import { resolveRecipe } from "./recipes.ts";
@@ -17,7 +17,7 @@ let loginPathP: Promise<string | undefined> | undefined;
 function loginPath(): Promise<string | undefined> {
   return (loginPathP ??= new Promise((done) => {
     if (!loginPathNeeded()) return done(undefined);
-    execFile(defaultShell(), ["-lc", 'printf "__SHRIKE__%s" "$PATH"'], { timeout: 5000 }, (err, out) => done(err ? undefined : out.split("__SHRIKE__").pop()?.trim() || undefined));
+    execFile(defaultShell(), ["-lc", 'printf "__TRACEON__%s" "$PATH"'], { timeout: 5000 }, (err, out) => done(err ? undefined : out.split("__TRACEON__").pop()?.trim() || undefined));
   }));
 }
 
@@ -134,7 +134,7 @@ async function markersLeft(cwd: string, files: string[]): Promise<string[]> {
 
 export function branchName(title: string): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-+$/, "");
-  return `fix/${slug || "shrike"}`;
+  return `fix/${slug || "traceon"}`;
 }
 
 async function freeBranch(cwd: string, name: string): Promise<string> {
@@ -226,7 +226,7 @@ export interface GitDeps {
   approve(title: string, reason: string): Promise<boolean>;
   startAgent(goal: string, opts: AgentOptions, brain?: BrainId): Promise<AgentRunInfo>; // brain: the action recipe's agent (S8)
   issue(actionId: string): Promise<string | undefined>; // the issue markdown (O6) for a trip
-  shrikeFiles(): string[]; // files changed by TRACEON-applied patches that are still applied (checkpoints)
+  traceonFiles(): string[]; // files changed by TRACEON-applied patches that are still applied (checkpoints)
   lastFix(): string | undefined; // the newest applied checkpoint's label
   flows(): Promise<Pick<Flow, "id" | "name" | "lastRun">[]>;
   runFlow(id: string): Promise<{ ok: boolean }>;
@@ -343,7 +343,7 @@ export function createGit(deps: GitDeps) {
     const changed = new Set(s.changed.map((c) => c.path));
     const unknown = opts.files?.filter((f) => !changed.has(f)) ?? [];
     if (unknown.length) throw new Error(`${unknown.join(", ")} ${unknown.length === 1 ? "has" : "have"} no changes to ship.`);
-    const files = opts.files?.length ? opts.files : deps.shrikeFiles().filter((f) => changed.has(f));
+    const files = opts.files?.length ? opts.files : deps.traceonFiles().filter((f) => changed.has(f));
     const committed = !files.length && !opts.files?.length && s.branch && s.branch !== s.base ? (s.onBranch ?? 0) : 0; // already committed (the Changes dock): push and open the PR
     if (!files.length && !committed) throw new Error("There are no changes from TRACEON's fixes to ship. Pick the files to include.");
 

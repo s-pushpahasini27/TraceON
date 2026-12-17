@@ -9,7 +9,7 @@ A Python backend with no web page: a small FastAPI orders API on SQLite (`.data/
 | `GET /products` | The products. |
 | `GET /health` | Readiness check. |
 
-`reorder.py` is a cron-style job: every `REORDER_EVERY` seconds (default 60) it re-places each cafe's standing order. Under TRACEON, add it in Setup as a second process, `SHRIKE_CALLER=cron .venv/bin/python reorder.py`, so its trips start in a CRON lane. Plain curl calls show up as CURL trips.
+`reorder.py` is a cron-style job: every `REORDER_EVERY` seconds (default 60) it re-places each cafe's standing order. Under TRACEON, add it in Setup as a second process, `TRACEON_CALLER=cron .venv/bin/python reorder.py`, so its trips start in a CRON lane. Plain curl calls show up as CURL trips.
 
 ## Install
 
@@ -21,7 +21,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Then open `fixtures/py-api-only` in TRACEON and press Run. It runs `.venv/bin/uvicorn main:app --port 4410` (`.shrike/config.json`).
+Then open `fixtures/py-api-only` in TRACEON and press Run. It runs `.venv/bin/uvicorn main:app --port 4410` (`.traceon/config.json`).
 
 ## Planted bug
 

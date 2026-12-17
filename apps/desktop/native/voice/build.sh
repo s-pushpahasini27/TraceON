@@ -23,7 +23,7 @@ cp $rel/TraceonVoice $tmp/Contents/MacOS/
 ln $rel/mlx.metallib $tmp/Contents/MacOS/mlx.metallib # hard link: 100MB of kernels, once on disk
 # ponytail: ad-hoc signed with an identifier-only requirement so a rebuild keeps the mic grant; a real Developer ID cert is the upgrade.
 codesign -s - -f $tmp/Contents/MacOS/mlx.metallib 2>/dev/null
-codesign -s - -f -i dev.shrike.voice -r='designated => identifier "dev.shrike.voice"' $tmp 2>/dev/null
+codesign -s - -f -i dev.traceon.voice -r='designated => identifier "dev.traceon.voice"' $tmp 2>/dev/null
 rm -rf $app
 mv $tmp $app
 echo "built $(pwd)/$app"

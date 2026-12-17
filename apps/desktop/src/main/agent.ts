@@ -7,7 +7,7 @@ import { app } from "electron";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import type { AgentOptions, AgentRunInfo, AgentStep, BrainId, BrainInfo, ConnectInfo, Finding, ShrikeEvents, Skill } from "@shrike/schema";
+import type { AgentOptions, AgentRunInfo, AgentStep, BrainId, BrainInfo, ConnectInfo, Finding, TraceonEvents, Skill } from "@traceon/schema";
 import {
   ASIDE_RULE,
   bindHost,
@@ -26,10 +26,10 @@ import {
   startAgentRun,
   type BrainMessage,
   type WorktreeApi,
-} from "@shrike/agent";
-import { formatActionTree } from "@shrike/correlator";
-import { redactText } from "@shrike/redact";
-import { listSkills as readSkillList, startMcpServer } from "@shrike/mcp-server";
+} from "@traceon/agent";
+import { formatActionTree } from "@traceon/correlator";
+import { redactText } from "@traceon/redact";
+import { listSkills as readSkillList, startMcpServer } from "@traceon/mcp-server";
 import { addCommand, configCommand, denySettings, readSaved, saveConfig } from "./connect.ts";
 import { getMemory, getProject, host, rejectWithFeedback, requireProject, runner, store } from "./host.ts";
 import { noteAgentStep } from "./issue.ts";
@@ -44,7 +44,7 @@ import { readJson } from "./state-file.ts";
 import * as wt from "./worktrees.ts";
 import { listAll as allSkills, noteSkillStep, skillHost } from "./skills.ts"; // skills: S1–S5
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 
 const skillsDir = join(paths.promptsDir, "../skills");
 let mcp: ReturnType<typeof startMcpServer> | undefined;
@@ -145,7 +145,7 @@ async function worktreeTarget(name: string): Promise<{ cwd: string; mcp: { url: 
 export interface RunExtras {
   resume?: string;
   opts?: AgentOptions;
-  quiet?: { onStep(step: AgentStep): void; onEnd(status: AgentRunInfo["status"]): void; onUsage?(u: ShrikeEvents["agent:usage"]): void }; // review runs: kept off the agent panel
+  quiet?: { onStep(step: AgentStep): void; onEnd(status: AgentRunInfo["status"]): void; onUsage?(u: TraceonEvents["agent:usage"]): void }; // review runs: kept off the agent panel
   // C: conversation branches
   fork?: boolean;
   history?: BrainMessage[];

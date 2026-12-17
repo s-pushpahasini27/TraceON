@@ -1,8 +1,9 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { hasLocalSource, isInternalSourcePath, EXTERNAL_SOURCE_MESSAGE } from "../../../../packages/schema/src/source-visibility.ts";
 import { ipcMain, type BrowserWindow } from "electron";
 import { nativeTheme } from "electron"; // themes: Z window chrome
 import { z } from "zod";
-import type { ShrikeApi, ShrikeEvents } from "@shrike/schema";
+import type { TraceonApi, TraceonEvents } from "@traceon/schema";
 import { detectBrains, startAgent, stopAgent } from "./agent.ts";
 import * as files from "./files.ts";
 import { MAX_HAR_BYTES, parseHar } from "./har.ts"; // #66: HAR import
@@ -24,7 +25,7 @@ import { pickFolder } from "./project.ts";
 import { openInEditor, saveClip, saveResponseBody } from "./system.ts";
 // power (O1 point mode, O6 issue card, O13 images)
 import { readFile as readBytes, stat as statPath } from "node:fs/promises";
-import type { PointPick, PrView } from "@shrike/schema";
+import type { PointPick, PrView } from "@traceon/schema";
 import { exportIssue, showInFolder } from "./issue.ts";
 // agent (A4 skills, A5 memory, A6 checkpoints, A11 watched-by, A13 diff comments)
 import * as agentExtras from "./agent.ts";
@@ -36,8 +37,8 @@ import { liveProjectRoot, liveUrlFrom, saveConfig, saveProcesses } from "./proje
 import { app as flowsApp, safeStorage, webContents } from "electron";
 import { homedir as flowsHome } from "node:os";
 import { join as flowsJoin } from "node:path";
-import type { AgentRunInfo, AgentStep } from "@shrike/schema";
-import { readMyMcpServers } from "@shrike/agent";
+import type { AgentRunInfo, AgentStep } from "@traceon/schema";
+import { readMyMcpServers } from "@traceon/agent";
 import { Flows } from "./flows.ts";
 import { notify as flowsNotify } from "./notify.ts";
 import { lastSession, SessionSync } from "./sessions.ts";
@@ -60,7 +61,7 @@ import { createGit, realGh, type GitService } from "./git.ts";
 // pr-ci: PR1–PR8 the pull request and CI panel
 import { createPrPanel } from "./pr.ts";
 import { exec as prExec } from "./git.ts";
-import { redactText } from "@shrike/redact";
+import { redactText } from "@traceon/redact";
 import { shell as prShell } from "electron";
 import { listFlows as readFlows } from "./flows.ts"; // also used by the sdlc block
 // scm: SC1–SC7 the Changes dock
@@ -91,7 +92,7 @@ import * as start from "./start/index.ts";
 // chains (P1 up next, P2 schedules, P3 conditional chains, P4 chains are skills)
 import { createHash as chainsHash } from "node:crypto";
 import { mkdir as chainsMkdir, writeFile as chainsWrite } from "node:fs/promises";
-import type { BrainId, ChainDef } from "@shrike/schema";
+import type { BrainId, ChainDef } from "@traceon/schema";
 import { createChains, critiqueAsk, type Chains } from "./chains.ts";
 import { chainFromSkill, chainSkillText, parseScore, slug as chainSlug } from "../renderer/src/chains/logic.ts";
 import { getPatch as chainsPatch } from "./patches.ts";
@@ -104,7 +105,7 @@ import { createReviewLessons } from "./review-lessons.ts";
 import { XP_TABLE as lessonXp } from "../renderer/src/progress/xp.ts";
 // quests (QB1–QB9 quest board, L8–L15 build rail)
 import { createQuests, readQuests, type Quests } from "./quests.ts";
-import type { Quest } from "@shrike/schema";
+import type { Quest } from "@traceon/schema";
 // ci-lessons: CI1–CI8 the pipeline map, the CI lessons skill, pre-flight
 import { createCiLessons, type CiLessons } from "./ci-lessons.ts";
 let ciSvc: CiLessons | undefined;
@@ -112,7 +113,7 @@ let questsSvc: Quests | undefined;
 // mcp: the tools hub (MCP1 to MCP8)
 import { killTree as mcpKill, spawnShell as mcpSpawn } from "./platform.ts";
 import { readFile as mcpRead } from "node:fs/promises";
-import { checkMcpServer, loginPath as mcpLoginPath } from "@shrike/agent";
+import { checkMcpServer, loginPath as mcpLoginPath } from "@traceon/agent";
 import { createMcpHub, mcpServerOfStep, serverName as mcpName, type AddPlan } from "./mcp.ts";
 import { judge as mcpJudge } from "./start/policy.ts";
 import { XP_TABLE as mcpXp } from "../renderer/src/progress/xp.ts";
@@ -123,7 +124,7 @@ import { codeLangZ, envZ, idZ, importKindZ, relZ, requestZ, routeGuessZ, routeRe
 let mcpObserve: ((step: AgentStep) => void) | undefined;
 let mcpHub: ReturnType<typeof createMcpHub> | undefined;
 
-type Methods = Omit<ShrikeApi, "on" | "platform">;
+type Methods = Omit<TraceonApi, "on" | "platform">;
 
 const str = z.string().min(1).max(4096);
 const none = z.tuple([]);
@@ -147,9 +148,9 @@ const APP_WINDOW_CALLS = new Set<string>(["reloadApp", "startPointMode", "cancel
 const APP_WINDOW_EVENTS = new Set<string>(["run:status", "point:picked", "point:cancelled"]);
 
 export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWindowCtl = { get: () => undefined, open() {}, close() {} }): void {
-  const emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => {
+  const emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => {
     for (const w of [win(), APP_WINDOW_EVENTS.has(channel) ? appWin.get() : undefined])
-      if (w && !w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send(`shrike:event:${channel}`, payload);
+      if (w && !w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send(`traceon:event:${channel}`, payload);
     if (channel !== "sdlc:update") sdlc.observe(channel, payload); // sdlc: the rail reads every event
     if (channel === "agent:status" || channel === "agent:step" || channel === "agent:usage") xray.observe(channel, payload); // xray: X5
     if (channel === "file:changed" || channel === "checkpoint:update" || channel === "project:opened") gitSvc?.poke(); // git: G* state follows file changes and project opens (rail L6)
@@ -165,7 +166,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   setSender(emit);
 
   const handle = <K extends keyof Methods>(name: K, schema: z.ZodTypeAny, fn: (...args: Parameters<Methods[K]>) => ReturnType<Methods[K]> | Awaited<ReturnType<Methods[K]>>) => {
-    ipcMain.handle(`shrike:${name}`, async (e, ...args: unknown[]) => {
+    ipcMain.handle(`traceon:${name}`, async (e, ...args: unknown[]) => {
       const w = win();
       const fromAppWindow = APP_WINDOW_CALLS.has(name) && e.sender.id === appWin.get()?.webContents.id;
       if (!w || (e.sender.id !== w.webContents.id && !fromAppWindow)) throw new Error("Not allowed.");
@@ -320,13 +321,13 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
     drive: { ...hostExtras.host, sendRequest: (req) => sendRequest(req, "explorer") },
     page: {
       url: () => appView.currentUrl(),
-      record: async (on) => void (await guest()?.executeJavaScript(`window.__shrike?.record(${on === true})`)),
+      record: async (on) => void (await guest()?.executeJavaScript(`window.__traceon?.record(${on === true})`)),
       // ponytail: listens to the app page open when recording starts; a page that is replaced mid-recording stops reporting.
       listen: (cb) => {
         const g = guest();
         if (!g) return () => {};
         const l = (_e: unknown, method: string, params: { name?: string; payload?: unknown }) => {
-          if (method !== "Runtime.bindingCalled" || params?.name !== "__shrikeEmit") return;
+          if (method !== "Runtime.bindingCalled" || params?.name !== "__traceonEmit") return;
           try {
             cb(JSON.parse(String(params.payload)));
           } catch {}
@@ -395,7 +396,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
       let summary = "";
       let end: (s: AgentRunInfo["status"]) => void = () => {};
       const ended = new Promise<AgentRunInfo["status"]>((r) => (end = r));
-      const tap = <K extends keyof ShrikeEvents>(ch: K, p: ShrikeEvents[K]) => {
+      const tap = <K extends keyof TraceonEvents>(ch: K, p: TraceonEvents[K]) => {
         emit(ch, p);
         const step = ch === "agent:step" ? (p as AgentStep) : undefined;
         if (step?.kind === "done") summary = step.summary || step.detail || summary;
@@ -415,7 +416,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
     () => ({
       builtin: skillsJoin(paths.repo, "prompts/skills"),
       project: getProject()?.root,
-      personal: skillsJoin(homedir(), ".shrike/skills"),
+      personal: metadataPath(homedir(), "skills"),
       claude: skillsJoin(homedir(), ".claude/skills"), // read-only: nothing here writes to it
       state: electronApp.getPath("userData"),
     }),
@@ -489,7 +490,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
     return r && { ok: r.ok, summary: r.summary };
   });
   handle("listCommands", none, async () => {
-    const dir = joinPath(requireProject().root, ".shrike", "commands");
+    const dir = metadataPath(requireProject().root, "commands");
     const names = (await readdir(dir).catch(() => [] as string[])).filter((f) => /^[\w.-]{1,60}\.md$/.test(f)).sort();
     const out = await Promise.all(names.map(async (f) => ({ name: f.slice(0, -3), prompt: (await readText(joinPath(dir, f), "utf8").catch(() => "")).replace(/^---\n[\s\S]*?\n---\n/, "").trim().slice(0, 4000) })));
     return out.filter((c) => c.prompt);
@@ -514,7 +515,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
       if (!view) return undefined;
       return (await exportIssue({ root: p.root, project: p.name, view, actions: store.listActions(), appUrl: p.appUrl, readFile: (rel) => files.readFile(p.root, rel) })).markdown;
     },
-    shrikeFiles: () => [...new Set(applied().flatMap((c) => c.files))],
+    traceonFiles: () => [...new Set(applied().flatMap((c) => c.files))],
     lastFix: () => applied().at(-1)?.label,
     flows: () => flowsCtl.list(),
     runFlow: (id) => flowsCtl.run(id), // G3 then L4: the saved flows re-run after conflicts are fixed
@@ -725,7 +726,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   // ---- voice: V1 hearing (TraceonVoice.app: VAD, Nemotron ASR), V7 the models it loads ----
   const voiceTestArgs = () => {
     try {
-      const v: unknown = JSON.parse(process.env.SHRIKE_VOICE_ARGS ?? "null"); // e2e only: ["--fake", "show logs"] or ["--wav", "a.wav"]
+      const v: unknown = JSON.parse(process.env.TRACEON_VOICE_ARGS ?? "null"); // e2e only: ["--fake", "show logs"] or ["--wav", "a.wav"]
       return Array.isArray(v) && v.every((x) => typeof x === "string") ? v : undefined;
     } catch {
       return undefined;
@@ -893,7 +894,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
   handle("startChain", z.tuple([chainDef]), (d) => chains.startChain(d));
   handle("stopChain", none, () => chains.stopChain());
   handle("saveChain", z.tuple([chainDef, z.enum(["project", "personal"])]), async (d, scope) => {
-    const dir = scope === "project" ? joinPath(requireProject().root, ".shrike", "skills") : skills.services.dirs().personal;
+    const dir = scope === "project" ? metadataPath(requireProject().root, "skills") : skills.services.dirs().personal;
     const saved = { ...d, id: chainSlug(d.name || d.prompt) };
     await chainsMkdir(dir, { recursive: true });
     await chainsWrite(joinPath(dir, `${saved.id}.md`), chainSkillText(saved), "utf8");
@@ -1055,7 +1056,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
     },
     redact: redactText,
     xp: (key, n) => progress.earn(key, n).then(() => {}),
-    ...(Number(process.env.SHRIKE_CI_POLL_MS) > 0 ? { pollMs: Number(process.env.SHRIKE_CI_POLL_MS) } : {}), // ponytail: test-only, like SHRIKE_SAVE_DIR
+    ...(Number(process.env.TRACEON_CI_POLL_MS) > 0 ? { pollMs: Number(process.env.TRACEON_CI_POLL_MS) } : {}), // ponytail: test-only, like TRACEON_SAVE_DIR
   }));
   hostExtras.host.preflight = () => ci.hostText();
   wtApp.on("before-quit", () => ci.dispose());
@@ -1108,7 +1109,7 @@ export function registerIpc(win: () => BrowserWindow | undefined, appWin: AppWin
       child.on("error", () => end(false));
     });
   };
-  const where = (p: AddPlan) => (p.scope === "personal" ? "your own tools (~/.shrike/mcp.json)" : "this project's tools (.shrike/mcp.json)");
+  const where = (p: AddPlan) => (p.scope === "personal" ? "your own tools (~/.traceon/mcp.json)" : "this project's tools (.traceon/mcp.json)");
   const what = (p: AddPlan) => redactText(typeof p.config.url === "string" ? `connects to ${p.config.url}` : `runs ${[p.config.command, ...((p.config.args as string[] | undefined) ?? [])].join(" ")}`);
   handle("mcpState", none, () => mcpView());
   handle("mcpCheck", z.union([none, z.tuple([mcpName])]), async (name) => {

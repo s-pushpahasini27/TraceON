@@ -1,4 +1,4 @@
-import type { VoicePlan, VoicePlanStep, VoiceRisk } from "@shrike/schema";
+import type { VoicePlan, VoicePlanStep, VoiceRisk } from "@traceon/schema";
 import { BY_ID } from "../../actions/registry.ts";
 import { normalize, roman } from "./normalize.ts";
 import { stepTitle, type Step } from "./parse.ts";

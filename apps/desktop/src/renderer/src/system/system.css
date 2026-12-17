@@ -1,5 +1,5 @@
 /* SL: the System. Translucent dark-blue glass, bright cyan edge glow, bracket corners, mono caps, a quick vertical scan reveal.
-   Colours come from @shrike/design (--c-*). Calm adds .sys-calm: no draw-in, no scan, no motion. */
+   Colours come from @traceon/design (--c-*). Calm adds .sys-calm: no draw-in, no scan, no motion. */
 
 .sys {
   --sys-line: color-mix(in srgb, var(--c-cyan) 62%, transparent);

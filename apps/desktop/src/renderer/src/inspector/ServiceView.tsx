@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { ActionView, Place } from "@shrike/schema";
+import type { ActionView, Place } from "@traceon/schema";
 import { Send } from "lucide-react";
 import { cx, MethodTag } from "../components/ui.tsx";
 import { openRoute } from "../api/store.ts"; // AP2

@@ -29,7 +29,7 @@ export function userPath(os: Os = process.platform, env: NodeJS.ProcessEnv = pro
   if (!loginPathNeeded(os)) return Promise.resolve(undefined);
   const ask = (flags: string) =>
     new Promise<string | undefined>((done) => {
-      const child = run(defaultShell(os, env), [flags, 'printf "__SHRIKE_PATH__%s__SHRIKE_PATH__" "$PATH"'], { env, timeout: 4000 }, (_err, out) => done(/__SHRIKE_PATH__(.+?)__SHRIKE_PATH__/.exec(String(out ?? ""))?.[1]));
+      const child = run(defaultShell(os, env), [flags, 'printf "__TRACEON_PATH__%s__TRACEON_PATH__" "$PATH"'], { env, timeout: 4000 }, (_err, out) => done(/__TRACEON_PATH__(.+?)__TRACEON_PATH__/.exec(String(out ?? ""))?.[1]));
       child.stdin?.end(); // an rc file that reads from the terminal gets end of input, not a hang
     });
   return ask("-ilc").then((p) => p ?? ask("-lc"));

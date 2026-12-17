@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import type { AgentStep } from "@shrike/schema";
-import { frontMatter, parseSkill, skillSteps, whenOf } from "@shrike/mcp-server";
+import type { AgentStep } from "@traceon/schema";
+import { frontMatter, parseSkill, skillSteps, whenOf } from "@traceon/mcp-server";
 import {
   answerProposal,
   claudeOffer,
@@ -33,15 +33,15 @@ const keep = async (d: SkillDirs, skillId: string) => assert.equal((await settle
 const md = (fm: string, body = "# X\n\n1. One.\n2. Two.\n") => `---\n${fm}\n---\n\n${body}`;
 
 function fixture(): SkillDirs {
-  const base = mkdtempSync(join(tmpdir(), "shrike-skills-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-skills-"));
   const d: SkillDirs = { builtin: join(base, "builtin"), project: join(base, "proj"), personal: join(base, "personal"), claude: join(base, "claude"), state: join(base, "state") };
-  for (const p of [d.builtin, join(d.project!, ".shrike/skills"), d.personal, join(d.claude, "navigate-app"), join(d.claude, "no-front"), d.state]) mkdirSync(p, { recursive: true });
+  for (const p of [d.builtin, join(d.project!, ".traceon/skills"), d.personal, join(d.claude, "navigate-app"), join(d.claude, "no-front"), d.state]) mkdirSync(p, { recursive: true });
   writeFileSync(join(d.builtin, "auth.md"), md("name: Auth\nwhen: Logins fail"));
   writeFileSync(join(d.builtin, "cache.md"), md("name: Cache\nwhen: Stale data"));
   writeFileSync(join(d.builtin, "slow.md"), md("name: Slow page\nwhen: It is slow"));
   writeFileSync(join(d.personal, "cache.md"), md("name: My cache\nwhen: Stale data, my way\nversion: 3"));
   writeFileSync(join(d.personal, "slow.md"), md("name: My slow\nwhen: personal"));
-  writeFileSync(join(d.project!, ".shrike/skills/slow.md"), md("name: Project slow\nwhen: project"));
+  writeFileSync(join(d.project!, ".traceon/skills/slow.md"), md("name: Project slow\nwhen: project"));
   writeFileSync(join(d.claude, "navigate-app/SKILL.md"), md("name: navigate-app\ndescription: >-\n  Drive the app with the chrome-devtools MCP. Use when asked to\n  click through a flow or take screenshots.\nmetadata:\n  tags: a, b", "## 1. Attach\n\nx\n\n## 2. Log in\n\ny\n"));
   writeFileSync(join(d.claude, "loose.md"), md('name: loose\ndescription: "Writes a DM. Use whenever he says \\"write a message\\"."'));
   writeFileSync(join(d.claude, "no-front/SKILL.md"), "just text");
@@ -178,7 +178,7 @@ test("evolve-on-outcome: an outcome with no run or skill settles only drafts mad
 
 test("evolve-on-outcome: a missed outcome leaves the skill byte-identical; drafts survive a restart; a verified one levels up with a changelog line and a backup; Undo restores the bytes", async () => {
   const d = fixture();
-  const file = join(d.project!, ".shrike/skills/slow.md");
+  const file = join(d.project!, ".traceon/skills/slow.md");
   const v1 = readFileSync(file);
   const p = await proposeUpdate(d, { skillId: "slow", reason: "Learned: Wait for MySQL login before seeding.", after: "1. Wait for MySQL.\n2. Seed." });
   assert.equal((await listDrafts(d))[0]!.expect, "fix");
@@ -197,7 +197,7 @@ test("evolve-on-outcome: a missed outcome leaves the skill byte-identical; draft
   assert.equal(applied!.version, 2);
   const v2 = readFileSync(file, "utf8");
   assert.match(v2, /^---\nname: Project slow\nwhen: project\nversion: 2\nimproved: \d+\n---\n\n1\. Wait for MySQL\.\n2\. Seed\.\n\n## Changelog\n\n- v2: wait for MySQL login before seeding, learned on run of \d{1,2} \w{3}\n$/);
-  assert.deepEqual(readFileSync(join(d.project!, ".shrike/skills/versions/slow.v1.md")), v1, "previous version kept next to it");
+  assert.deepEqual(readFileSync(join(d.project!, ".traceon/skills/versions/slow.v1.md")), v1, "previous version kept next to it");
   assert.deepEqual((await loadSkills(d)).find((s) => s.id === "slow")!.steps, ["Wait for MySQL", "Seed"], "the changelog isn't a step");
 
   await undoDraft(d, p.id);
@@ -208,7 +208,7 @@ test("evolve-on-outcome: a missed outcome leaves the skill byte-identical; draft
   // Built-in: the first improvement is a new personal copy (backup in userData); Undo removes the copy. Edit before keeping wins.
   const b = await proposeUpdate(d, { skillId: "auth", reason: "Check the cookie domain", after: "1. Cookie.\n2. Two." });
   const rel = await editDraft(d, b.id);
-  assert.match(rel, /^\.shrike\/skill-drafts\/auth-[0-9a-f]+\.md$/);
+  assert.match(rel, /^\.traceon\/skill-drafts\/auth-[0-9a-f]+\.md$/);
   writeFileSync(join(d.project!, rel), "1. Check the cookie domain first.\n2. Then the session.\n");
   await settle(d, { expect: "fix", ok: true, skillIds: ["auth"] });
   assert.match(readFileSync(join(d.personal, "auth.md"), "utf8"), /version: 2[\s\S]*cookie domain first[\s\S]*- v2: check the cookie domain/);
@@ -259,12 +259,12 @@ test("save as a skill from a verified fix or a flow; save as command; edit makes
   await assert.rejects(saveAsSkill(d, { flowId: "gone" }), /isn't saved/);
 
   const cmd = await saveAsCommand(d.project!, "Check Prices!", "Check every price is in cents.\nThen tell me.");
-  assert.equal(cmd, join(d.project!, ".shrike/commands/check-prices.md"));
+  assert.equal(cmd, join(d.project!, ".traceon/commands/check-prices.md"));
   assert.equal(readFileSync(cmd, "utf8"), "---\ndescription: Check every price is in cents. Then tell me.\n---\n\nCheck every price is in cents.\nThen tell me.\n");
   await assert.rejects(saveAsCommand(d.project!, "!!", "x"), /name/);
 
-  assert.equal(await editablePath(d, "slow"), ".shrike/skills/slow.md");
-  assert.equal(await editablePath(d, "cache"), ".shrike/skills/cache.md"); // personal → project copy
-  assert.match(readFileSync(join(d.project!, ".shrike/skills/cache.md"), "utf8"), /name: My cache/);
+  assert.equal(await editablePath(d, "slow"), ".traceon/skills/slow.md");
+  assert.equal(await editablePath(d, "cache"), ".traceon/skills/cache.md"); // personal → project copy
+  assert.match(readFileSync(join(d.project!, ".traceon/skills/cache.md"), "utf8"), /name: My cache/);
   assert.equal(readFileSync(join(d.personal, "cache.md"), "utf8"), md("name: My cache\nwhen: Stale data, my way\nversion: 3"));
 });

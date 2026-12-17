@@ -84,7 +84,7 @@ function startStripe() {
 function startApp(dir, env) {
   const child = spawn(process.execPath, ["server.ts"], {
     cwd: path.join(root, dir),
-    env: { ...process.env, NODE_OPTIONS: "", SHRIKE_INGEST_URL: "", SHRIKE_SERVICE: "", ...env },
+    env: { ...process.env, NODE_OPTIONS: "", TRACEON_INGEST_URL: "", TRACEON_SERVICE: "", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";
@@ -143,12 +143,12 @@ describe("places across services", () => {
 
   before(async () => {
     [ingest, redis, stripe] = await Promise.all([startIngest(), startRedis(), startStripe()]);
-    dbDir = mkdtempSync(path.join(tmpdir(), "shrike-topo-"));
-    const agent = { NODE_OPTIONS: `--import=${register} --enable-source-maps`, SHRIKE_INGEST_URL: ingest.url, SHRIKE_TOKEN: "t", SHRIKE_PROJECT_ROOT: root };
+    dbDir = mkdtempSync(path.join(tmpdir(), "traceon-topo-"));
+    const agent = { NODE_OPTIONS: `--import=${register} --enable-source-maps`, TRACEON_INGEST_URL: ingest.url, TRACEON_TOKEN: "t", TRACEON_PROJECT_ROOT: root };
     auth = startApp("auth", agent);
     const authPort = await auth.port;
     plainEnv = { STRIPE_URL: `http://127.0.0.1:${stripe.port}`, REDIS_PORT: String(redis.port), DB_DIR: dbDir };
-    api = startApp("api", { ...agent, ...plainEnv, SHRIKE_SERVICE: "api", AUTH_URL: `http://127.0.0.1:${authPort}` });
+    api = startApp("api", { ...agent, ...plainEnv, TRACEON_SERVICE: "api", AUTH_URL: `http://127.0.0.1:${authPort}` });
     responses = await exercise(await api.port);
     const all = () => ingest.messages.flatMap((m) => (m.type === "events" ? m.events : []));
     await waitFor(() => all().filter((e) => e.kind === "http_request").length === 9 && all().filter((e) => e.kind === "external_call").length === 5);
@@ -284,7 +284,7 @@ describe("places across services", () => {
 test("caller detection, host labels, service names, key redaction", () => {
   const c = (ua) => callerFromRequest({ "user-agent": ua }, "GET", "/x");
   assert.equal(c("PostmanRuntime/7.36.0").kind, "postman");
-  assert.equal(c("shrike-explorer/1").kind, "explorer");
+  assert.equal(c("traceon-explorer/1").kind, "explorer");
   assert.deepEqual(c("node"), { kind: "other", label: "node" });
   assert.deepEqual(c("node-fetch/1.0"), { kind: "other", label: "node-fetch" });
   assert.deepEqual(c(""), { kind: "other", label: "unknown" });
@@ -295,7 +295,7 @@ test("caller detection, host labels, service names, key redaction", () => {
   assert.equal(hostLabel("hooks.slack.com"), "SLACK");
   assert.equal(hostLabel("localhost:4199"), "LOCALHOST:4199");
   assert.equal(hostLabel("10.0.0.2:80"), "10.0.0.2:80");
-  assert.equal(serviceName({ SHRIKE_SERVICE: "worker" }), "worker");
+  assert.equal(serviceName({ TRACEON_SERVICE: "worker" }), "worker");
   assert.equal(serviceName({}, path.join(root, "auth", "server.ts")), "auth");
   assert.equal(safeKey("session:91"), "session:91");
   assert.equal(safeKey("session:9f8a7b6c5d4e3f2a1b0c"), "session:[redacted]");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { redactEvent } from "../../redact/src/index.ts";
 import { parseServerTiming, serverSide, traceIdOf } from "../src/server-timing.ts";
 

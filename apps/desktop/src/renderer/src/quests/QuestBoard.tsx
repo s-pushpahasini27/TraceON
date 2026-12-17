@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Flag, GitBranch, Route, X } from "lucide-react";
-import type { Quest, QuestObjective } from "@shrike/schema";
+import type { Quest, QuestObjective } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { useAgent } from "../stores/agent.ts";
 import { useUi } from "../stores/ui.ts";

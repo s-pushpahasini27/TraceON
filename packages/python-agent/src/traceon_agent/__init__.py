@@ -20,10 +20,10 @@ OUTGOING = {"httpx": "patch_httpx", "http.client": "patch_http_client"}
 def start():
     from .exporter import Exporter
 
-    trace.project = os.path.realpath(os.environ["SHRIKE_PROJECT_ROOT"])
-    service = (os.environ.get("SHRIKE_SERVICE") or "").strip() or "app"
+    trace.project = os.path.realpath(os.environ["TRACEON_PROJECT_ROOT"])
+    service = (os.environ.get("TRACEON_SERVICE") or "").strip() or "app"
     trace.place = {"kind": "service", "id": f"service:{service.lower()}", "name": service.upper()}
-    out = Exporter(os.environ["SHRIKE_INGEST_URL"], os.environ.get("SHRIKE_TOKEN"))
+    out = Exporter(os.environ["TRACEON_INGEST_URL"], os.environ.get("TRACEON_TOKEN"))
     trace.sink = out.push
     from . import outgoing
 
@@ -59,9 +59,9 @@ def start():
             return
         cls, attr, wrap = FRAMEWORKS[name]
         klass = getattr(module, cls)
-        if not getattr(klass, "_shrike", False):
+        if not getattr(klass, "_traceon", False):
             setattr(klass, attr, wrap(getattr(klass, attr)))
-            klass._shrike = True
+            klass._traceon = True
         if not said:
             said.append(True)
             hello()  # a web app lives here: its lane is recorded (and its own OpenTelemetry SDK skipped by the ingest)

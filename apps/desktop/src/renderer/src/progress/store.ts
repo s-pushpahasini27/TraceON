@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActionView, Progress, ProgressCard, QuestResult, ShrikeEvents } from "@shrike/schema";
+import type { ActionView, Progress, ProgressCard, QuestResult, TraceonEvents } from "@traceon/schema";
 
 // XP: the ledger as main last sent it, the results screen queue (one at a time) and the small outside-a-quest notices.
 // Never block: a result that lands mid-work waits as the top bar's "Quest result" chip (open false) until clicked.
@@ -18,7 +18,7 @@ interface ProgressState {
   queue: QuestResult[];
   notice: Notice | null; // promoted or a card unlocked outside a quest
   profile: boolean; // XP7 open
-  apply(p: ShrikeEvents["progress:update"], busy?: boolean): void;
+  apply(p: TraceonEvents["progress:update"], busy?: boolean): void;
   next(busy?: boolean): void;
   hold(): void;
   show(): void;
@@ -65,8 +65,8 @@ export const userTrip = (a: ActionView, now: number): boolean =>
 export const midWork = (s: { tripAgo: number; typing: boolean; open: readonly unknown[] }): boolean => s.tripAgo < TRIP_QUIET_MS || s.typing || s.open.some(Boolean);
 
 /** A valid progress:update from main, or null. */
-export function asUpdate(p: unknown): ShrikeEvents["progress:update"] | null {
-  const u = p as ShrikeEvents["progress:update"] | null;
+export function asUpdate(p: unknown): TraceonEvents["progress:update"] | null {
+  const u = p as TraceonEvents["progress:update"] | null;
   return u && typeof u === "object" && u.progress && typeof u.progress.xp === "number" && (!u.result || Array.isArray(u.result.lines)) ? u : null;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { AgentRunInfo, AgentStep, AgentUsage, ApprovalRequest, BrainId, BrainInfo, Checkpoint, Finding, MemoryNote, Patch, Skill } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, AgentUsage, ApprovalRequest, BrainId, BrainInfo, Checkpoint, Finding, MemoryNote, Patch, Skill } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { isBackgroundAction } from "../lib/format.ts";
 import type { Station } from "../lib/thread-layout.ts";

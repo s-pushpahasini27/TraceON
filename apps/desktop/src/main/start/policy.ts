@@ -1,6 +1,6 @@
 import { isAbsolute, relative, resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
-import type { StartCategory } from "@shrike/schema";
+import type { StartCategory } from "@traceon/schema";
 
 // R6: the start agent's guarded shell. Every command is judged here, in main, before it runs.
 //   allow  read-only looks, dependency installs, builds, local services and containers, health checks
@@ -448,7 +448,7 @@ export function judge(command: string, ctx: Ctx, depth = 0): Judgement {
     for (const r of redirects) {
       const abs = resolve(cwd, expand(r));
       if (!inside(ctx.root, abs) && safe(abs)) continue; // a project under /tmp still counts as the project
-      if (inClaude(ctx.root, abs)) out.push(never("TRACEON never writes into a .claude folder. Its own skills live in .shrike/skills.", "write"));
+      if (inClaude(ctx.root, abs)) out.push(never("TRACEON never writes into a .claude folder. Its own skills live in .traceon/skills.", "write"));
       else if (/(^|\/)\.env($|\.)/.test(r) && !/\.(example|sample|template)$/.test(r)) out.push(ask("env", `Write ${r}`));
       else if (!inside(ctx.root, abs)) out.push(ask("outside", `Write ${r}, outside the project`));
       else out.push(ask("write", `Write ${r}`));
@@ -463,7 +463,7 @@ export function judge(command: string, ctx: Ctx, depth = 0): Judgement {
     let j = judgeWords(ws, here, depth);
     const far = hostsOf(seg).filter((h) => !LOCAL_HOST.test(h.replace(/^\[|\]$/g, "")));
     if (far.length && j.verdict !== "never") j = j.category === "install" ? ask("other", `Install from ${far[0]}, not your usual package registry`) : never(`TRACEON only talks to this computer, not ${far[0]}.`, j.category);
-    if (j.verdict !== "never" && !["inspect", "health"].includes(j.category) && ws.slice(1).some((x) => inClaude(ctx.root, resolve(cwd, expand(x))))) j = never("TRACEON never writes into a .claude folder. Its own skills live in .shrike/skills.", "write");
+    if (j.verdict !== "never" && !["inspect", "health"].includes(j.category) && ws.slice(1).some((x) => inClaude(ctx.root, resolve(cwd, expand(x))))) j = never("TRACEON never writes into a .claude folder. Its own skills live in .traceon/skills.", "write");
     // sed/awk/grep's first argument is a script or a pattern (/SERVICE/,$p), not a file
     const script = /^(sed|awk|gawk|grep|egrep|rg|jq|yq)$/.test(real[0] ?? "") && !real.slice(1).some((x) => x === "-e" || x === "-f" || x === "--file") ? ws.indexOf(real.slice(1).find((x) => !x.startsWith("-")) ?? "\0") : -1;
     const away = j.verdict !== "never" && ws.slice(1).find((x, i) => i + 1 !== script && outsidePath(here, x));

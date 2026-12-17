@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, Status, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, Status, TimelineNode } from "@traceon/schema";
 import { findFlags } from "./flags.ts";
 import { summarize } from "./summary.ts";
 import { allEvents, endOf, walk } from "./util.ts";

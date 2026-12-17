@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActionView, ApiCodeLang, ApiCollection, ApiHistoryEntry, ApiImportKind, ApiKv, ApiSendResult, ApiTreeNode, Route, RouteDoc, RouteGuess, RoutesView } from "@shrike/schema";
+import type { ActionView, ApiCodeLang, ApiCollection, ApiHistoryEntry, ApiImportKind, ApiKv, ApiSendResult, ApiTreeNode, Route, RouteDoc, RouteGuess, RoutesView } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { allEvents } from "../lib/format.ts";
 import { useActions } from "../stores/actions.ts";
@@ -10,7 +10,7 @@ import { useDock } from "../dock/store.ts";
 import { blankReq, fromApi, fromRoute, hiddenSecret, looksLikeCurl, makeScope, nameFor, paramsFromUrl, row, sameReq, scrubReq, toApi, uid, type Captured, type Req, type Scope } from "./model.ts";
 import { reqFromDoc } from "./routes.ts";
 
-// AP: tabs, environments and sends over main's API (main/api: Bruno-format collections in .shrike/api/ and linked folders,
+// AP: tabs, environments and sends over main's API (main/api: Bruno-format collections in .traceon/api/ and linked folders,
 // secrets in the keychain, history). Only the open tabs and the chosen environment live here, per project, in this profile.
 
 export interface Tab {
@@ -70,7 +70,7 @@ interface ApiState extends Local {
 }
 
 const EMPTY: Local = { tabs: [], active: null, envByCol: {} };
-const key = (root: string) => `shrike.api:${root}`;
+const key = (root: string) => `traceon.api:${root}`;
 const envKey = (colId: string, env: string) => `${colId}/${env}`;
 const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
 

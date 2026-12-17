@@ -4,7 +4,7 @@ The Python edge shapes: a FastAPI app that calls an outside API with httpx, writ
 
 | Process | Port | What it is | Places it shows |
 |---|---|---|---|
-| `rates` | 4621 | `stub/rates.py`, a stand-in exchange-rate API (stdlib), declared in `.shrike/config.json` as outside place "Rates API (stub)" | `outside:localhost:4621` |
+| `rates` | 4621 | `stub/rates.py`, a stand-in exchange-rate API (stdlib), declared in `.traceon/config.json` as outside place "Rates API (stub)" | `outside:localhost:4621` |
 | `api` | 4620 | FastAPI under uvicorn (`app/main.py`), serves the page at `/` | `service:api` |
 | Postgres | 4622 | `compose.yaml` (`docker compose up -d`), declared as data place "Postgres" | the DATABASE lane, read through `compose.yaml`'s settings |
 

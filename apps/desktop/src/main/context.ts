@@ -1,9 +1,9 @@
-import type { AgentRunInfo, AgentStep, ContextMap, ContextSegment, ShrikeEvents } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, ContextMap, ContextSegment, TraceonEvents } from "@traceon/schema";
 
 // X5: what fills the agent's context window, built from per-turn usage deltas.
 // Each turn's new prompt tokens go to what was added since the last turn; splits inside one turn go by character share (estimated).
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 type Seg = ContextSegment;
 interface Item { kind: Seg["kind"]; label: string; chars: number; stepId?: string }
 interface RunCtx { goal: string; memory: string; segs: Seg[]; prompt: number; outSince: number; pending: Item[]; limit?: number; started: boolean; earlier?: string; fromDelta: { seg: Seg; tokens: number }[] }
@@ -175,7 +175,7 @@ export const xray = {
     send = o.emit;
     if (o.memory) memoryText = o.memory;
   },
-  observe<K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]): void {
+  observe<K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]): void {
     if (channel === "agent:status") {
       const info = payload as AgentRunInfo;
       if (info.status !== "running" || order.includes(info.id)) return;
@@ -184,7 +184,7 @@ export const xray = {
       tracker.noteRun(info);
       void memoryText().then((m) => tracker.noteRun(info, m), () => {});
     } else if (channel === "agent:usage") {
-      const u = payload as ShrikeEvents["agent:usage"];
+      const u = payload as TraceonEvents["agent:usage"];
       tracker.noteLimit(u.runId, u.contextLimit);
     } else if (channel === "agent:step") {
       const m = tracker.noteStep(payload as AgentStep);

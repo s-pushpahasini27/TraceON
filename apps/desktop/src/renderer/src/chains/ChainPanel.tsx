@@ -1,7 +1,7 @@
 import "./chains.css";
 import { useState, type ReactNode } from "react";
 import { Repeat, Square, X } from "lucide-react";
-import type { ChainDef, ChainRun, ChainStep } from "@shrike/schema";
+import type { ChainDef, ChainRun, ChainStep } from "@traceon/schema";
 import { cx } from "../components/ui.tsx";
 import { Elapsed } from "../components/Activity.tsx";
 import { useCalm } from "../system/System.tsx";

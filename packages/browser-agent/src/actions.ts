@@ -1,4 +1,4 @@
-import type { DebugEvent, SourceLocation } from "@shrike/schema";
+import type { DebugEvent, SourceLocation } from "@traceon/schema";
 import { emitEvent, send } from "./emit.ts";
 import { newEventId, newTraceId } from "./ids.ts";
 

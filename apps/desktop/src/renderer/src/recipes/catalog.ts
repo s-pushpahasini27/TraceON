@@ -1,4 +1,4 @@
-import type { ActionRecipe, RecipeSettings } from "@shrike/schema";
+import type { ActionRecipe, RecipeSettings } from "@traceon/schema";
 
 // S8: the action catalogue and its pure helpers, shared by main/recipes.ts, the Recipes screen and the mock. Electron-free.
 

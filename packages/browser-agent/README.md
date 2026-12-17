@@ -1,6 +1,6 @@
-# @shrike/browser-agent
+# @traceon/browser-agent
 
-Runs inside the user's frontend in the app pane. Main injects `dist/browser-agent.js` with CDP `Page.addScriptToEvaluateOnNewDocument` and receives `IngestMessage` JSON through the `window.__shrikeEmit` binding. Spec: the "browser-agent" section of [docs/mvp-contract.md](../../docs/mvp-contract.md).
+Runs inside the user's frontend in the app pane. Main injects `dist/browser-agent.js` with CDP `Page.addScriptToEvaluateOnNewDocument` and receives `IngestMessage` JSON through the `window.__traceonEmit` binding. Spec: the "browser-agent" section of [docs/mvp-contract.md](../../docs/mvp-contract.md).
 
 ```
 src/
@@ -15,7 +15,7 @@ src/
 ├── names.ts      # accessible names
 ├── record.ts     # B1: while recording, clicks (accessible name) and typing (secrets marked) as flow steps
 ├── point.ts      # O1 point mode: outline what's under the mouse, take the next click for TRACEON
-└── page-api.ts   # window.__shrike.snapshot/click/type
+└── page-api.ts   # window.__traceon.snapshot/click/type
 ```
 
-`pnpm --filter @shrike/browser-agent build` bundles it. `node --test test/` runs the Electron end-to-end check.
+`pnpm --filter @traceon/browser-agent build` bundles it. `node --test test/` runs the Electron end-to-end check.

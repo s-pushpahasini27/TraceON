@@ -1,4 +1,4 @@
-import type { VoiceChip } from "@shrike/schema";
+import type { VoiceChip } from "@traceon/schema";
 import { BY_ID, type LiveContext } from "../actions/registry.ts";
 import type { ExecState } from "./understand/executor.ts";
 import { goAhead, normalize, parse, stepTitle, understand, type PlanFn, type Step } from "./understand/index.ts";

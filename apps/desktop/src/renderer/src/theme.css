@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Every colour comes from @shrike/design (cssVariables(theme) injects --c-* and --code-*; themes/store.ts swaps them). */
+/* Every colour comes from @traceon/design (cssVariables(theme) injects --c-* and --code-*; themes/store.ts swaps them). */
 :root {
   --void: var(--c-void);
   --abyss: var(--c-abyss);
@@ -295,7 +295,7 @@ section[aria-label="TRACEON"] .glass {
   backdrop-filter: blur(12px);
   padding: 14px;
   box-shadow: var(--lift);
-  animation: shrike-pop 0.35s var(--ease-out) both;
+  animation: traceon-pop 0.35s var(--ease-out) both;
 }
 .agentcard.ok {
   border-color: color-mix(in srgb, var(--ok) 50%, transparent);
@@ -360,45 +360,45 @@ section[aria-label="TRACEON"] .glass {
   border: 0;
 }
 
-@keyframes shrike-spin {
+@keyframes traceon-spin {
   to {
     transform: rotate(360deg);
   }
 }
 .spin {
-  animation: shrike-spin 1.6s linear infinite;
+  animation: traceon-spin 1.6s linear infinite;
 }
-@keyframes shrike-rise {
+@keyframes traceon-rise {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 .rise {
-  animation: shrike-rise 260ms var(--ease-out);
+  animation: traceon-rise 260ms var(--ease-out);
 }
-@keyframes shrike-pop {
+@keyframes traceon-pop {
   from {
     opacity: 0;
     transform: scale(0.92);
   }
 }
-@keyframes shrike-sheet {
+@keyframes traceon-sheet {
   from {
     transform: translateY(24px);
     opacity: 0;
   }
 }
 .sheet-in {
-  animation: shrike-sheet 280ms var(--ease-out);
+  animation: traceon-sheet 280ms var(--ease-out);
 }
-@keyframes shrike-fade {
+@keyframes traceon-fade {
   from {
     opacity: 0;
   }
 }
 .fade-in {
-  animation: shrike-fade 200ms ease-out;
+  animation: traceon-fade 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

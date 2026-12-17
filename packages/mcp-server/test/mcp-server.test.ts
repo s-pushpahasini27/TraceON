@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { ActionView, ApprovalRequest, DebugEvent, Finding, Flag, HttpRequestSpec, MemoryNote, ShrikeHost, TimelineNode } from "@shrike/schema";
+import type { ActionView, ApprovalRequest, DebugEvent, Finding, Flag, HttpRequestSpec, MemoryNote, TraceonHost, TimelineNode } from "@traceon/schema";
 import { INTERNAL_HEADER, parseSkill, startMcpServer, type SkillDoc } from "../src/index.ts";
 
 const TRACE = "a".repeat(32);
@@ -58,7 +58,7 @@ let feedback: string | undefined;
 let approve = true;
 let patchDecision: "applied" | "rejected" = "applied";
 
-const host: ShrikeHost = {
+const host: TraceonHost = {
   projectRoot: () => root,
   listActions: () => [...actions.values()],
   getAction: (id) => actions.get(id),
@@ -115,7 +115,7 @@ async function call(name: string, args: Record<string, unknown> = {}) {
 }
 
 before(async () => {
-  fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-mcp-"));
+  fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), "traceon-mcp-"));
   root = path.join(fixtureDir, "project");
   await fs.mkdir(root);
   await fs.mkdir(path.join(root, "server"));

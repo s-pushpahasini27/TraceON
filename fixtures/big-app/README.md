@@ -16,7 +16,7 @@ Bazaar, a marketplace split into twelve processes, to show TRACEON on a large, c
 | `queue` | 4408 | A tiny in-memory broker: accepts, then delivers to subscribers | declared `queue` place "QUEUE · order-events" |
 | `stripe` | 4498 | A stand-in for Stripe's PaymentIntents API | declared outside place "Stripe (test double)", runs without the recorder |
 | `email` | 4499 | A stand-in for an email provider | declared outside place "Email (test double)", runs without the recorder |
-| `cron` | none | Nightly search reindex (once 4s after boot, then every 24h), `SHRIKE_CALLER=cron` | the `CRON` caller lane |
+| `cron` | none | Nightly search reindex (once 4s after boot, then every 24h), `TRACEON_CALLER=cron` | the `CRON` caller lane |
 
 Code lives in `services/<name>/src/{routes,handlers,domain,db,cache,clients,...}`; `services/shared/http.ts` is the shared server and the port table. The doubles are in `doubles/`.
 
@@ -43,7 +43,7 @@ The per-line taxes are then 206 + 285 + 214 = 705 cents, the same tax the cart c
 
 ## Run
 
-TRACEON starts the processes from `.shrike/config.json`. By hand: `npm run dev` (all of them at once) or `npm run dev:<name>` per terminal.
+TRACEON starts the processes from `.traceon/config.json`. By hand: `npm run dev` (all of them at once) or `npm run dev:<name>` per terminal.
 
 Ports follow env vars, with the table above as defaults: `WEB_PORT`, `GATEWAY_PORT`, `AUTH_PORT`, `CATALOG_PORT`, `SEARCH_PORT`, `CART_PORT`, `ORDERS_PORT`, `RECOMMENDATIONS_PORT`, `NOTIFICATIONS_PORT`, `QUEUE_PORT`, `STRIPE_PORT`, `EMAIL_PORT` (`services/shared/http.ts` and the Vite proxy follow them). TRACEON sets them per worktree (W2), so two copies run side by side. `CRON_BOOT_DELAY_MS` moves the first reindex.
 

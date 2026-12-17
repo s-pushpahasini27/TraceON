@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 import { errMsg, fmtMs, hasFailedFnWithMessage, loc, reqName, trunc } from "./util.ts";
 
 const dur = (e: DebugEvent): string => (e.durationMs !== undefined ? ` · ${fmtMs(e.durationMs)}` : "");

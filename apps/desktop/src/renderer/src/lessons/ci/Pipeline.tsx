@@ -1,7 +1,7 @@
 import "./ci.css";
 import { useEffect } from "react";
 import { RefreshCw, X } from "lucide-react";
-import type { CiJob } from "@shrike/schema";
+import type { CiJob } from "@traceon/schema";
 import { cx, IconButton, Spinner } from "../../components/ui.tsx";
 import { useCalm } from "../../system/System.tsx";
 import { jobLine, jobTone, lanes, recordLine, short, sideBySide, skillLine } from "./logic.ts";
@@ -86,7 +86,7 @@ function Record() {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {st.skill ? (
-          <span className="ci-chip" title="The TRACEON skill pre-flight follows, in .shrike/skills/ci-lessons.md">
+          <span className="ci-chip" title="The TRACEON skill pre-flight follows, in .traceon/skills/ci-lessons.md">
             ci-lessons v{st.skill.version}
             <span className="text-faint">· {skillLine(st.skill.lessons, st.pipeline)}{st.skill.pending ? " · 1 trying" : ""}</span>
           </span>

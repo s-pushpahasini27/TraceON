@@ -1,33 +1,34 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
-import type { StartPlan } from "@shrike/schema";
-import { frontMatter, whenOf } from "@shrike/mcp-server";
+import type { StartPlan } from "@traceon/schema";
+import { frontMatter, whenOf } from "@traceon/mcp-server";
 
 // R1: known recipes first. Read-only: nothing here writes anywhere, least of all a .claude folder.
 // Order (best first):
-//   1. <project>/.shrike/skills/run-*.md          TRACEON's own run skill (shrike-skill)
-//   2. ~/.shrike/skills/run-<project>.md           a personal one for this project (shrike-skill)
+//   1. <project>/.traceon/skills/run-*.md          TRACEON's own run skill (traceon-skill)
+//   2. ~/.traceon/skills/run-<project>.md           a personal one for this project (traceon-skill)
 //   3. <project>/.claude/skills/run-*, then other project skills about starting (project-skill)
 //   4. ~/.claude/skills matching the project's name, or a run-* skill naming its stack (claude-skill)
 //   5. README / CONTRIBUTING / docs setup sections (readme)
-// Lessons that every start reads: ~/.shrike/skills/starting-apps.md, else the built-in seed.
+// Lessons that every start reads: ~/.traceon/skills/starting-apps.md, else the built-in seed.
 
 export interface Recipe {
-  id: string; // "shrike:run-xyne-spaces", "project:run-xyne-spaces", "readme:README.md"
+  id: string; // "traceon:run-xyne-spaces", "project:run-xyne-spaces", "readme:README.md"
   name: string;
   source: StartPlan["source"] | "lessons";
   path: string; // absolute
   when: string;
   body: string;
   files?: string[]; // other files in the skill's folder (smoke.mjs), absolute
-  skillId?: string; // the TRACEON skill id, for shrike-skill recipes
+  skillId?: string; // the TRACEON skill id, for traceon-skill recipes
 }
 
 export interface RecipeDirs {
   root: string;
   name: string; // project name
   stack?: string[]; // "vite-react", "express", …
-  personal: string; // ~/.shrike/skills
+  personal: string; // ~/.traceon/skills
   claude: string; // ~/.claude/skills
   builtin: string; // prompts/skills
 }
@@ -102,15 +103,15 @@ export async function discoverRecipes(d: RecipeDirs): Promise<{ recipes: Recipe[
   const names = [...new Set([projectSlug, folderSlug].filter(Boolean))];
   const recipes: Recipe[] = [];
 
-  // 1. .shrike/skills/run-*
-  const shrikeDir = join(d.root, ".shrike", "skills");
-  for (const f of (await readdir(shrikeDir).catch(() => [] as string[])).filter((x) => /^run[-_].*\.md$/.test(x)).sort()) {
-    const r = await skillRecipe(`shrike:${f.slice(0, -3)}`, join(shrikeDir, f), "shrike-skill");
+  // 1. .traceon/skills/run-*
+  const traceonDir = metadataPath(d.root, "skills");
+  for (const f of (await readdir(traceonDir).catch(() => [] as string[])).filter((x) => /^run[-_].*\.md$/.test(x)).sort()) {
+    const r = await skillRecipe(`traceon:${f.slice(0, -3)}`, join(traceonDir, f), "traceon-skill");
     if (r) recipes.push({ ...r, skillId: f.slice(0, -3) });
   }
-  // 2. ~/.shrike/skills/run-<project>
+  // 2. ~/.traceon/skills/run-<project>
   for (const n of names) {
-    const r = await skillRecipe(`personal:run-${n}`, join(d.personal, `run-${n}.md`), "shrike-skill");
+    const r = await skillRecipe(`personal:run-${n}`, join(d.personal, `run-${n}.md`), "traceon-skill");
     if (r && !recipes.some((x) => x.skillId === `run-${n}`)) recipes.push({ ...r, skillId: `run-${n}` });
   }
   // 3. the project's own Claude Code skills: run-* first, then any about starting

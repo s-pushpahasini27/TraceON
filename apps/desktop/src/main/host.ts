@@ -1,5 +1,6 @@
 import { BrowserWindow, session, webContents } from "electron";
-import type { AppSide, ApprovalRequest, HttpRequestSpec, MemoryNote, ProjectInfo, RunStatus, ShrikeEvents, ShrikeHost } from "@shrike/schema";
+import { metadataFolders } from "@traceon/schema/metadata-path";
+import type { AppSide, ApprovalRequest, HttpRequestSpec, MemoryNote, ProjectInfo, RunStatus, TraceonEvents, TraceonHost } from "@traceon/schema";
 import { AppView } from "./app-view.ts";
 import { notePatch } from "./issue.ts";
 import * as checkpoints from "./checkpoints.ts";
@@ -16,7 +17,7 @@ import { liveUrlOf, portTaken, responds, Runner, shiftUrl } from "./runner.ts";
 import * as race from "./race.ts";
 import { randomHex, Store } from "./store.ts";
 
-type Sender = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Sender = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 let emit: Sender = () => {};
 export function setSender(s: Sender): void {
   emit = s;
@@ -113,7 +114,7 @@ export const appView = new AppView({
 });
 
 /** #55: the app pane's partition: the live site's own for a live project or the Live side, else the local one (renderer: stores/project.ts appPartition). */
-export const appPartition = (): string => (project?.livePartition && (liveUrlOf(project) || side === "live") ? project.livePartition : "persist:shrike-app");
+export const appPartition = (): string => (project?.livePartition && (liveUrlOf(project) || side === "live") ? project.livePartition : "persist:traceon-app");
 
 /** #54: the app pane shows a live site (a live project's run, or the Live side of a local run), not a local dev server. */
 export const liveRun = (): boolean => !!project && runner.status.state === "running" && (!!liveUrlOf(project) || side === "live");
@@ -180,7 +181,7 @@ export async function openProject(root: string): Promise<ProjectInfo> {
     const root = loaded.info.root;
     unwatch = files.watchFiles(root, (path) => {
       emit("file:changed", { path });
-      if (path === ".shrike/memory.md") void memory.loadMemory(root).then((notes) => emit("memory:update", notes), () => {}); // hand edits
+      if (metadataFolders.some(folder => path === folder + "/memory.md")) void memory.loadMemory(root).then((notes) => emit("memory:update", notes), () => {}); // hand edits
     });
     checkpoints.clearCheckpoints();
     watchers.clear();
@@ -291,11 +292,11 @@ const patchDeps = () => ({
   root: requireProject().root,
   requestApproval,
   waitForServerHello: waitForServerRestart,
-  onUpdate: (p: ShrikeEvents["patch:update"]) => {
+  onUpdate: (p: TraceonEvents["patch:update"]) => {
     notePatch(p);
     emit("patch:update", p);
   },
-  onCheckpoints: (list: ShrikeEvents["checkpoint:update"]) => emit("checkpoint:update", list),
+  onCheckpoints: (list: TraceonEvents["checkpoint:update"]) => emit("checkpoint:update", list),
 });
 
 /** A tested AI proposal stays bound to the original project and can be cancelled while approval is pending. */
@@ -356,7 +357,7 @@ async function ghost(ref: string): Promise<void> {
   try {
     // Same scroll as the browser-agent's click, so the rect is where the click lands.
     const at = (await g.executeJavaScript(
-      `(() => { const el = document.querySelector('[data-shrike-ref="' + CSS.escape(${JSON.stringify(ref)}) + '"]'); if (!el) return null; el.scrollIntoView({ block: "center", inline: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`,
+      `(() => { const el = document.querySelector('[data-traceon-ref="' + CSS.escape(${JSON.stringify(ref)}) + '"]'); if (!el) return null; el.scrollIntoView({ block: "center", inline: "center" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`,
     )) as { x: number; y: number } | null;
     if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return;
     emit("agent:cursor", { x: Math.round(at.x), y: Math.round(at.y), label: "agent" });
@@ -373,7 +374,7 @@ export async function shutdown(): Promise<void> {
   await (await ingestP?.catch(() => undefined))?.close();
 }
 
-export const host: ShrikeHost = {
+export const host: TraceonHost = {
   projectRoot: () => requireProject().root,
   listActions: () => store.listActions(),
   getAction: (id) => store.getAction(id),

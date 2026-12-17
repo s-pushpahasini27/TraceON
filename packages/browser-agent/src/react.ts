@@ -1,4 +1,4 @@
-import type { SourceLocation } from "@shrike/schema";
+import type { SourceLocation } from "@traceon/schema";
 
 interface Fiber {
   return: Fiber | null;

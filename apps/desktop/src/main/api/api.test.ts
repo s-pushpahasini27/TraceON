@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { gzipSync } from "node:zlib";
-import type { ApiRequest } from "@shrike/schema";
+import type { ApiRequest } from "@traceon/schema";
 import { Store } from "../store.ts";
 import { runAssertions } from "./assert.ts";
 import { bruToDefaults, bruToEnv, bruToRequest, defaultsToBru, envToBru, parseBru, requestToBru, serializeBru } from "./bru.ts";
@@ -28,7 +28,7 @@ const FIX = new URL("../../../../../fixtures/bruno/", import.meta.url).pathname;
 const files = (dir: string, ext: RegExp): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name), ext) : ext.test(e.name) ? [join(dir, e.name)] : []));
 const keychain = { encrypt: (s: string) => `enc:${Buffer.from(s).toString("base64")}`, decrypt: (s: string) => Buffer.from(s.slice(4), "base64").toString() };
-const tmp = () => mkdtempSync(join(tmpdir(), "shrike-api-"));
+const tmp = () => mkdtempSync(join(tmpdir(), "traceon-api-"));
 
 // ---- formats ----
 
@@ -90,9 +90,9 @@ test("yaml: OpenCollection fixtures round-trip and edits keep unknown keys", () 
   assert.deepEqual(parseYaml("a: |\n  x\n  # not a comment\n\n  y\nb: 'it''s'\nc: [1, \"two\"]\nd: {e: f}\n"), { a: "x\n# not a comment\n\ny\n", b: "it's", c: [1, "two"], d: { e: "f" } });
 });
 
-// Read-only check against a real Bruno workspace: SHRIKE_BRUNO_DIR=~/Desktop/Bruno node --test ...
-test("real Bruno collections parse without writing anything", { skip: !process.env.SHRIKE_BRUNO_DIR && "set SHRIKE_BRUNO_DIR to run" }, async () => {
-  const dir = process.env.SHRIKE_BRUNO_DIR!;
+// Read-only check against a real Bruno workspace: TRACEON_BRUNO_DIR=~/Desktop/Bruno node --test ...
+test("real Bruno collections parse without writing anything", { skip: !process.env.TRACEON_BRUNO_DIR && "set TRACEON_BRUNO_DIR to run" }, async () => {
+  const dir = process.env.TRACEON_BRUNO_DIR!;
   const all = files(dir, /\.(ya?ml|bru|json)$/);
   const hash = () => all.map((f) => `${f}:${statSync(f).mtimeMs}:${createHash("sha1").update(readFileSync(f)).digest("hex")}`).join("\n");
   const before = hash();
@@ -267,7 +267,7 @@ test("exec: redirects, cookies, gzip, binary, timeouts, cancel, unreachable", as
   assert.equal(r.response?.status, 302);
   r = await execute(req({ url: "/away" }), { baseUrl: base, trigger: "agent" });
   assert.equal(r.response?.status, 302, "agent sends never follow a redirect to another origin");
-  const fdir = mkdtempSync(join(tmpdir(), "shrike-mp-"));
+  const fdir = mkdtempSync(join(tmpdir(), "traceon-mp-"));
   writeFileSync(join(fdir, "a.txt"), "from-collection");
   await execute(req({ url: "/echo", method: "POST", body: { type: "multipart", fields: [{ name: "f", value: "a.txt", enabled: true, file: true }] } }), { baseUrl: base, root: fdir });
   assert.match(last().body.toString(), /from-collection/, "Bruno @file() paths resolve against the collection folder");
@@ -460,7 +460,7 @@ test("collections: create, save, rename, environments with keychain secrets, lin
   const cols = createCollections({ stateDir: () => state, projectRoot: () => project, keychain });
   const c = await cols.create("My API");
   assert.equal(c.format, "bru");
-  assert.ok(existsSync(join(project, ".shrike/api/My API/bruno.json")));
+  assert.ok(existsSync(join(project, ".traceon/api/My API/bruno.json")));
   await cols.createFolder(c.id, "Users");
   const { path } = await cols.saveRequest(c.id, req({ name: "Get user", url: "{{baseUrl}}/users/:id", pathParams: [{ name: "id", value: "1", enabled: true }] }), "Users");
   assert.equal(path, "Users/Get user.bru");
@@ -469,16 +469,16 @@ test("collections: create, save, rename, environments with keychain secrets, lin
   const r = await cols.readRequest(c.id, path);
   assert.equal(r.seq, 1);
   assert.equal((await cols.readRequest(c.id, second.path)).seq, 2);
-  const unchanged = readFileSync(join(project, ".shrike/api/My API", path), "utf8");
+  const unchanged = readFileSync(join(project, ".traceon/api/My API", path), "utf8");
   await cols.saveRequest(c.id, r);
-  assert.equal(readFileSync(join(project, ".shrike/api/My API", path), "utf8"), unchanged);
+  assert.equal(readFileSync(join(project, ".traceon/api/My API", path), "utf8"), unchanged);
   let view = await cols.renameItem(c.id, path, "Read user");
   const folder = view.tree.find((n) => n.type === "folder");
   assert.equal(folder?.type === "folder" && folder.children.map((n) => n.path).join(","), "Users/Read user.bru,Users/Get user 2.bru");
 
   view = await cols.saveEnvironment(c.id, { name: "Local", vars: [{ name: "baseUrl", value: "http://localhost:3000", enabled: true }, { name: "token", value: "s3cret", enabled: true, secret: true }] });
   assert.deepEqual(view.environments, ["Local"]);
-  assert.doesNotMatch(readFileSync(join(project, ".shrike/api/My API/environments/Local.bru"), "utf8"), /s3cret/);
+  assert.doesNotMatch(readFileSync(join(project, ".traceon/api/My API/environments/Local.bru"), "utf8"), /s3cret/);
   assert.doesNotMatch(readFileSync(join(state, "api-secrets.json"), "utf8"), /s3cret/);
   assert.equal((await cols.readEnvironment(c.id, "Local")).vars[1]!.value, "s3cret");
   assert.deepEqual(await cols.envScope(c.id, "Local"), { baseUrl: "http://localhost:3000", token: "s3cret" });
@@ -500,7 +500,7 @@ test("collections: create, save, rename, environments with keychain secrets, lin
   assert.equal(cols.list().length, 2);
 
   await assert.rejects(cols.deleteItem(c.id, "."), /Pick a request/);
-  assert.ok(existsSync(join(project, ".shrike/api/My API/bruno.json")));
+  assert.ok(existsSync(join(project, ".traceon/api/My API/bruno.json")));
   assert.throws(() => safeJoin(project, "../x"), /isn't allowed/);
   assert.throws(() => safeJoin(project, ".claude/settings.json"), /isn't allowed/);
   symlinkSync(tmpdir(), join(linked, "escape"));

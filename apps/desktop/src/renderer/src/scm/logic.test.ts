@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ScmDiffLine, ScmState } from "@shrike/schema";
+import type { ScmDiffLine, ScmState } from "@traceon/schema";
 import { askLine, branchMap, changedRange, commitWords, inlineRows, paint, splitRows, statusWords, syncWords } from "./logic.ts";
 
 const base: ScmState = { isRepo: true, branch: "fix/a", upstream: "origin/fix/a", ahead: 0, behind: 0, base: "main", baseAhead: 0, baseBehind: 0, remote: "origin", web: true, pull: "ff-only", files: [], commits: [] };

@@ -5,19 +5,19 @@ import os from "node:os";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { ActionView, Flow, ProjectInfo, ShrikeDriver, ShrikeHost } from "@shrike/schema";
+import type { ActionView, Flow, ProjectInfo, TraceonDriver, TraceonHost } from "@traceon/schema";
 import { INTERNAL_HEADER, startMcpServer } from "../src/index.ts";
 
 const DRIVE = ["open_project", "run_app", "stop_app", "list_trips", "focus_trip", "list_flows", "record_flow", "run_flow", "open_file", "ask_agent"];
 
 test("B5: outside clients can drive TRACEON; TRACEON's own brain never sees these tools", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "shrike-drive-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "traceon-drive-"));
   await fs.writeFile(path.join(root, "app.ts"), "x");
   const did: string[] = [];
   const flows: Flow[] = [{ id: "add-a-todo", name: "Add a todo", steps: [{ type: "click", name: "Add Todo" }], lastRun: { at: 1, ok: false, actionIds: ["t1"] } }];
   const trip = { id: "t1", label: 'Clicked "Add Todo"', status: "error", durationMs: 12, startMs: 5, summary: { steps: [{ ok: true, text: "POST /api/todos", eventId: "e1" }, { ok: false, text: "createTodo threw", eventId: "e2", source: { file: "server/todos.controller.ts", line: 18, precision: "exact" } }] } } as unknown as ActionView;
   const trip2 = { id: "t2", label: "Opened the settings page", status: "ok", durationMs: 3, startMs: 9, summary: { steps: [] } } as unknown as ActionView;
-  const drive: ShrikeDriver = {
+  const drive: TraceonDriver = {
     openProject: async (r) => (did.push(`open ${r}`), { root: r, name: "todo-app", frontend: "vite-react", backend: "express", routes: [{ method: "GET", path: "/" }] } as ProjectInfo),
     run: async () => (did.push("run"), { state: "running", url: "http://localhost:5173" }),
     stop: async () => (did.push("stop"), { state: "stopped" }),
@@ -29,10 +29,10 @@ test("B5: outside clients can drive TRACEON; TRACEON's own brain never sees thes
     runFlow: async (id) => (did.push(`replay ${id}`), { ok: true, actionIds: ["t2", "t3"] }),
     askAgent: async (goal) => (did.push(`ask ${goal}`), { runId: "r1", status: "done", summary: "userId was undefined." }),
   };
-  const host = { projectRoot: () => root, listActions: () => [trip, trip2], getAction: (id: string) => (id === "t1" ? trip : id === "t2" ? trip2 : undefined), drive } as unknown as ShrikeHost;
+  const host = { projectRoot: () => root, listActions: () => [trip, trip2], getAction: (id: string) => (id === "t1" ? trip : id === "t2" ? trip2 : undefined), drive } as unknown as TraceonHost;
   const server = await startMcpServer(host);
   const connect = async (internal: boolean) => {
-    const c = new Client({ name: internal ? "shrike" : "Claude Code", version: "0" });
+    const c = new Client({ name: internal ? "traceon" : "Claude Code", version: "0" });
     const headers: Record<string, string> = { Authorization: `Bearer ${server.token}`, ...(internal ? { [INTERNAL_HEADER]: "1" } : {}) };
     await c.connect(new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers } }));
     return c;
@@ -92,9 +92,9 @@ test("#53: a live site is read-only, with one card per path or scenario, and per
     appClick: async (ref: string) => (did.push(`click ${ref}`), { actionId: null }),
     appType: async (ref: string) => (did.push(`type ${ref}`), { actionId: null }),
     appNavigate: async (url: string) => (did.push(`open ${url}`), { actionId: null }),
-  } as unknown as ShrikeHost;
+  } as unknown as TraceonHost;
   const server = await startMcpServer(host);
-  const c = new Client({ name: "shrike", version: "0" });
+  const c = new Client({ name: "traceon", version: "0" });
   await c.connect(new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers: { Authorization: `Bearer ${server.token}`, [INTERNAL_HEADER]: "1" } } }));
   const call = async (name: string, args: Record<string, unknown> = {}) => {
     const r = await c.callTool({ name, arguments: args });
@@ -150,9 +150,9 @@ test("#52: live trips reach the agent with values masked; local trips keep their
     redactKeep: () => ["plan"],
     requestApproval: async () => true,
     sendRequest: async () => ({ response: { status: 200, statusText: "OK", headers: {}, body: '{"name":"Grace Hopper","status":"paid"}', durationMs: 1 }, actionId: "" }),
-  } as unknown as ShrikeHost;
+  } as unknown as TraceonHost;
   const server = await startMcpServer(host);
-  const c = new Client({ name: "shrike", version: "0" });
+  const c = new Client({ name: "traceon", version: "0" });
   await c.connect(new StreamableHTTPClientTransport(new URL(server.url), { requestInit: { headers: { Authorization: `Bearer ${server.token}`, [INTERNAL_HEADER]: "1" } } }));
   const call = async (name: string, args: Record<string, unknown>) => ((await c.callTool({ name, arguments: args })).content as { text: string }[]).map((x) => x.text).join("\n");
   try {

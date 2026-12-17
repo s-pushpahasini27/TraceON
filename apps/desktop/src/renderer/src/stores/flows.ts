@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Flow, FlowStep } from "@shrike/schema";
+import type { Flow, FlowStep } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { viewTrip } from "../hud/commands.ts";
 import { useActions } from "./actions.ts";
@@ -66,7 +66,7 @@ let connected = false;
 
 /** Main's flow, B5 and session pushes. Idempotent; the shelf, the recording bar and the welcome card all call it. */
 export function connectFlows(): void {
-  if (connected || !window.shrike) return;
+  if (connected || !window.traceon) return;
   connected = true;
   const a = api();
   a.on("flow:recording", (r) => useFlows.setState(r && Array.isArray(r.steps) ? { recording: r.steps } : { recording: null, naming: false }));

@@ -1,10 +1,11 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 // Collections on disk: Bruno folders (bruno.json + *.bru, or OpenCollection YAML). The project's own live in
-// <project>/.shrike/api/<name>/; any other Bruno folder can be linked in place. Secret env values go to the keychain.
+// <project>/.traceon/api/<name>/; any other Bruno folder can be linked in place. Secret env values go to the keychain.
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { cp, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import type { ApiAuth, ApiCollection, ApiEnvironment, ApiKv, ApiRequest, ApiTreeNode } from "@shrike/schema";
+import type { ApiAuth, ApiCollection, ApiEnvironment, ApiKv, ApiRequest, ApiTreeNode } from "@traceon/schema";
 import { bruToDefaults, bruToEnv, bruToRequest, defaultsToBru, envToBru, parseBru, requestToBru, type BruDefaults } from "./bru.ts";
 import type { Layer } from "./exec.ts";
 import { readJsonSync, writeAtomic } from "../state-file.ts";
@@ -79,17 +80,17 @@ export function createCollections(o: Opts) {
   const ownedDir = () => {
     const root = o.projectRoot();
     if (!root) throw new Error("Open a project first.");
-    return join(root, ".shrike", "api");
+    return metadataPath(root, "api");
   };
 
   function refs(): Ref[] {
     const out: Ref[] = [];
     const root = o.projectRoot();
     if (root) {
-      const dir = join(root, ".shrike", "api");
+      const dir = metadataPath(root, "api");
       let names: string[] = [];
       try {
-        if (!lstatSync(join(root, ".shrike")).isSymbolicLink()) names = readdirSync(dir);
+        if (!lstatSync(metadataPath(root)).isSymbolicLink()) names = readdirSync(dir);
       } catch {}
       for (const n of names.sort()) {
         const d = join(dir, n);
@@ -179,7 +180,7 @@ export function createCollections(o: Opts) {
     async create(name: string): Promise<ApiCollection> {
       const root = o.projectRoot();
       if (!root) throw new Error("Open a project first.");
-      if (existsSync(join(root, ".shrike")) && lstatSync(join(root, ".shrike")).isSymbolicLink()) throw new Error("This project's .shrike folder is a link to somewhere else, so TRACEON won't write into it.");
+      if (existsSync(metadataPath(root)) && lstatSync(metadataPath(root)).isSymbolicLink()) throw new Error("This project's .traceon folder is a link to somewhere else, so TRACEON won't write into it.");
       const dir = safeJoin(ownedDir(), fileName(name));
       if (existsSync(dir)) throw new Error(`There's already a collection called ${name}.`);
       await atomicWrite(join(dir, "bruno.json"), `${JSON.stringify({ version: "1", name, type: "collection", ignore: ["node_modules", ".git"] }, null, 2)}\n`);

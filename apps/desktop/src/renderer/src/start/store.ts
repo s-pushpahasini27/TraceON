@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { StartPlan, StartStep } from "@shrike/schema";
+import type { StartPlan, StartStep } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useProject } from "../stores/project.ts";
 import { useSystem } from "../system/store.ts";

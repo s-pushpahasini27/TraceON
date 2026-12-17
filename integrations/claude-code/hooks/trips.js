@@ -1,7 +1,7 @@
 // The mod's pure parts: no mods API, so node:test checks them without Claude Code.
 
-export const SERVER = "plugin:shrike:shrike";
-export const RECONNECT = "Open TRACEON, then run /mcp and reconnect plugin:shrike:shrike.";
+export const SERVER = "plugin:traceon:traceon";
+export const RECONNECT = "Open TRACEON, then run /mcp and reconnect plugin:traceon:traceon.";
 
 /** The newest trip in list_trips' text (`id  label  broke  12ms  at file:line`), or null when there is none. */
 export function parseTrip(text) {
@@ -26,7 +26,7 @@ export function bandParts(view) {
   ];
 }
 
-/** What /shrike prints. */
+/** What /traceon prints. */
 export function summaryText(view) {
   if (!view.up) return `TRACEON isn't connected. ${RECONNECT}`;
   if (!view.trip) return "TRACEON is connected. No trips yet: click something in your app.";
@@ -40,5 +40,5 @@ const EDITS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 export function guardReason({ enabled, up, tool, path, root }) {
   if (!enabled || !up || !EDITS.has(tool) || typeof path !== "string" || !root) return undefined;
   const inside = path === root || path.startsWith(root.endsWith("/") ? root : `${root}/`);
-  return inside ? "TRACEON is connected and the user asked for code changes to go through it. Propose this change with the shrike propose_patch tool instead; the user applies it in TRACEON with one click." : undefined;
+  return inside ? "TRACEON is connected and the user asked for code changes to go through it. Propose this change with the traceon propose_patch tool instead; the user applies it in TRACEON with one click." : undefined;
 }

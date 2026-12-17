@@ -1,8 +1,8 @@
 # 01 · Product
 
-Working name: **TRACEON**. Check trademarks and domains before anything public. Rename in one pass: `@shrike/*` package scope, `.shrike/` project folder, `.shriketrace` files, this doc set.
+Working name: **TRACEON**. Check trademarks and domains before anything public. Rename in one pass: `@traceon/*` package scope, `.traceon/` project folder, `.traceontrace` files, this doc set.
 
-**Why TRACEON:** the shrike is a small songbird that hunts insects and pins them to thorns. It finds the bug and pins it to the exact line. Short, an animal, a hunter, the same family of name as Orca.
+**Why TRACEON:** the traceon is a small songbird that hunts insects and pins them to thorns. It finds the bug and pins it to the exact line. Short, an animal, a hunter, the same family of name as Orca.
 
 ## Positioning
 
@@ -65,7 +65,7 @@ That loop (reproduce, observe, hypothesise, probe, fix, verify) is what makes it
 | 7 | **Inline logs.** Logs appear next to the line that wrote them, and in a filterable panel linked to their request. | MVP |
 | 8 | **Flow review.** On working flows, the agent flags slow steps, N+1 queries, sequential awaits and request waterfalls. | v1 |
 | 9 | **MCP server.** The same tools the in-app agent uses, available to Cursor or Claude Code sessions outside TRACEON. (The server itself ships in MVP because the in-app agents use it.) | MVP |
-| 10 | **Share a recording.** Redacted `.shriketrace` file or a private link for a friend or mentor. | v1 |
+| 10 | **Share a recording.** Redacted `.traceontrace` file or a private link for a friend or mentor. | v1 |
 | 11 | **Python backends.** FastAPI, Flask and Django on Python 3.12+ get the same function steps as Node, through python-agent (`packages/python-agent`). | v2, shipped early |
 
 ## Non-goals

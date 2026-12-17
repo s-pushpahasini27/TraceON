@@ -133,7 +133,7 @@ export interface Route {
 }
 
 export interface ProcessSpec {
-  name: string; // "web", "api", "auth" (becomes SHRIKE_SERVICE)
+  name: string; // "web", "api", "auth" (becomes TRACEON_SERVICE)
   command: string;
   cwd?: string; // relative to the project root
   url?: string; // where it listens, if known
@@ -149,13 +149,13 @@ export interface ProjectInfo {
   routes: Route[];
   processes: ProcessSpec[]; // at least one; the single-command case is [{ name: "app", command: devCommand }]
   expectedPlaces: Place[]; // D11: guessed before anything runs
-  declaredPlaces?: Record<string, { kind: PlaceKind; name: string }>; // D8, from .shrike/config.json "places" (key = host:port or db target)
+  declaredPlaces?: Record<string, { kind: PlaceKind; name: string }>; // D8, from .traceon/config.json "places" (key = host:port or db target)
   notes?: string[]; // plain-words caveats about how TRACEON will start it (shown in Setup)
   placesFrom?: "plan" | "skill"; // expectedPlaces came from Claude's start plan or the run skill; absent = the scanner's guess (lanes-from-plan)
-  liveUrl?: string; // .shrike/config.json "liveUrl": the deployed site (#54); with no dev command, Run opens it instead of starting anything
-  origins?: string[]; // .shrike/config.json "origins": extra API hosts the user lists for the live site
+  liveUrl?: string; // .traceon/config.json "liveUrl": the deployed site (#54); with no dev command, Run opens it instead of starting anything
+  origins?: string[]; // .traceon/config.json "origins": extra API hosts the user lists for the live site
   livePartition?: string; // set by main with liveUrl: the live site's own session (#55), so its logins survive restarts and never mix with the local pane's
-  redact?: RedactRules; // .shrike/config.json "redact" (#52), validated by main; a broken block is dropped with a note
+  redact?: RedactRules; // .traceon/config.json "redact" (#52), validated by main; a broken block is dropped with a note
 }
 
 // #52 (docs/07 rule 6): keys and headers are redacted at the store in every mode; keep only spares values from masking
@@ -195,7 +195,7 @@ export interface Skill {
   id: string; // file name without .md (or the skill folder name)
   name: string; // "N+1 hunter"
   when: string; // one line: when it applies
-  source?: "builtin" | "project" | "personal" | "claude"; // S1/S2: prompts/skills, .shrike/skills, ~/.shrike/skills, ~/.claude/skills (read-only)
+  source?: "builtin" | "project" | "personal" | "claude"; // S1/S2: prompts/skills, .traceon/skills, ~/.traceon/skills, ~/.claude/skills (read-only)
   path?: string; // absolute path of the skill file
   readOnly?: boolean; // claude-sourced skills are never edited in place
   version?: number;
@@ -540,7 +540,7 @@ export interface SelfCheck {
   checked: number; // lessons checked
   found: { lessonId: string; title: string; where?: string; fixed?: boolean }[];
   note?: string; // failed: why, in plain words
-  by: "shrike" | "agent";
+  by: "traceon" | "agent";
 }
 export interface ReviewLessonsView {
   ready: boolean; // gh is set up and the project is a GitHub repo
@@ -593,7 +593,7 @@ export interface Workspace { // WS1: one row of the workspaces rail (a worktree 
   project: string; // project name
   name: string; // "main", a TRACEON worktree name, or the folder name of a worktree made outside TRACEON
   label?: string; // the user's own name for it (Rename)
-  kind: "main" | "shrike" | "git";
+  kind: "main" | "traceon" | "git";
   branch: string;
   current: boolean;
   running: boolean;
@@ -671,7 +671,7 @@ export interface QuestObjective {
   sentAt?: number; // sent to the agent's up next
   workspace?: string; // sent to a new workspace
 }
-export interface Quest { // .shrike/quests/<id>.json
+export interface Quest { // .traceon/quests/<id>.json
   id: string;
   title: string;
   idea: string;
@@ -712,8 +712,8 @@ export interface AgentOptions { // hidden moves made obvious
   context?: string[]; // extra context lines (point picks, dragged stations)
 }
 
-// MCP: the tools hub (docs/13 MCP). TRACEON reads Claude Code's MCP config, keeps its own in ~/.shrike/mcp.json and <project>/.shrike/mcp.json.
-export type McpSource = "claude-user" | "claude-project" | "claude-local" | "shrike-personal" | "shrike-project";
+// MCP: the tools hub (docs/13 MCP). TRACEON reads Claude Code's MCP config, keeps its own in ~/.traceon/mcp.json and <project>/.traceon/mcp.json.
+export type McpSource = "claude-user" | "claude-project" | "claude-local" | "traceon-personal" | "traceon-project";
 export interface McpTool {
   name: string;
   description?: string;
@@ -785,7 +785,7 @@ export interface ConnectInfo {
   token: string;
   command: string; // claude mcp add --transport http ...
   configCommand: string; // claude --mcp-config '<userData>/mcp.json'
-  skill: string; // SKILL.md text for ~/.claude/skills/shrike/
+  skill: string; // SKILL.md text for ~/.claude/skills/traceon/
   settings: string; // permissions.deny for Claude Code's own edit and shell tools
   clients: { name: string; at: number }[]; // outside clients since TRACEON opened, last call time, newest first
   movedFrom?: number; // the saved port was taken, so the address changed this session
@@ -890,7 +890,7 @@ export interface ApiCollection {
   root: string; // absolute folder
   name: string;
   format: "bru" | "yaml"; // bru: bruno.json + *.bru; yaml: OpenCollection (opencollection.yml + *.yml)
-  owned: boolean; // true for <project>/.shrike/api/*, false for a linked Bruno folder
+  owned: boolean; // true for <project>/.traceon/api/*, false for a linked Bruno folder
   tree: ApiTreeNode[];
   environments: string[];
   defaults: { headers: ApiKv[]; auth: ApiAuth; vars: ApiKv[] };
@@ -1058,7 +1058,7 @@ export interface AgentStep {
   plan?: string[]; // A1: planned checks, on the first step that states a plan
   kind: "message" | "tool_call" | "tool_result" | "findings" | "patch" | "error" | "done";
   text: string; // one-line plain description for the panel
-  tool?: string; // tool name without the "mcp__shrike__" prefix
+  tool?: string; // tool name without the "mcp__traceon__" prefix
   detail?: string; // full input/output JSON or text, shown when expanded
   actionIds?: string[];
   findings?: Finding[];
@@ -1141,7 +1141,7 @@ export interface StartSettings {
 
 export interface StartPlan {
   projectRoot: string;
-  source: "shrike-skill" | "project-skill" | "claude-skill" | "readme" | "explored";
+  source: "traceon-skill" | "project-skill" | "claude-skill" | "readme" | "explored";
   skillId?: string;
   steps: StartStep[];
   services: { name: string; port?: number; url?: string; health?: string }[];
@@ -1321,13 +1321,13 @@ export interface Progress {
 
 export type AppSide = "local" | "live"; // #62: what the app pane of a project with a liveUrl and a dev command shows
 
-// Preload API exposed to the renderer as window.shrike
-export interface ShrikeApi {
+// Preload API exposed to the renderer as window.traceon
+export interface TraceonApi {
   platform?: string; // process.platform from preload: shortcut labels, voice, title bar
   openProjectDialog(): Promise<ProjectInfo | null>;
   openProject(root: string): Promise<ProjectInfo>;
   sampleProjectPath(): Promise<string>;
-  openLiveSite(url: string): Promise<ProjectInfo>; // #54: a scratch project in userData/live/<host> with .shrike/config.json { liveUrl }
+  openLiveSite(url: string): Promise<ProjectInfo>; // #54: a scratch project in userData/live/<host> with .traceon/config.json { liveUrl }
   setLiveUrl(url: string | null): Promise<ProjectInfo>; // #54: Setup's Live URL field
   setAppSide(side: AppSide): Promise<AppSide>; // #62: the Local / Live switch; asks for consent once per host, answers the side now shown
   appPartition(): Promise<string>; // #55: the app pane's partition now (follows the Local / Live side); the app window asks on every run:status
@@ -1357,7 +1357,7 @@ export interface ShrikeApi {
   getActionShot(actionId: string): Promise<string | null>; // PNG data URL of the app pane captured when the action started
   openInEditor(file: string, line: number): Promise<{ ok: boolean; editor?: string; error?: string }>; // user's own editor: cursor, code, zed, webstorm, else OS default
   saveClip(bytes: Uint8Array, ext: "webm" | "mp4"): Promise<string | null>; // save dialog; returns saved path
-  setProcesses(processes: ProcessSpec[]): Promise<ProjectInfo>; // D12: edit and persist to .shrike/config.json
+  setProcesses(processes: ProcessSpec[]): Promise<ProjectInfo>; // D12: edit and persist to .traceon/config.json
   getMemory(): Promise<MemoryNote[]>; // A5
   removeMemory(id: string): Promise<void>;
   getCheckpoints(): Promise<Checkpoint[]>; // A6
@@ -1367,7 +1367,7 @@ export interface ShrikeApi {
   startPointMode(): Promise<void>; // O1: next click in the app pane is captured, not delivered
   cancelPointMode(): Promise<void>;
   exportIssue(actionId: string): Promise<{ markdown: string; clipPath?: string }>; // O6
-  showInFolder(path: string): Promise<void>; // O6 "Show clip in Finder"; absolute path inside the project's .shrike folder
+  showInFolder(path: string): Promise<void>; // O6 "Show clip in Finder"; absolute path inside the project's .traceon folder
   readFileDataUrl(path: string): Promise<string>; // O13 images in the file view; repo-relative, images only
   watchedBy(): Promise<{ client: string; actionIds: string[] }[]>; // A11
   // S: skills
@@ -1375,8 +1375,8 @@ export interface ShrikeApi {
   answerSkillProposal(id: string, keep: boolean): Promise<void>;
   saveAsSkill(from: { actionId?: string; runId?: string; flowId?: string; name?: string }): Promise<Skill>;
   importClaudeSkills(enable: boolean): Promise<Skill[]>;
-  saveAsCommand(name: string, prompt: string): Promise<void>; // hidden move: custom slash command (.shrike/commands)
-  editSkill(skillId: string): Promise<string>; // S1 Edit: repo-relative file for the in-app file view; skills outside the project get a .shrike/skills copy first (skills engineer)
+  saveAsCommand(name: string, prompt: string): Promise<void>; // hidden move: custom slash command (.traceon/commands)
+  editSkill(skillId: string): Promise<string>; // S1 Edit: repo-relative file for the in-app file view; skills outside the project get a .traceon/skills copy first (skills engineer)
   claudeSkillsOffer(): Promise<number | null>; // S2: how many ~/.claude/skills to offer, null once answered or none (skills engineer)
   listSkillDrafts(): Promise<SkillDraft[]>; // evolve-on-outcome: pending, applied and undone learnings, newest first
   undoSkillLevel(draftId: string): Promise<void>; // [Level Up] Undo: the previous version's bytes come back
@@ -1402,8 +1402,8 @@ export interface ShrikeApi {
   connectInfo(): Promise<ConnectInfo>; // MCP9: use TRACEON from your own Claude Code
   connectResetToken(): Promise<ConnectInfo>; // a new token; anything connected with the old one is cut off
   // AP: the API client (main/api)
-  apiCollections(): Promise<ApiCollection[]>; // the project's own (.shrike/api/*) plus linked Bruno folders
-  apiCreateCollection(name: string): Promise<ApiCollection>; // <project>/.shrike/api/<name>/, Bruno format
+  apiCollections(): Promise<ApiCollection[]>; // the project's own (.traceon/api/*) plus linked Bruno folders
+  apiCreateCollection(name: string): Promise<ApiCollection>; // <project>/.traceon/api/<name>/, Bruno format
   apiLinkCollection(): Promise<ApiCollection | null>; // folder dialog: open an existing Bruno collection in place
   apiUnlinkCollection(id: string): Promise<void>; // forgets the link, never deletes files
   apiReadRequest(collectionId: string, path: string): Promise<ApiRequest>;
@@ -1422,7 +1422,7 @@ export interface ShrikeApi {
   apiPickFile(): Promise<string | null>; // a file for a multipart field
   apiRoutes(refresh?: boolean): Promise<RoutesView>; // AP20: spec (repo file or the app's own well-known URL) merged with scanned routes and accepted guesses
   apiGuessRoutes(routes: { method: string; path: string }[]): Promise<RouteGuess[]>; // AP22: a read-only agent run; nothing is saved
-  apiSaveGuess(guess: RouteGuess): Promise<RoutesView>; // AP22: the user accepted it: .shrike/api/guessed-routes.json and a request in the project's collection
+  apiSaveGuess(guess: RouteGuess): Promise<RoutesView>; // AP22: the user accepted it: .traceon/api/guessed-routes.json and a request in the project's collection
   apiSaveResponse(bytes: Uint8Array, name: string): Promise<string | null>; // AP-res: save dialog for a response body; null when the user cancels
   // G: git and GitHub
   gitState(): Promise<GitState>;
@@ -1496,7 +1496,7 @@ export interface ShrikeApi {
   saveRecipe(id: string, settings: RecipeSettings, scope: "project" | "personal"): Promise<ActionRecipe[]>;
   resetRecipe(id: string): Promise<ActionRecipe[]>; // clears this project's and your default, back to built-in
   waiveReview(): Promise<SdlcState>; // L5: skip the review for the change in flight (sdlc engineer)
-  listCommands(): Promise<{ name: string; prompt: string }[]>; // saved slash commands from .shrike/commands/<name>.md (sdlc engineer)
+  listCommands(): Promise<{ name: string; prompt: string }[]>; // saved slash commands from .traceon/commands/<name>.md (sdlc engineer)
   // V: voice (TraceonVoice.app helper, Jev fallback)
   voiceSend(cmd: VoiceCommand): Promise<void>; // starts the helper on first use
   openVoiceSettings(pane: "mic" | "speech" | "dictation"): Promise<void>; // System Settings: Privacy, or Keyboard for Dictation
@@ -1546,7 +1546,7 @@ export interface ShrikeApi {
   listIssues(): Promise<GhIssue[]>; // gh issue list, read only
   importIssue(n: number): Promise<Quest>;
   questAct(id: string, act: QuestAct): Promise<Quest[]>;
-  on<K extends keyof ShrikeEvents>(channel: K, cb: (payload: ShrikeEvents[K]) => void): () => void;
+  on<K extends keyof TraceonEvents>(channel: K, cb: (payload: TraceonEvents[K]) => void): () => void;
 }
 
 // V: voice. JSON lines to and from TraceonVoice.app, relayed by main.
@@ -1629,7 +1629,7 @@ export interface VoicePlanRequest {
 export type VoicePlanResult = { ok: true; json: unknown; ms: number } | { ok: false; error: "missing" | "timeout" | "failed" | "broken" }; // broken: the model is there but won't load (corrupt, or node-llama-cpp failed)
 
 // main → renderer push channels
-export interface ShrikeEvents {
+export interface TraceonEvents {
   "run:status": RunStatus;
   "run:output": string; // raw chunk of dev server stdout/stderr
   "actions:update": ActionView[]; // only the actions that changed
@@ -1690,7 +1690,7 @@ export interface ShrikeEvents {
 }
 
 // What the MCP server needs from the desktop main process
-export interface ShrikeHost {
+export interface TraceonHost {
   projectRoot(): string;
   listActions(): ActionView[];
   getAction(id: string): ActionView | undefined;
@@ -1717,8 +1717,8 @@ export interface ShrikeHost {
   remember(note: { text: string; file?: string; line?: number }): Promise<MemoryNote>; // A5, MCP tool "remember"
   noteWatch(client: string, actionIds: string[]): void; // A11, called when an MCP client reads trips
   liveOrigins?(): string[]; // #53: set by main; the live project's origins (liveUrl's first). Empty or missing: a local project
-  redactKeep?(): string[] | undefined; // #52: set by main; .shrike/config.json redact.keep, names whose values live tool output doesn't mask
-  drive?: ShrikeDriver; // B5: set by main; its tools are offered to outside MCP clients only (flows engineer)
+  redactKeep?(): string[] | undefined; // #52: set by main; .traceon/config.json redact.keep, names whose values live tool output doesn't mask
+  drive?: TraceonDriver; // B5: set by main; its tools are offered to outside MCP clients only (flows engineer)
   askOptions?(req: OptionsAsk): Promise<OptionsReply>; // M1: set by main; waits for the user's cards, or times out with action "waiting"
   preflight?(): Promise<string>; // CI3: set by main; runs only legs from the CI config or the lessons skill, through the guarded shell
   selfReview?(results?: SelfReviewResult[]): Promise<string>; // RL5: set by main; no results returns the checklist, results record it
@@ -1734,7 +1734,7 @@ export interface ApiHost {
 }
 
 // B5: TRACEON itself as MCP tools, so an outside agent can operate TRACEON the way it drives any app (flows engineer)
-export interface ShrikeDriver {
+export interface TraceonDriver {
   openProject(root: string): Promise<ProjectInfo>;
   run(): Promise<RunStatus>;
   stop(): Promise<RunStatus>;

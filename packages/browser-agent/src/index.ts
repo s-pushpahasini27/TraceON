@@ -57,8 +57,8 @@ function onSubmit(ev: SubmitEvent): void {
 
 function install(): void {
   const w = window as unknown as Record<string, unknown>;
-  if (w.__shrike || window.top !== window) return;
-  Object.defineProperty(window, "__shrike", { value: { snapshot, click, type, point: setPoint, record: setRecording }, configurable: true });
+  if (w.__traceon || window.top !== window) return;
+  Object.defineProperty(window, "__traceon", { value: { snapshot, click, type, point: setPoint, record: setRecording }, configurable: true });
 
   send({ type: "hello", source: "browser", url: location.href, at: Date.now() });
   // Open the page-load action at document start so requests made before DOMContentLoaded join it.

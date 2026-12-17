@@ -72,7 +72,7 @@ export function ownerOf(cls, method) {
   return p && p !== Object.prototype ? p : undefined;
 }
 
-export function once(proto, tag = "__shrike") {
+export function once(proto, tag = "__traceon") {
   if (!proto || Object.hasOwn(proto, tag)) return false;
   Object.defineProperty(proto, tag, { value: true });
   return true;

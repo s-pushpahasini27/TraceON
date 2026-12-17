@@ -1,6 +1,6 @@
 // Firestore look-inside through the local emulator's REST API (reads only: list collections, list documents).
 // ponytail: the emulator only; a real project needs firebase-admin with a service account (upgrade path).
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 

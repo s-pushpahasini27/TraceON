@@ -1,6 +1,6 @@
 import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationRaw } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
-import { code } from "@shrike/design";
+import { code } from "@traceon/design";
 
 // Syntax colours for code panes in the 3D space: per-line token arrays, cached per file.
 export interface Token {
@@ -13,7 +13,7 @@ const v = (k: keyof typeof code) => `var(--code-${k})`;
 export const CODE_FG = v("fg");
 
 const theme: ThemeRegistrationRaw = {
-  name: "shrike-void",
+  name: "traceon-void",
   type: "dark",
   settings: [
     { settings: { foreground: CODE_FG, background: v("bg") } },
@@ -61,7 +61,7 @@ export function highlight(file: string, text: string): Promise<Token[][]> {
   const lines = !lang
     ? Promise.resolve(plain(src))
     : highlighter()
-        .then((h) => h.codeToTokensBase(src, { lang, theme: "shrike-void" }).map((l) => l.map((t) => ({ content: t.content, color: t.color ?? CODE_FG }))))
+        .then((h) => h.codeToTokensBase(src, { lang, theme: "traceon-void" }).map((l) => l.map((t) => ({ content: t.content, color: t.color ?? CODE_FG }))))
         .catch(() => plain(src));
   cache.set(file, { text, lines });
   return lines;

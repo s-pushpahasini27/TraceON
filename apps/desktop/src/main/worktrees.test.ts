@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { adoptFix, changedFiles, createWorktree, git, listWorktrees, mainRoot, pickOffset, removeWorktree, unmergedFiles, worktreePath } from "./worktrees.ts";
 
 async function repo(): Promise<string> {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "shrike-wt-")));
+  const root = realpathSync.native(mkdtempSync(join(tmpdir(), "traceon-wt-")));
   mkdirSync(join(root, "node_modules/dep"), { recursive: true });
   writeFileSync(join(root, "node_modules/dep/index.js"), "export default 1;\n");
   writeFileSync(join(root, ".gitignore"), "node_modules/\n.env\n");
@@ -35,7 +35,7 @@ test("W1/W5: create, list, change, adopt and remove a worktree in a throwaway re
   assert.ok(existsSync(join(a.path, ".env")));
   assert.equal(await mainRoot(a.path), main);
   assert.deepEqual(await changedFiles(main, "fix-cents"), []);
-  assert.equal((await git(main, ["status", "--porcelain"])).includes(".shrike"), false, "worktrees don't show in your git status");
+  assert.equal((await git(main, ["status", "--porcelain"])).includes(".traceon"), false, "worktrees don't show in your git status");
 
   const list = await listWorktrees(main);
   assert.deepEqual(list.map((w) => [w.name, w.branch, w.portOffset, w.note]), [
@@ -69,10 +69,10 @@ test("W1/W5: create, list, change, adopt and remove a worktree in a throwaway re
 });
 
 test("not a git repo: plain words", async () => {
-  await assert.rejects(mainRoot(mkdtempSync(join(tmpdir(), "shrike-nogit-"))), /isn't a git repository/);
+  await assert.rejects(mainRoot(mkdtempSync(join(tmpdir(), "traceon-nogit-"))), /isn't a git repository/);
 });
 
-test("W2: offsets skip the project's own port gaps; odd untracked files copy; .shrike state and run files stay out of a fix", async () => {
+test("W2: offsets skip the project's own port gaps; odd untracked files copy; .traceon state and run files stay out of a fix", async () => {
   assert.equal(pickOffset([], [5173, 3001]), 100);
   assert.equal(pickOffset([], [3000, 3100]), 200, "3000+100 would land on 3100");
   assert.equal(pickOffset([200], [3000, 3100]), 400, "300 is 100 from 200: two worktrees would clash");
@@ -80,8 +80,8 @@ test("W2: offsets skip the project's own port gaps; odd untracked files copy; .s
   assert.equal(pickOffset([100], []), 200);
 
   const main = await repo();
-  mkdirSync(join(main, ".shrike/flows"), { recursive: true });
-  writeFileSync(join(main, ".shrike/flows/f.json"), "{}\n");
+  mkdirSync(join(main, ".traceon/flows"), { recursive: true });
+  writeFileSync(join(main, ".traceon/flows/f.json"), "{}\n");
   await git(main, ["add", "-A"]);
   await git(main, ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "flow"]);
   symlinkSync("nope", join(main, "dangling"));
@@ -92,19 +92,19 @@ test("W2: offsets skip the project's own port gaps; odd untracked files copy; .s
   const w = await createWorktree(main, "w4", undefined, [3000, 3100]);
   assert.equal(w.portOffset, 200);
   writeFileSync(join(w.path, "a.ts"), "export const total = 4900;\n");
-  writeFileSync(join(w.path, ".shrike/flows/f.json"), '{"lastRun":1}\n');
+  writeFileSync(join(w.path, ".traceon/flows/f.json"), '{"lastRun":1}\n');
   writeFileSync(join(w.path, "server.log"), "ran\n");
-  assert.deepEqual(await changedFiles(main, "w4"), ["a.ts", "server.log"], ".shrike state isn't a change");
-  writeFileSync(join(main, ".shrike/flows/f.json"), '{"lastRun":2}\n');
+  assert.deepEqual(await changedFiles(main, "w4"), ["a.ts", "server.log"], ".traceon state isn't a change");
+  writeFileSync(join(main, ".traceon/flows/f.json"), '{"lastRun":2}\n');
   assert.deepEqual(await adoptFix(main, "w4", ["a.ts"]), ["a.ts"], "only the fix's own files come over");
   assert.ok(!existsSync(join(main, "server.log")));
-  assert.equal(readFileSync(join(main, ".shrike/flows/f.json"), "utf8"), '{"lastRun":2}\n');
+  assert.equal(readFileSync(join(main, ".traceon/flows/f.json"), "utf8"), '{"lastRun":2}\n');
   await removeWorktree(main, "w4");
 
   // a half-made worktree (folder and branch, no metadata) can still be removed and its name reused
-  await git(main, ["worktree", "add", "-b", "shrike/w5", worktreePath(main, "w5"), "HEAD"]);
+  await git(main, ["worktree", "add", "-b", "traceon/w5", worktreePath(main, "w5"), "HEAD"]);
   await removeWorktree(main, "w5");
-  assert.equal((await git(main, ["branch", "--list", "shrike/*"])).trim(), "");
+  assert.equal((await git(main, ["branch", "--list", "traceon/*"])).trim(), "");
   await createWorktree(main, "w5");
   await removeWorktree(main, "w5");
 

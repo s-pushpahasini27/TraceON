@@ -1,6 +1,6 @@
-import { color, font, radius } from "@shrike/design";
-import { maskAction } from "@shrike/redact";
-import type { ActionView, DebugEvent, TimelineNode } from "@shrike/schema";
+import { color, font, radius } from "@traceon/design";
+import { maskAction } from "@traceon/redact";
+import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 import type { Token } from "../lib/highlight.ts";
 import { enclosingFunction } from "../lib/panes.ts";
 import { toSteps } from "../lib/steps.ts";

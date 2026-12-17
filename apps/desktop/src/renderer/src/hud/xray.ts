@@ -1,4 +1,4 @@
-import type { AgentStep } from "@shrike/schema";
+import type { AgentStep } from "@traceon/schema";
 
 // X-ray: pure helpers over a run's steps (X1 activity, X2 files, X3 thinking, X4 skill, X6 tokens).
 

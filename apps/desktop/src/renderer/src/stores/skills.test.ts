@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { AgentStep, Skill } from "@shrike/schema";
+import type { AgentStep, Skill } from "@traceon/schema";
 import { checklist, filterSkills, improvedAgo, sourceLabel } from "./skills.ts";
 
 const step = (kind: AgentStep["kind"]): AgentStep => ({ id: Math.random().toString(16), runId: "r", kind, text: "x", createdAt: 1 });

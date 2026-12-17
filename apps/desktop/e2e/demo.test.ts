@@ -1,4 +1,4 @@
-// Killer demo on the Thread, driven like a user against the BUILT app. Run `pnpm build` first, then `pnpm --filter @shrike/desktop e2e`.
+// Killer demo on the Thread, driven like a user against the BUILT app. Run `pnpm build` first, then `pnpm --filter @traceon/desktop e2e`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -18,9 +18,9 @@ const focusedTrip = (win: Page) => win.locator(".th-trip.focus").getAttribute("d
 const focusedStation = (win: Page) => win.locator(".th-trip.focus .th-st.focus").getAttribute("data-i");
 
 test("killer demo: click Add Todo, the trip snaps in DATABASE and dives into the bad value", { timeout: 300_000 }, async () => {
-  const tmp = mkdtempSync(join(tmpdir(), "shrike-e2e-editor-"));
+  const tmp = mkdtempSync(join(tmpdir(), "traceon-e2e-editor-"));
   const editorLog = join(tmp, "opened.txt");
-  const { app, win, cleanup } = await launch({ SHRIKE_EDITOR_LOG: editorLog });
+  const { app, win, cleanup } = await launch({ TRACEON_EDITOR_LOG: editorLog });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" }); // play the motion even if this Mac has Reduce Motion on
     await win.getByRole("button", { name: "Open the sample project" }).waitFor();

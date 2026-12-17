@@ -17,14 +17,14 @@ TRACE = "4bf92f3577b34da6a3ce929d0e0e4736"
 Run = namedtuple("Run", "got stderr stdout seconds")
 
 
-def run_app(shrike=True, extra_path="", script="app.py", python=sys.executable, ingest="", timeout=30, env_extra=None):
+def run_app(traceon=True, extra_path="", script="app.py", python=sys.executable, ingest="", timeout=30, env_extra=None):
     """Runs a test/proj script (in a temp copy of the project) against a fake ingest. Returns (messages, stderr)."""
     got = []
 
     class Ingest(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
             body = self.rfile.read(int(self.headers["content-length"]))
-            got.append((self.path, self.headers["x-shrike-token"], json.loads(body)))
+            got.append((self.path, self.headers["x-traceon-token"], json.loads(body)))
             self.send_response(204)
             self.end_headers()
 
@@ -40,10 +40,10 @@ def run_app(shrike=True, extra_path="", script="app.py", python=sys.executable, 
         os.makedirs(site)
         with open(os.path.join(site, "vendored.py"), "w") as f:
             f.write("def half(n):\n    return n / 2\n")
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("SHRIKE_", "PYTHON"))}
-        env["PYTHONPATH"] = os.pathsep.join(p for p in (SRC if shrike else "", os.path.join(HERE, "libs"), site, extra_path) if p)
-        if shrike:
-            env.update(SHRIKE_INGEST_URL=ingest or f"http://127.0.0.1:{server.server_port}", SHRIKE_TOKEN="tok", SHRIKE_PROJECT_ROOT=root, SHRIKE_SERVICE="api")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("TRACEON_", "PYTHON"))}
+        env["PYTHONPATH"] = os.pathsep.join(p for p in (SRC if traceon else "", os.path.join(HERE, "libs"), site, extra_path) if p)
+        if traceon:
+            env.update(TRACEON_INGEST_URL=ingest or f"http://127.0.0.1:{server.server_port}", TRACEON_TOKEN="tok", TRACEON_PROJECT_ROOT=root, TRACEON_SERVICE="api")
         env.update(env_extra or {})
         t0 = time.perf_counter()
         p = subprocess.run([python, script], cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
@@ -129,8 +129,8 @@ class Agent(unittest.TestCase):
         echo = self.by_name["echo()"][0]
         self.assertEqual((echo["parentId"], echo["args"], echo["returned"]), (req["id"], ["body=b'hi there'"], "b'HI THERE'"))
 
-    def test_inert_without_shrike_env(self):
-        got, stderr, _, _ = run_app(shrike=False)
+    def test_inert_without_traceon_env(self):
+        got, stderr, _, _ = run_app(traceon=False)
         self.assertEqual(got, [])
         self.assertEqual(stderr.strip(), "HI THERE")
 
@@ -191,7 +191,7 @@ class Safety(unittest.TestCase):
     def test_queue_keeps_the_newest_10k(self):
         sys.path.insert(0, SRC)
         try:
-            from shrike_agent.exporter import MAX_QUEUE, Exporter
+            from traceon_agent.exporter import MAX_QUEUE, Exporter
         finally:
             sys.path.remove(SRC)
         out = Exporter("http://127.0.0.1:9", "t")
@@ -202,7 +202,7 @@ class Safety(unittest.TestCase):
         out.queue.clear()
 
     def test_caller_script_calls_start_trips_with_a_traceparent(self):
-        run = run_app(script="cron.py", env_extra={"SHRIKE_CALLER": "cron"})
+        run = run_app(script="cron.py", env_extra={"TRACEON_CALLER": "cron"})
         port, *seen = run.stdout.split()
         calls = [e for _, _, m in run.got if m["type"] == "events" for e in m["events"] if e["kind"] == "external_call"]
         self.assertEqual([(e["name"], e["status"], e["http"].get("status")) for e in calls], [(f"POST localhost:{port}/orders", "error", 500), (f"POST localhost:{port}/ok", "ok", 200), ("GET localhost:9/nobody", "error", None)])
@@ -211,7 +211,7 @@ class Safety(unittest.TestCase):
         self.assertEqual((calls[0]["place"]["id"], calls[0]["source"]["file"]), (f"outside:localhost:{port}", "cron.py"))
         self.assertEqual(len({e["traceId"] for e in calls}), 3, "one trip per call")
         plain = run_app(script="cron.py")
-        self.assertFalse([e for _, _, m in plain.got if m["type"] == "events" for e in m["events"] if e["kind"] == "external_call"], "only a SHRIKE_CALLER script")
+        self.assertFalse([e for _, _, m in plain.got if m["type"] == "events" for e in m["events"] if e["kind"] == "external_call"], "only a TRACEON_CALLER script")
         self.assertEqual(plain.stdout.split()[1:], ["None", "None"])
 
 
@@ -227,14 +227,14 @@ class Spawn(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_outgoing_bodies_are_kept_only_when_readable(self):
         sys.path.insert(0, SRC)
-        from shrike_agent import outgoing
+        from traceon_agent import outgoing
 
         self.assertEqual(outgoing._text(b'{"EUR": "0.92"}', "application/json"), '{"EUR": "0.92"}')
         self.assertIsNone(outgoing._text(b"\x89PNG", "image/png"))
 
     def test_a_virtualenv_in_a_subfolder_is_not_project_code(self):
         sys.path.insert(0, SRC)
-        from shrike_agent import trace
+        from traceon_agent import trace
 
         with tempfile.TemporaryDirectory() as root:
             trace.project, trace._files = os.path.realpath(root), {}

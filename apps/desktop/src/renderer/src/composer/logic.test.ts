@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { AgentRunInfo, AgentStep } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep } from "@traceon/schema";
 import { answerOf, atQuery, dropAt, turns } from "./logic.ts";
 
 test("@ under the caret opens the file list; an email or a finished word does not", () => {

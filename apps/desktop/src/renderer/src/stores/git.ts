@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { Finding, Flow, GitState, PullRequest } from "@shrike/schema";
+import type { Finding, Flow, GitState, PullRequest } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { useActions } from "./actions.ts";
 import { useAgent } from "./agent.ts";
@@ -31,7 +31,7 @@ interface GitStore {
 }
 
 /** Files changed by fixes TRACEON applied (checkpoints still applied) that git also sees as changed. */
-export function shrikeFiles(state: GitState | null): string[] {
+export function traceonFiles(state: GitState | null): string[] {
   const changed = new Set(state?.changed.map((c) => c.path) ?? []);
   const cps = useAgent.getState().checkpoints.filter((c) => c.current);
   return [...new Set(cps.flatMap((c) => c.files))].filter((f) => changed.has(f));
@@ -79,7 +79,7 @@ export const useGit = create<GitStore>((set, get) => {
     },
     pick: (picked) => set({ picked }),
     async ship(title) {
-      const files = get().picked ?? shrikeFiles(get().state);
+      const files = get().picked ?? traceonFiles(get().state);
       const message = useScm.getState().message.trim();
       const pr = await run("ship", () => api().shipFix({ actionId: brokenTrip(), files, ...(title ? { title } : {}), ...(message ? { message } : {}) }), (p) => `Opened pull request #${p.number}.`);
       if (pr) set({ picked: null });

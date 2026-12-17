@@ -1,4 +1,4 @@
-import type { ActionView, BuildRail, BuildStage, Checkpoint, Finding, Flow, GitState, OptionsSession, Quest, Race, SdlcStage, SdlcState, ShrikeEvents } from "@shrike/schema";
+import type { ActionView, BuildRail, BuildStage, Checkpoint, Finding, Flow, GitState, OptionsSession, Quest, Race, SdlcStage, SdlcState, TraceonEvents } from "@traceon/schema";
 
 // L1–L7: where the change in flight is, Spot → Watch. Pure computeSdlc (tested) plus a collector fed by the
 // main→renderer event stream, so it sees every other engineer's state without importing their modules.
@@ -269,7 +269,7 @@ export function computeBuild(i: BuildInput): BuildRail | undefined {
 
 // ---------- collector ----------
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 const ZERO_TRACE = "0".repeat(32);
 
 class Collector {
@@ -302,10 +302,10 @@ class Collector {
   }
 
   /** Every main→renderer event passes through here (ipc.ts emit). */
-  observe<K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]): void {
+  observe<K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]): void {
     switch (channel) {
       case "agent:step": {
-        const s = payload as ShrikeEvents["agent:step"];
+        const s = payload as TraceonEvents["agent:step"];
         if (s.kind !== "findings") return;
         this.findings = [...this.findings.slice(-20), { at: s.createdAt, summary: s.summary ?? s.text, actionIds: s.actionIds ?? [] }];
         break;

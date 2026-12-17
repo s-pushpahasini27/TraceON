@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, SourceLocation, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, SourceLocation, TimelineNode } from "@traceon/schema";
 
 export function formatDuration(ms: number | undefined): string {
   if (ms == null || !Number.isFinite(ms)) return "";

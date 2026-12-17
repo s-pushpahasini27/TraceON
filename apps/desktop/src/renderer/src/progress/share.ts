@@ -1,5 +1,5 @@
-import type { Progress, SkillRank } from "@shrike/schema";
-import { color, font } from "@shrike/design";
+import type { Progress, SkillRank } from "@traceon/schema";
+import { color, font } from "@traceon/design";
 import { fmtXp } from "./parts.tsx";
 
 // XP7 Share as image: the profile card drawn on an offscreen canvas, 1200×630 (the size link previews use).

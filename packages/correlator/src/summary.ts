@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, TimelineNode, WhatHappened, WhatHappenedStep } from "@shrike/schema";
+import type { ActionView, DebugEvent, TimelineNode, WhatHappened, WhatHappenedStep } from "@traceon/schema";
 import { findFlags } from "./flags.ts";
 import {
   allEvents, callPath, calleeOf, errMsg, fmtMs, hasFailedFnWithMessage, httpStatus, isFailure, outsideName, refusalMessage, reqName,

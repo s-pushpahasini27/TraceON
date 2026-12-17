@@ -7,7 +7,7 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const goal = opt("-p") ?? "";
-const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.shrike;
+const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.traceon;
 const delay = Number(process.env.FAKE_CLAUDE_DELAY ?? 120);
 const session = `fake-quest-${Date.now()}`;
 if (process.env.FAKE_CLAUDE_DIR) appendFileSync(join(process.env.FAKE_CLAUDE_DIR, "calls.jsonl"), `${JSON.stringify({ kind: "quest", session, goal: goal.slice(0, 400) })}\n`);
@@ -31,7 +31,7 @@ const pause = () => new Promise((r) => setTimeout(r, delay));
 let n = 0;
 async function call(name, input) {
   const id = `toolu_${++n}`;
-  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__shrike__${name}`, input }] } });
+  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__traceon__${name}`, input }] } });
   const r = await rpc("tools/call", { name, arguments: input });
   const text = r.content.map((c) => c.text).join("\n");
   out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }], is_error: !!r.isError }] } });
@@ -41,7 +41,7 @@ async function call(name, input) {
 const say = async (text) => (out({ type: "assistant", message: { id: `msg_s${++n}`, content: [{ type: "text", text }] } }), pause());
 const end = () => (out({ type: "result", subtype: "success", is_error: false, result: "Done", usage: { input_tokens: 10, output_tokens: 10 }, total_cost_usd: 0 }), process.exit(0));
 
-out({ type: "system", subtype: "init", mcp_servers: [{ name: "shrike", status: "connected" }], model: "claude-opus-5-5[1m]" });
+out({ type: "system", subtype: "init", mcp_servers: [{ name: "traceon", status: "connected" }], model: "claude-opus-5-5[1m]" });
 await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-code", version: "2.1.280" } });
 await rpc("notifications/initialized", {}, true);
 

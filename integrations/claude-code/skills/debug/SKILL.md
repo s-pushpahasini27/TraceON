@@ -1,11 +1,11 @@
 ---
 name: debug
-description: Debug a web app with TRACEON's recordings. Use when a button, page or request in the user's web app misbehaves and TRACEON is open with the shrike MCP tools connected.
+description: Debug a web app with TRACEON's recordings. Use when a button, page or request in the user's web app misbehaves and TRACEON is open with the traceon MCP tools connected.
 ---
 
 # Debugging with TRACEON
 
-TRACEON runs the user's app and records each click from the page to the database. Use its `shrike` MCP tools to see what really happened instead of guessing from the code.
+TRACEON runs the user's app and records each click from the page to the database. Use its `traceon` MCP tools to see what really happened instead of guessing from the code.
 
 1. Get the app running: `run_app` if it isn't, then `app_snapshot` to see the page.
 2. Reproduce the problem. Ask the user to click it in TRACEON, or do it yourself with `app_click`, `app_type` or `run_scenario`.

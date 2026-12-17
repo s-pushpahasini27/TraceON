@@ -12,7 +12,7 @@ import { toSteps } from "../lib/steps.ts";
 import { buildTrip } from "../lib/thread-layout.ts";
 import { useActions } from "../stores/actions.ts";
 import { projectPlaces, useThread } from "../stores/thread.ts";
-import { compareLocalLive } from "@shrike/correlator/compare";
+import { compareLocalLive } from "@traceon/correlator/compare";
 import { useProject } from "../stores/project.ts";
 import { diveTarget, forShare, frameCount, makeCard, makeScene, maxCodeRows, paint, paintCard, paintSplit,snippetRange, splitFrame, type Aspect, type ClipScene, type DiveCode, type Shot } from "./paint.ts";
 

@@ -1,12 +1,12 @@
 # 05 · The debug agent
 
-The agent is the product's headline. TRACEON doesn't own the brain: it runs **the user's own coding agent** and gives it tools that act on the running app and read TRACEON's recordings. All tools are served by `@shrike/mcp-server`, which also enforces approvals, so the rules are the same whichever brain is driving.
+The agent is the product's headline. TRACEON doesn't own the brain: it runs **the user's own coding agent** and gives it tools that act on the running app and read TRACEON's recordings. All tools are served by `@traceon/mcp-server`, which also enforces approvals, so the rules are the same whichever brain is driving.
 
 ## Agent brains
 
 | Brain | How TRACEON runs it | Notes |
 |---|---|---|
-| **Claude Code** | Child process, headless (`claude -p`), `--mcp-config` pointing at TRACEON, `--allowedTools` limited to `mcp__shrike__*`, `--output-format stream-json` | Default when installed. Uses the user's Claude subscription. |
+| **Claude Code** | Child process, headless (`claude -p`), `--mcp-config` pointing at TRACEON, `--allowedTools` limited to `mcp__traceon__*`, `--output-format stream-json` | Default when installed. Uses the user's Claude subscription. |
 | **Codex CLI** | `codex exec` with TRACEON in its MCP config, read-only sandbox, JSON event output | Planned: listed in settings, can't be started yet. Uses the user's ChatGPT/OpenAI plan. |
 | **OpenCode** | Headless run with TRACEON as an MCP server, its edit/bash tools disabled | Planned: listed in settings, can't be started yet. Any model OpenCode supports. |
 | **Built-in** | `@anthropic-ai/sdk` tool-use loop in the main process, user's API key (or hosted key on a paid plan) | Fallback when no CLI is installed. Same tools, called in-process. |
@@ -112,7 +112,7 @@ Defined in `packages/mcp-server/src/tools.ts` (the debug agent's tools), `drive.
 |---|---|---|
 | `list_routes` | `{ query? }` | discovered routes with handler file:line |
 | `send_request` | `{ method, url, headers?, body? }` | response + actionId of the traced server work |
-| `list_requests` | `{}` | requests saved in the project's API collections (`.shrike/api`, Bruno format) |
+| `list_requests` | `{}` | requests saved in the project's API collections (`.traceon/api`, Bruno format) |
 | `save_request` | request fields | saves it into the project's API collection without sending it |
 
 ### Code
@@ -190,7 +190,7 @@ On hitting a limit, the agent must call `report_findings` with what it has, labe
   - `app_navigate`: same-origin pages open without asking. Paths that look like they change state (`logout`, `signout`, `unsubscribe`, `delete`, `cron`, `webhook`, or a `token=` query) ask once per path.
   - `app_click` and `app_type` on a live page ask first, naming the element. `run_scenario` shows one card listing every step; declining returns a refusal the agent can read.
   - An agent's request never follows a redirect off its origin. A page redirect inside the app pane isn't stopped yet. The host enforces the origin list, the GET and HEAD rule and the redirect rule too (`http-send.ts`, `api/exec.ts`, `appNavigate` in `host.ts`), so a new tool can't skip them. There is no autopilot that answers these cards.
-  - Live tool output can carry end-user data. Emails, phone numbers and IBANs become `[email#1]`, `[phone#1]` and `[iban#1]` in every tool's output in a live project (`redactPii` from `@shrike/redact`, #51, in `packages/mcp-server/src/tools.ts`), and live events already arrive that way from the store; value masking (#52) plugs in at the same place.
+  - Live tool output can carry end-user data. Emails, phone numbers and IBANs become `[email#1]`, `[phone#1]` and `[iban#1]` in every tool's output in a live project (`redactPii` from `@traceon/redact`, #51, in `packages/mcp-server/src/tools.ts`), and live events already arrive that way from the store; value masking (#52) plugs in at the same place.
 - **No shell tool for the debug agent.** It can't run commands; it can suggest one for the user to run. Only TRACEON's own start agent and `preflight` run commands, through the guarded shell (R6).
 - **Data-changing requests:** `POST/PUT/PATCH/DELETE` to the local app outside a recorded user scenario need an approval click. On a live origin they're refused.
 - **Secrets:** login forms. The agent asks the user to log in in the app pane, or uses a scenario step marked `secret` whose value never enters model context.
@@ -239,7 +239,7 @@ These feed the What happened? card and flow review. The AI explains them; it doe
 
 The same MCP server can be added to Cursor, Claude Code or any MCP client running *outside* TRACEON, while the TRACEON app is open. A user in Cursor can ask "what happened when I clicked Add Todo?" and get the real trace. Outside clients get Recordings, Code, API, App and Fix tools, plus tools that drive TRACEON itself (`run_app`, `list_trips` with optional `status` (broke, slow or worked) and `match` (case-insensitive label text) filters, `focus_trip`, flows). Fixes still go through the diff UI: `propose_patch` waits for the user's click in TRACEON, and the approval card says who sent it ("From claude-code"). The start agent's shell and preflight tools are never offered to outside clients. Marketing line: *give your coding agent eyes*.
 
-Tools → **Use from your own Claude Code** (MCP9) gives one command to copy, `claude mcp add --transport http --scope user shrike http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"`. The address and token are saved in userData `mcp.json` (0600) and reused on the next launch, so it keeps working after TRACEON restarts (if that port is taken, TRACEON moves to a new one and the section says to paste step 1 again); **New token** rotates the token and cuts off outside clients only. It also offers a skill ([prompts/connect/SKILL.md](../prompts/connect/SKILL.md), saved by the user as `~/.claude/skills/shrike/SKILL.md`) and settings that turn off Claude Code's own edit and shell tools, since TRACEON can't switch those off for a Claude Code it didn't start:
+Tools → **Use from your own Claude Code** (MCP9) gives one command to copy, `claude mcp add --transport http --scope user traceon http://127.0.0.1:<port>/mcp --header "Authorization: Bearer <token>"`. The address and token are saved in userData `mcp.json` (0600) and reused on the next launch, so it keeps working after TRACEON restarts (if that port is taken, TRACEON moves to a new one and the section says to paste step 1 again); **New token** rotates the token and cuts off outside clients only. It also offers a skill ([prompts/connect/SKILL.md](../prompts/connect/SKILL.md), saved by the user as `~/.claude/skills/traceon/SKILL.md`) and settings that turn off Claude Code's own edit and shell tools, since TRACEON can't switch those off for a Claude Code it didn't start:
 
 ```json
 { "permissions": { "deny": ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"] } }
@@ -250,6 +250,6 @@ Everything is copied to the clipboard; TRACEON never writes `~/.claude`, `~/.cla
 **The Claude Code plugin** ([integrations/claude-code](../integrations/claude-code/README.md)) can be loaded from the TRACEON checkout with `claude --plugin-dir ./integrations/claude-code`. It includes:
 
 - **TRACEON's tools** through a stdio bridge with no dependencies that reads userData `mcp.json` on each new session and forwards to `127.0.0.1` only, so a restart or **New token** needs nothing redone. With TRACEON closed, `/mcp` says "TRACEON isn't running" and how to reconnect.
-- **The skill** `/shrike:debug`, a copy of `prompts/connect/SKILL.md` kept equal by a test.
-- **A mod** (Claude Code 2.1.287 or later): a line above the prompt with the latest trip (name, worked or broke, where it broke), fed by polling `list_trips` every 4 seconds and redrawn only when it changes, and `/shrike` with the same summary as text. `list_trips` adds `at file:line` to a trip that broke for this. Read-only.
-- **An opt-in guard** (`edits_through_shrike`, off by default): while TRACEON is connected, Claude's own Edit and Write on project files are turned back toward `propose_patch`. A reminder, not a lock; the deny settings above are the lock.
+- **The skill** `/traceon:debug`, a copy of `prompts/connect/SKILL.md` kept equal by a test.
+- **A mod** (Claude Code 2.1.287 or later): a line above the prompt with the latest trip (name, worked or broke, where it broke), fed by polling `list_trips` every 4 seconds and redrawn only when it changes, and `/traceon` with the same summary as text. `list_trips` adds `at file:line` to a trip that broke for this. Read-only.
+- **An opt-in guard** (`edits_through_traceon`, off by default): while TRACEON is connected, Claude's own Edit and Write on project files are turned back toward `propose_patch`. A reminder, not a lock; the deny settings above are the lock.

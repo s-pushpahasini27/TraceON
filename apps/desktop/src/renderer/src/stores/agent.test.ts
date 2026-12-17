@@ -1,10 +1,10 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import type { AgentRunInfo, AgentStep, ShrikeApi } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, TraceonApi } from "@traceon/schema";
 
 const calls: string[] = [];
 const run = (id: string, extra: Partial<AgentRunInfo> = {}): AgentRunInfo => ({ id, goal: "g", brain: "claude-code", status: "running", ...extra });
-const fake: Partial<ShrikeApi> = {
+const fake: Partial<TraceonApi> = {
   askAside: async (runId, q) => (calls.push(`aside ${runId} ${q}`), run("a1", { parentRunId: runId, aside: true, name: "cache" })),
   keepAside: async (id, name) => (calls.push(`keep ${id}`), run(id, { parentRunId: "m1", name: name ?? "cache", color: "violet", status: "done" })),
   stopAgent: async (id) => void calls.push(`stop ${id}`),
@@ -12,7 +12,7 @@ const fake: Partial<ShrikeApi> = {
 };
 const g = globalThis as { window?: unknown };
 const before = g.window;
-g.window = { shrike: fake };
+g.window = { traceon: fake };
 after(() => void (g.window = before)); // the suite shares one process
 
 const { useAgent, branchLines, branchState, onUsage, shownUsage } = await import("./agent.ts");

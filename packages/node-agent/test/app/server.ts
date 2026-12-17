@@ -39,7 +39,7 @@ const routes: Record<string, (req: http.IncomingMessage, res: http.ServerRespons
     }
   },
   "GET /api/env": (_req, res) =>
-    send(res, 200, { shrike: "__shrike" in globalThis, patched: Object.hasOwn(http.Server.prototype, "emit") }),
+    send(res, 200, { traceon: "__traceon" in globalThis, patched: Object.hasOwn(http.Server.prototype, "emit") }),
 };
 
 const server = http.createServer((req, res) => {

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AgentOptions, Flow, HttpRequestSpec, PointPick, Race, SdlcStage, SdlcState } from "@shrike/schema";
+import type { AgentOptions, Flow, HttpRequestSpec, PointPick, Race, SdlcStage, SdlcState } from "@traceon/schema";
 import type { Chip } from "../hud/logic.ts";
 
 export interface Toast {

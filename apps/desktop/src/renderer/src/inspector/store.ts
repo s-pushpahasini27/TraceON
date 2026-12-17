@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { PlaceKind } from "@shrike/schema";
+import type { PlaceKind } from "@traceon/schema";
 import { useUi } from "../stores/ui.ts";
 
 // I1: which place the left dock shows (null: your app). The Thread publishes its lanes in header order.

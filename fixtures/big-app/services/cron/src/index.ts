@@ -1,4 +1,4 @@
-// Nightly reindex: rebuilds the search index from the catalog. TRACEON runs it with SHRIKE_CALLER=cron (see package.json),
+// Nightly reindex: rebuilds the search index from the catalog. TRACEON runs it with TRACEON_CALLER=cron (see package.json),
 // so its trips start in a CRON lane.
 import { urlOf } from "../../shared/http.ts";
 

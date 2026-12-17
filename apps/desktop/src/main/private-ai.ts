@@ -1,6 +1,6 @@
 import { BrowserWindow, dialog } from "electron";
 import { isAbsolute, relative } from "node:path";
-import type { ActionView, ProjectInfo, ShrikeHost } from "@shrike/schema";
+import type { ActionView, ProjectInfo, TraceonHost } from "@traceon/schema";
 import {
   ANALYSIS_INSTRUCTIONS, analysisPayload, approvedGeminiRequest, DEFAULT_GEMINI_MODEL,
   diagnoseTrace, extractTrace, maskForAI,
@@ -102,7 +102,7 @@ Return the smallest source edits justified by the evidence. If evidence is insuf
 export async function correctPrivateTrace(options: {
   project: ProjectInfo; action: ActionView; question: string; signal: AbortSignal;
   currentRoot(): string | undefined;
-  host: Pick<ShrikeHost, "requestApproval">;
+  host: Pick<TraceonHost, "requestApproval">;
   applyTestedPatch(files: FixFile[], rationale: string, assertReady: () => void): Promise<{ patchId: string; status: "applied" | "rejected" }>;
   progress(text: string): void;
 }) {

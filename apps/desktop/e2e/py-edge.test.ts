@@ -7,15 +7,15 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, fixtureCopy, launch, listening, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const ROOT = join(import.meta.dirname, "../../../fixtures/py-edge");
 const PORTS = [4620, 4621];
 const python = join(ROOT, "app/.venv/bin/python");
 const ready = existsSync(python) && spawnSync(python, ["-c", "import sys, fastapi, httpx, sqlalchemy, psycopg; assert sys.version_info >= (3, 12)"]).status === 0;
-const PG = "shrike-py-edge-e2e-pg";
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const PG = "traceon-py-edge-e2e-pg";
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
 const panel = (win: Page) => win.locator(".insp");
 
@@ -25,7 +25,7 @@ function postgres(dir: string): boolean {
     spawnSync("docker", ["rm", "-f", PG], { stdio: "ignore" });
     if (spawnSync("docker", ["run", "-d", "--rm", "--name", PG, "-p", "4622:5432", "-e", "POSTGRES_USER=edge", "-e", "POSTGRES_PASSWORD=edge", "-e", "POSTGRES_DB=edge", "postgres:16"], { stdio: "ignore" }).status === 0) return true;
   }
-  const cfg = join(dir, ".shrike/config.json");
+  const cfg = join(dir, ".traceon/config.json");
   writeFileSync(cfg, readFileSync(cfg, "utf8").replace(".venv/bin/uvicorn", "DATABASE_URL=sqlite:///.data/edge.db .venv/bin/uvicorn"));
   return false;
 }
@@ -34,7 +34,7 @@ test("py-edge: httpx calls in the outside lane, ORM writes with their rows in th
   assert.equal(listening([...PORTS, 4622]), "", "py-edge ports must be free");
   const dir = fixtureCopy("py-edge"); // a temp copy: TRACEON runs nothing under a .claude folder, and worktrees live in one
   const pg = postgres(dir);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: dir });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: dir });
   try {
     await win.getByRole("button", { name: "Open a folder" }).click();
     const setup = win.getByRole("dialog", { name: "Set up py-edge" });
@@ -68,7 +68,7 @@ test("py-edge: httpx calls in the outside lane, ORM writes with their rows in th
     assert.ok(usd.t.stations.some((s) => s.lane === "service:api" && /send_receipt/.test(s.label)), "the background task is in the trip");
     const receipt = usd.t.stations.findIndex((s) => s.lane === "outside:localhost:4621" && /POST \/receipts/.test(s.label));
     assert.ok(receipt > usd.t.stations.findIndex((s) => /send_receipt/.test(s.label)), "the background task's httpx call, in the declared outside lane");
-    const dbLane = pg ? "data:localhost:4622" : "data:sqlite:edge.db"; // Postgres joins the place .shrike/config.json declares
+    const dbLane = pg ? "data:localhost:4622" : "data:sqlite:edge.db"; // Postgres joins the place .traceon/config.json declares
     assert.ok(usd.t.stations.some((s) => s.lane === dbLane), `SQLAlchemy's queries are recorded\n${dump(usd.t)}`);
     await shot(app, "py-edge-02-usd");
 

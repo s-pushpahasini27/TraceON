@@ -1,4 +1,4 @@
-import type { DebugEvent, HttpRequestSpec, HttpResponseSpec } from "@shrike/schema";
+import type { DebugEvent, HttpRequestSpec, HttpResponseSpec } from "@traceon/schema";
 import { friendlyError, isBinary, LIVE_WRITE } from "./api/exec.ts";
 import { randomHex, type Store } from "./store.ts";
 
@@ -16,7 +16,7 @@ export function resolveTarget(raw: string, baseUrl: string | undefined, live: st
     throw new Error(baseUrl ? `That isn't a valid URL: ${raw}` : "Run your app first so relative URLs have somewhere to go.");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error(`Only http and https URLs can be sent: ${raw}`);
-  // #53: loopback, plus a live project's own origins from .shrike/config.json
+  // #53: loopback, plus a live project's own origins from .traceon/config.json
   if (!LOOPBACK.has(url.hostname) && !live.includes(url.origin)) throw new Error(`TRACEON only sends requests to your local app (localhost) or your project's live site, not ${url.host}.`);
   return url;
 }

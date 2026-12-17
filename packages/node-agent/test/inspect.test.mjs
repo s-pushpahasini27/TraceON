@@ -35,7 +35,7 @@ function startIngest() {
   };
   const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
-    if (req.headers["x-shrike-token"] !== "t") return void res.writeHead(401).end();
+    if (req.headers["x-traceon-token"] !== "t") return void res.writeHead(401).end();
     if (req.url === "/ingest") return (messages.push(body), res.end("{}"));
     if (req.url === "/inspect/poll") {
       polls.push(body);
@@ -103,7 +103,7 @@ function startRedis() {
 }
 
 function startApp(env) {
-  const child = spawn(process.execPath, ["server.ts"], { cwd: appDir, env: { ...process.env, NODE_OPTIONS: "", SHRIKE_INGEST_URL: "", SHRIKE_SERVICE: "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, ["server.ts"], { cwd: appDir, env: { ...process.env, NODE_OPTIONS: "", TRACEON_INGEST_URL: "", TRACEON_SERVICE: "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
   child.stderr.on("data", (c) => (stderr += c));
   const port = new Promise((resolve, reject) => {
@@ -164,8 +164,8 @@ describe("place inspector", () => {
 
   before(async () => {
     [ingest, redis] = await Promise.all([startIngest(), startRedis()]);
-    dbDir = mkdtempSync(path.join(tmpdir(), "shrike-inspect-"));
-    app = startApp({ NODE_OPTIONS: `--import=${register} --enable-source-maps`, SHRIKE_INGEST_URL: ingest.url, SHRIKE_TOKEN: "t", SHRIKE_PROJECT_ROOT: appDir, REDIS_PORT: String(redis.port), DB_DIR: dbDir });
+    dbDir = mkdtempSync(path.join(tmpdir(), "traceon-inspect-"));
+    app = startApp({ NODE_OPTIONS: `--import=${register} --enable-source-maps`, TRACEON_INGEST_URL: ingest.url, TRACEON_TOKEN: "t", TRACEON_PROJECT_ROOT: appDir, REDIS_PORT: String(redis.port), DB_DIR: dbDir });
     port = await app.port;
     responses = [];
     for (const s of STEPS) {
@@ -262,7 +262,7 @@ describe("place inspector", () => {
   });
 
   test("responses are byte-identical without the agent and without inspection", async () => {
-    const plainDir = mkdtempSync(path.join(tmpdir(), "shrike-inspect-plain-"));
+    const plainDir = mkdtempSync(path.join(tmpdir(), "traceon-inspect-plain-"));
     redis.store.clear();
     redis.store.set("user:1", "Ann").set("auth_token", "abc");
     const plain = startApp({ REDIS_PORT: String(redis.port), DB_DIR: plainDir });

@@ -18,17 +18,17 @@ The runner starts the app with these environment variables. Stay completely iner
 
 | Variable | Meaning |
 |---|---|
-| `SHRIKE_INGEST_URL` | Base URL of TRACEON's local ingest, for example `http://127.0.0.1:53211` |
-| `SHRIKE_TOKEN` | Send it as the `x-shrike-token` header on every post |
-| `SHRIKE_PROJECT_ROOT` | Record only code under this folder (skip dependencies and virtualenvs) |
-| `SHRIKE_SERVICE` | The process name; becomes the lane, place id `service:<name>` |
-| `SHRIKE_CALLER` | Set for scripts like cron jobs: calls they make start their own trip |
+| `TRACEON_INGEST_URL` | Base URL of TRACEON's local ingest, for example `http://127.0.0.1:53211` |
+| `TRACEON_TOKEN` | Send it as the `x-traceon-token` header on every post |
+| `TRACEON_PROJECT_ROOT` | Record only code under this folder (skip dependencies and virtualenvs) |
+| `TRACEON_SERVICE` | The process name; becomes the lane, place id `service:<name>` |
+| `TRACEON_CALLER` | Set for scripts like cron jobs: calls they make start their own trip |
 
 To load your recorder without the user changing code, add a line to the runner where it builds each process's environment (`apps/desktop/src/main/runner.ts`), the way Node gets `NODE_OPTIONS=--import` and Python gets `PYTHONPATH`.
 
 ### What you send
 
-`POST <SHRIKE_INGEST_URL>/ingest` with JSON, batched about every 100 ms:
+`POST <TRACEON_INGEST_URL>/ingest` with JSON, batched about every 100 ms:
 
 - `{"type": "hello", "source": "server", "pid": ..., "place": {...}, "url": "http://localhost:<port>", "at": <ms>}` once you know your port, so the lane counts as recorded.
 - `{"type": "events", "events": [DebugEvent, ...]}` for everything else.
@@ -50,7 +50,7 @@ Joining: read the incoming `traceparent` header and reuse its trace id, with its
 These are what make a recorder safe to run inside someone else's app:
 
 1. **Never break the host app.** Wrap every hook, swallow your own errors, and never block a request on TRACEON. If the ingest is down or slow, drop events.
-2. **Stay cheap.** Turn hooks off for code outside `SHRIKE_PROJECT_ROOT` after the first call. Cap previews (2 KB per value, 64 KB per body) and the queue (10,000 events, drop the oldest).
+2. **Stay cheap.** Turn hooks off for code outside `TRACEON_PROJECT_ROOT` after the first call. Cap previews (2 KB per value, 64 KB per body) and the queue (10,000 events, drop the oldest).
 3. **Mask secrets at the source.** Values named like passwords, tokens or keys are masked before they leave the process. TRACEON redacts again on ingest, but don't rely on it.
 4. **No dependencies** beyond the language's standard library, if you can manage it.
 5. **Inert by default.** No env variables, a production environment, or an unsupported runtime version means do nothing at all.

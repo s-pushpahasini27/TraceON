@@ -1,4 +1,4 @@
-import type { OptionsReply } from "@shrike/schema";
+import type { OptionsReply } from "@traceon/schema";
 
 // M1: what ask_options says back to the agent. Also the prompt of a resumed turn when nothing was waiting (main/options.ts).
 

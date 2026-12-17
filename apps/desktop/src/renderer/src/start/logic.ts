@@ -1,4 +1,4 @@
-import type { ProjectInfo, SkillEvent, StartCategory, StartPlan, StartStep } from "@shrike/schema";
+import type { ProjectInfo, SkillEvent, StartCategory, StartPlan, StartStep } from "@traceon/schema";
 
 // R/SL5: pure helpers for the start quest (tested in logic.test.ts).
 
@@ -22,7 +22,7 @@ export function focusStep(plan: StartPlan | null): StartStep | undefined {
 export const questTitle = (plan: Pick<StartPlan, "name" | "projectRoot"> | null, fallback = "your app"): string => `Get ${plan?.name || plan?.projectRoot.split(/[\\/]/).pop() || fallback} running`;
 
 export const SOURCE_WORDS: Record<NonNullable<StartPlan["recipes"]>[number]["source"], string> = {
-  "shrike-skill": "your TRACEON run skill",
+  "traceon-skill": "your TRACEON run skill",
   "project-skill": "the project's own Claude skill",
   "claude-skill": "your Claude skill",
   readme: "the README",

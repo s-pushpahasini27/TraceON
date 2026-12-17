@@ -1,6 +1,6 @@
 // What the server says about itself in response headers (#59): Server-Timing (where its time went) and traceresponse
 // (the trace ID it used). Pure: no window access, so test/server-timing.test.ts runs it in Node. Never throws.
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 
 type Http = NonNullable<DebugEvent["http"]>;
 export type ServerTiming = NonNullable<Http["serverTiming"]>[number];

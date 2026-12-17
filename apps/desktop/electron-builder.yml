@@ -1,6 +1,6 @@
 # macOS arm64 .dmg. Run through scripts/release/build-mac.sh, which builds a staging folder (out/, production node_modules,
 # extra/ mirroring the repo layout that src/main/paths.ts reads under Resources) and points electron-builder at it.
-appId: dev.shrike.app
+appId: dev.traceon.app
 productName: TRACEON
 files:
   - out/**

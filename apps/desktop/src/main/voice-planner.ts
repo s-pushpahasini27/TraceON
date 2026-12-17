@@ -1,7 +1,7 @@
 import { closeSync, existsSync, openSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { UtilityProcess } from "electron";
-import type { VoicePlanRequest, VoicePlanResult } from "@shrike/schema";
+import type { VoicePlanRequest, VoicePlanResult } from "@traceon/schema";
 import { PLANNER_MODEL } from "./voice-planner-model.ts";
 
 // V9 planner, the main side (docs/16 §2.4): one utilityProcess, started when voice turns on, kept warm while voice is used,

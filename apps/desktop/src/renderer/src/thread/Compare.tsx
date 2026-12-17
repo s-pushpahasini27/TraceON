@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ActionView, Place } from "@shrike/schema";
-import { compareLocalLive } from "@shrike/correlator/compare";
+import type { ActionView, Place } from "@traceon/schema";
+import { compareLocalLive } from "@traceon/correlator/compare";
 import { useActions } from "../stores/actions.ts";
 import { useThread } from "../stores/thread.ts";
 import { buildTrip, layoutTrip, tripLanes } from "../lib/thread-layout.ts";

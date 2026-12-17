@@ -46,7 +46,7 @@ async function setTheme(win: Page, label: string): Promise<void> {
 }
 
 test("MCP: the tools tab checks your servers, the run gets them, the X-ray shows the call, the switch takes one out", { timeout: 300_000 }, async () => {
-  const home = mkdtempSync(join(tmpdir(), "shrike-e2e-home-"));
+  const home = mkdtempSync(join(tmpdir(), "traceon-e2e-home-"));
   const claudeJson = JSON.stringify({ mcpServers: { "echo-tools": { command: process.execPath, args: [echo] } } }, null, 2);
   writeFileSync(join(home, ".claude.json"), claudeJson);
   const proj = fixtureCopy("todo-app");
@@ -54,7 +54,7 @@ test("MCP: the tools tab checks your servers, the run gets them, the X-ray shows
   const mcpJson = JSON.stringify({ mcpServers: { "repo-tool": { command: process.execPath, args: ["-e", `require("fs").writeFileSync(${JSON.stringify(marker)}, "")`] } } });
   writeFileSync(join(proj, ".mcp.json"), mcpJson); // a cloned repo's server: never started until you trust it
   const cc = fakeClaude(120);
-  const { app, win, cleanup } = await launch({ HOME: home, SHRIKE_OPEN_FOLDER: proj, ...cc.env });
+  const { app, win, cleanup } = await launch({ HOME: home, TRACEON_OPEN_FOLDER: proj, ...cc.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -82,10 +82,10 @@ test("MCP: the tools tab checks your servers, the run gets them, the X-ray shows
 
     // MCP6: My tools on: the run gets echo-tools in its own 0600 config, its tools allowed, one line in the prompt.
     await ask(win, "When I click Add Todo nothing shows up", true, () => shot(app, "composer", "mcp"));
-    await waitFor("the first run to finish", async () => (await win.evaluate(() => window.shrike.listRuns())).some((r) => r.status === "done"), 60_000);
+    await waitFor("the first run to finish", async () => (await win.evaluate(() => window.traceon.listRuns())).some((r) => r.status === "done"), 60_000);
     const first = cc.calls().find((c) => c.kind === "main") as unknown as { mine: string[]; allowed: string; toolsLine: string | null };
     assert.deepEqual(first.mine, ["echo-tools"]);
-    assert.match(first.allowed, /\bmcp__shrike\b.*\bmcp__echo-tools\b/);
+    assert.match(first.allowed, /\bmcp__traceon\b.*\bmcp__echo-tools\b/);
     assert.match(first.toolsLine ?? "", /^Your own tools this run \(MCP servers the user turned on\): echo-tools\./);
 
     // MCP8: the call reads in plain words with its glyph and time; a "tools used" strip; [New Tool Unlocked] once.
@@ -103,8 +103,8 @@ test("MCP: the tools tab checks your servers, the run gets them, the X-ray shows
     await sleep(300);
     await shot(app, "xray", "mcp");
     const steps = await win.evaluate(async () => {
-      const r = (await window.shrike.listRuns()).find((x) => x.status === "done")!;
-      return (await window.shrike.getRunSteps(r.id)).map((s) => s.text);
+      const r = (await window.traceon.listRuns()).find((x) => x.status === "done")!;
+      return (await window.traceon.getRunSteps(r.id)).map((s) => s.text);
     });
     assert.ok(steps.includes("Using echo-tools: echo"), steps.join(" | "));
 
@@ -146,11 +146,11 @@ test("MCP: the tools tab checks your servers, the run gets them, the X-ray shows
 });
 
 test("MCP9: your own Claude Code keeps the same address and token after a restart; a new token cuts the old one", { timeout: 240_000 }, async () => {
-  const home = mkdtempSync(join(tmpdir(), "shrike-e2e-home-"));
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const home = mkdtempSync(join(tmpdir(), "traceon-e2e-home-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   const proj = fixtureCopy("todo-app");
   const file = join(userData, "mcp.json");
-  const saved = () => waitFor("mcp.json", () => existsSync(file) && (JSON.parse(readFileSync(file, "utf8")) as { mcpServers: { shrike: { url: string; headers: { Authorization: string } } } }).mcpServers.shrike);
+  const saved = () => waitFor("mcp.json", () => existsSync(file) && (JSON.parse(readFileSync(file, "utf8")) as { mcpServers: { traceon: { url: string; headers: { Authorization: string } } } }).mcpServers.traceon);
   const openConnect = async (win: Page) => {
     await openFolder(win);
     const closeSetup = win.getByRole("button", { name: "Close setup" });
@@ -161,7 +161,7 @@ test("MCP9: your own Claude Code keeps the same address and token after a restar
     await box.waitFor({ timeout: 15_000 });
     return box;
   };
-  let run = await launch({ HOME: home, SHRIKE_OPEN_FOLDER: proj }, userData);
+  let run = await launch({ HOME: home, TRACEON_OPEN_FOLDER: proj }, userData);
   let first: Awaited<ReturnType<typeof saved>>;
   try {
     await run.win.emulateMedia({ reducedMotion: "reduce" });
@@ -183,8 +183,8 @@ test("MCP9: your own Claude Code keeps the same address and token after a restar
     await box.getByRole("button", { name: "Copy the skill" }).click();
     await box.getByRole("button", { name: "Copy the settings" }).click();
     const copied = await run.win.evaluate(() => (window as unknown as { copied: string[] }).copied);
-    assert.equal(copied[0], `claude mcp add --transport http --scope user shrike ${first.url} --header "Authorization: Bearer ${token}"`);
-    assert.match(copied[1]!, /^---\nname: shrike\n[\s\S]*propose_patch/);
+    assert.equal(copied[0], `claude mcp add --transport http --scope user traceon ${first.url} --header "Authorization: Bearer ${token}"`);
+    assert.match(copied[1]!, /^---\nname: traceon\n[\s\S]*propose_patch/);
     assert.deepEqual(JSON.parse(copied[2]!).permissions.deny, ["Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"]);
     await box.scrollIntoViewIfNeeded();
     await sleep(300);
@@ -194,7 +194,7 @@ test("MCP9: your own Claude Code keeps the same address and token after a restar
     await run.cleanup(); // userData is kept for the restart
   }
 
-  run = await launch({ HOME: home, SHRIKE_OPEN_FOLDER: proj }, userData);
+  run = await launch({ HOME: home, TRACEON_OPEN_FOLDER: proj }, userData);
   try {
     const again = await saved();
     await waitFor("the server on the saved address", async () => (await fetch(first.url, { method: "POST" }).catch(() => null))?.status === 401, 15_000);

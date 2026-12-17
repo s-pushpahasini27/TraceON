@@ -1,4 +1,4 @@
-import type { FlowStep } from "@shrike/schema";
+import type { FlowStep } from "@traceon/schema";
 import { send } from "./emit.ts";
 import { accessibleName } from "./names.ts";
 import { pointing } from "./point.ts";

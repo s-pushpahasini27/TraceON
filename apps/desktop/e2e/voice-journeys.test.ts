@@ -1,7 +1,7 @@
 // Voice acceptance journeys (docs/16): fixture WAVs played by the real TraceonVoice helper (--wav) through pre-roll, Silero,
 // Nemotron and the bundled planner into the built app, on a running todo-app copy with a local bare origin and a fake gh.
 // Push-to-talk journeys take one WAV per press, in order; hands-free plays the rest back to back. Prints the gate numbers.
-// Needs the helper built and the models (SHRIKE_E2E_MODELS, else the dev app's userData/models), linked, never copied.
+// Needs the helper built and the models (TRACEON_E2E_MODELS, else the dev app's userData/models), linked, never copied.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -14,7 +14,7 @@ import { noiseWav } from "../../../fixtures/voice/eval.ts";
 import { actions, addTodoAction, fixtureCopy, freePort, gitIn, launch, listening, openFolder, questReady, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
 const voice = join(import.meta.dirname, "../../../fixtures/voice");
-const models = process.env.SHRIKE_E2E_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
+const models = process.env.TRACEON_E2E_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models");
 const helper = join(import.meta.dirname, "../native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const skip = process.platform !== "darwin" ? "macOS only" : !existsSync(helper) ? "helper not built" : !existsSync(join(models, "asr/ready")) ? `no speech model in ${models}` : !existsSync(join(models, PLANNER_MODEL.file)) ? "no planner model" : false;
 const P = "vj";
@@ -65,10 +65,10 @@ test("voice journeys with real audio: find the break, PRs, Hindi, a push behind 
   gitIn(proj, "remote", "add", "origin", remote);
   gitIn(proj, "push", "-q", "-u", "origin", "main");
   const remoteCommits = () => Number(gitIn(remote, "rev-list", "--count", "main"));
-  const ghDir = mkdtempSync(join(tmpdir(), "shrike-e2e-fakegh-"));
+  const ghDir = mkdtempSync(join(tmpdir(), "traceon-e2e-fakegh-"));
   writeFileSync(join(ghDir, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-voice.mjs")}" "$@"\n`, { mode: 0o755 });
   const noise = noiseWav(20);
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   linkModels(userData);
 
   const a = (f: string) => join(voice, "audio", f);
@@ -77,7 +77,7 @@ test("voice journeys with real audio: find the break, PRs, Hindi, a push behind 
   const simple: [string, RegExp][] = [[a("en01.wav"), /logs/], [a("en17.wav"), /network/], [a("en13.wav"), /API/], [a("hx01.wav"), /logs/], [a("hx11.wav"), /network/], [a("hr01.wav"), /logs/], [a("hi09.wav"), /broke/], [a("hi03.wav"), /Next step/]];
   const hands = [a("en01.wav"), noise, a("hx11.wav"), j("chatter.wav"), a("en13.wav")];
   const wavs = [...ptt, ...simple.map((s) => s[0]), ...hands];
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(ghDir, "gh"), SHRIKE_FAKE_GH_DIR: ghDir, SHRIKE_VOICE_ARGS: JSON.stringify(["--wav", wavs.join("|")]) }, userData);
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(ghDir, "gh"), TRACEON_FAKE_GH_DIR: ghDir, TRACEON_VOICE_ARGS: JSON.stringify(["--wav", wavs.join("|")]) }, userData);
   const gates: string[] = [];
   const gate = (name: string, target: string, measured: string) => (gates.push(`${name.padEnd(48)} ${measured.padEnd(36)} (gate: ${target})`), console.log(`GATE ${name}: ${measured} (gate: ${target})`));
   let step = 0;
@@ -87,10 +87,10 @@ test("voice journeys with real audio: find the break, PRs, Hindi, a push behind 
     await openFolder(win);
     await win.locator('section[aria-label="TRACEON"]').waitFor({ timeout: 60_000 });
     await win.evaluate(() => {
-      const w = window as unknown as W & { shrike: { on(c: string, f: (e: Ev) => void): void } };
+      const w = window as unknown as W & { traceon: { on(c: string, f: (e: Ev) => void): void } };
       w.__ev = [];
       w.__echoes = [];
-      w.shrike.on("voice:event", (e) => e.type !== "level" && w.__ev.push({ t: performance.now(), type: e.type, id: e.id, text: e.text, speech: e.speech }));
+      w.traceon.on("voice:event", (e) => e.type !== "level" && w.__ev.push({ t: performance.now(), type: e.type, id: e.id, text: e.text, speech: e.speech }));
       new MutationObserver(() => {
         for (const el of document.querySelectorAll("[data-voice-echo]")) {
           const t = (el.textContent ?? "").replace(/^\W+/, "").trim();
@@ -215,8 +215,8 @@ test("voice journeys with real audio: find the break, PRs, Hindi, a push behind 
     writeFileSync(join(proj, "MORE.md"), "stop me\n");
     await app.evaluate(({ ipcMain }) => {
       const g = globalThis as typeof globalThis & { __stage?: unknown };
-      ipcMain.removeHandler("shrike:scmStage");
-      ipcMain.handle("shrike:scmStage", async () => {
+      ipcMain.removeHandler("traceon:scmStage");
+      ipcMain.handle("traceon:scmStage", async () => {
         g.__stage = true;
         await new Promise((r) => setTimeout(r, 5000)); // a slow repo; the real stage is skipped, nothing is lost
       });

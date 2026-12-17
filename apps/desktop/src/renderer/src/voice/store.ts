@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { z } from "zod";
-import type { VoiceChip, VoiceModels, VoicePlan } from "@shrike/schema";
+import type { VoiceChip, VoiceModels, VoicePlan } from "@traceon/schema";
 import type { Echo } from "./router.ts";
 import type { Phase } from "./ui/logic.ts";
 import { isMac } from "../lib/platform.ts";
@@ -72,7 +72,7 @@ function defaultLangs(): string[] {
 function loadPrefs(): Prefs {
   let raw: unknown = null;
   try {
-    raw = JSON.parse(read("shrike.voice.prefs") ?? "null");
+    raw = JSON.parse(read("traceon.voice.prefs") ?? "null");
   } catch {}
   if (!raw || typeof raw !== "object") return { langs: defaultLangs(), key: isMac ? "alt+space" : "ctrl+alt+space", offMin: 10, later: false };
   return Prefs.parse(raw);
@@ -82,7 +82,7 @@ export const useVoiceStore = create<VoiceState>(() => ({
   phase: "off",
   level: 0,
   line: null,
-  used: read("shrike.voice.used") === "1",
+  used: read("traceon.voice.used") === "1",
   problem: null,
   hands: false,
   lang: null,
@@ -98,13 +98,13 @@ export const useVoiceStore = create<VoiceState>(() => ({
 
 export function markUsed(): void {
   if (useVoiceStore.getState().used) return;
-  write("shrike.voice.used", "1");
+  write("traceon.voice.used", "1");
   useVoiceStore.setState({ used: true });
 }
 
 export function setPrefs(p: Partial<Prefs>): void {
   const prefs = { ...useVoiceStore.getState().prefs, ...p };
-  write("shrike.voice.prefs", JSON.stringify(prefs));
+  write("traceon.voice.prefs", JSON.stringify(prefs));
   useVoiceStore.setState({ prefs });
 }
 

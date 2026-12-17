@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { McpTool } from "@shrike/schema";
+import type { McpTool } from "@traceon/schema";
 
 // B4 / MCP: the user's own MCP servers. Claude Code's config is only ever read, never written.
 // Precedence like Claude Code: local (~/.claude.json projects[root]) over project (.mcp.json) over user (~/.claude.json).
@@ -28,7 +28,7 @@ export function servers(v: unknown): Record<string, Server> {
   const out: Record<string, Server> = {};
   if (!v || typeof v !== "object") return out;
   for (const [name, s] of Object.entries(v as Record<string, unknown>)) {
-    if (!NAME.test(name) || name === "shrike" || !s || typeof s !== "object") continue;
+    if (!NAME.test(name) || name === "traceon" || !s || typeof s !== "object") continue;
     const c = s as Server;
     if (typeof c.command === "string" || typeof c.url === "string") out[name] = c;
   }
@@ -69,7 +69,7 @@ export async function withMyMcp(args: string[], mine: Record<string, Server>): P
   const at = args.indexOf("--mcp-config");
   const allow = args.indexOf("--allowedTools");
   if (!names.length || at < 0 || allow < 0) return { args, remove: async () => {} };
-  const dir = await mkdtemp(path.join(os.tmpdir(), "shrike-mcp-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "traceon-mcp-"));
   const file = path.join(dir, "my-mcp.json");
   await writeFile(file, JSON.stringify({ mcpServers: mine }), { mode: 0o600 });
   const out = [...args];
@@ -138,7 +138,7 @@ function plain(err: unknown, s: Server, stderr: string, timedOut: boolean, timeo
 export async function checkMcpServer(s: Server, o: { timeoutMs?: number; cwd?: string; path?: string } = {}): Promise<McpCheck> {
   const timeoutMs = o.timeoutMs ?? 20_000;
   const t0 = Date.now();
-  const client = new Client({ name: "shrike-check", version: "0.1.0" });
+  const client = new Client({ name: "traceon-check", version: "0.1.0" });
   let stderr = "";
   let pid: number | null = null;
   let stdio: StdioClientTransport | undefined;

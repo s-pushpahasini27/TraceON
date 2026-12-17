@@ -1,4 +1,4 @@
-import type { Flow, Quest, QuestObjective, SdlcState } from "@shrike/schema";
+import type { Flow, Quest, QuestObjective, SdlcState } from "@traceon/schema";
 
 // QB: the quest board's pure parts. No runtime imports: tests run them with node:test.
 

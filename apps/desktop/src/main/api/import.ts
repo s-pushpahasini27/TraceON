@@ -1,5 +1,5 @@
 // cURL, Postman v2.1, OpenAPI 3 and scanned routes into ApiRequests. Pure: no files, no network.
-import type { ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest, Route } from "@shrike/schema";
+import type { ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest, Route } from "@traceon/schema";
 import { blankRequest } from "./collections.ts";
 import { parseYaml, type Yaml } from "./yaml.ts";
 import { skeleton } from "../../renderer/src/api/routes.ts";

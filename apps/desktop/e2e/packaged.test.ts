@@ -1,4 +1,4 @@
-// Release smoke test against the PACKAGED app (docs/RELEASING.md): SHRIKE_PACKAGED_APP=/path/to/TRACEON.app.
+// Release smoke test against the PACKAGED app (docs/RELEASING.md): TRACEON_PACKAGED_APP=/path/to/TRACEON.app.
 // Sample project, Run, the Add Todo bug, FOUND IT (recorded Claude stream), the voice helper hearing a WAV, the planner loading.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,8 +8,8 @@ import { join, relative } from "node:path";
 import { _electron } from "playwright";
 import { addTodoAction, fakeClaude, freePort, questReady, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
-const bundle = process.env.SHRIKE_PACKAGED_APP;
-const models = process.env.SHRIKE_E2E_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
+const bundle = process.env.TRACEON_PACKAGED_APP;
+const models = process.env.TRACEON_E2E_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models");
 const voice = join(import.meta.dirname, "../../../fixtures/voice/audio");
 
 function linkModels(userData: string): void {
@@ -25,16 +25,16 @@ function linkModels(userData: string): void {
   walk(models);
 }
 
-test("packaged app: sample, Run, Add Todo bug, FOUND IT, voice helper, planner", { skip: !bundle && "set SHRIKE_PACKAGED_APP", timeout: 600_000 }, async () => {
-  const userData = mkdtempSync(join(tmpdir(), "shrike-packaged-"));
+test("packaged app: sample, Run, Add Todo bug, FOUND IT, voice helper, planner", { skip: !bundle && "set TRACEON_PACKAGED_APP", timeout: 600_000 }, async () => {
+  const userData = mkdtempSync(join(tmpdir(), "traceon-packaged-"));
   const withModels = existsSync(join(models, "asr/ready"));
   if (withModels) linkModels(userData);
-  // Free ports, so a dev app on 5173/3001 can't collide: the sample keeps a .shrike it finds in userData.
+  // Free ports, so a dev app on 5173/3001 can't collide: the sample keeps a .traceon it finds in userData.
   const [web, api] = [await freePort(), await freePort()];
-  mkdirSync(join(userData, "sample/todo-app/.shrike"), { recursive: true });
-  writeFileSync(join(userData, "sample/todo-app/.shrike/config.json"), JSON.stringify({ devCommand: "npm run dev", appUrl: `http://localhost:${web}`, serverUrl: `http://localhost:${api}` }));
+  mkdirSync(join(userData, "sample/todo-app/.traceon"), { recursive: true });
+  writeFileSync(join(userData, "sample/todo-app/.traceon/config.json"), JSON.stringify({ devCommand: "npm run dev", appUrl: `http://localhost:${web}`, serverUrl: `http://localhost:${api}` }));
   const cc = fakeClaude(150);
-  const env = { ...process.env, ...cc.env, SHRIKE_VOICE_ARGS: JSON.stringify(["--wav", ["en02.wav", "en01.wav"].map((f) => join(voice, f)).join("|")]) } as Record<string, string>;
+  const env = { ...process.env, ...cc.env, TRACEON_VOICE_ARGS: JSON.stringify(["--wav", ["en02.wav", "en01.wav"].map((f) => join(voice, f)).join("|")]) } as Record<string, string>;
   const app = await _electron.launch({ executablePath: join(bundle!, "Contents/MacOS/TRACEON"), args: [`--user-data-dir=${userData}`], env });
   try {
     const win = await app.firstWindow();
@@ -68,7 +68,7 @@ test("packaged app: sample, Run, Add Todo bug, FOUND IT, voice helper, planner",
     await win.keyboard.press("Escape");
 
     if (!withModels) return console.log(`skipped voice: no models in ${models}`);
-    await win.evaluate(() => { const w = window as unknown as { __ev: string[]; shrike: { on(c: string, f: (e: { type: string; text?: string; message?: string }) => void): void } }; w.__ev = []; w.shrike.on("voice:event", (e) => e.type !== "level" && w.__ev.push(`${e.type}:${e.text ?? e.message ?? ""}`)); });
+    await win.evaluate(() => { const w = window as unknown as { __ev: string[]; traceon: { on(c: string, f: (e: { type: string; text?: string; message?: string }) => void): void } }; w.__ev = []; w.traceon.on("voice:event", (e) => e.type !== "level" && w.__ev.push(`${e.type}:${e.text ?? e.message ?? ""}`)); });
     await win.locator("body").click({ position: { x: 5, y: 600 } });
     for (const s of [1.05, 1.09]) {
       await win.keyboard.down("Alt");
@@ -84,7 +84,7 @@ test("packaged app: sample, Run, Add Todo bug, FOUND IT, voice helper, planner",
     }, 30_000);
     console.log(`voice events: ${ev.join(" | ")}`);
     assert.ok(!ev.some((x) => x.startsWith("error:")), "no voice errors");
-    const warm = await win.evaluate(() => (window as unknown as { shrike: { voicePlanWarm(p: string): Promise<boolean> } }).shrike.voicePlanWarm("You turn spoken commands into JSON."));
+    const warm = await win.evaluate(() => (window as unknown as { traceon: { voicePlanWarm(p: string): Promise<boolean> } }).traceon.voicePlanWarm("You turn spoken commands into JSON."));
     assert.ok(warm, "the planner (node-llama-cpp in a utilityProcess) loaded");
   } finally {
     await app.close().catch(() => {});

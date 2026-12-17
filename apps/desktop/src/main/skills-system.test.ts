@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { AgentRunInfo, AgentStep, Flow, ShrikeEvents, SkillEvent, StartPlan } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, Flow, TraceonEvents, SkillEvent, StartPlan } from "@traceon/schema";
 import { configureSkills, editablePath, getSkillLog, loadSkills, noteSkillStep, noteSkillUse, observe, proposeUpdate, pushUpdate, rescan, saveAsSkill, setFlowLookup, settle, skillHost, type SkillDirs } from "./skills.ts";
 
 const skillHostPropose = (p: { skillId: string; reason: string; after: string }) => skillHost.propose(p);
@@ -13,13 +13,13 @@ const skillHostPropose = (p: { skillId: string; reason: string; after: string })
 const md = (fm: string) => `---\n${fm}\n---\n\n# X\n\n1. One.\n`;
 
 function setup() {
-  const base = mkdtempSync(join(tmpdir(), "shrike-system-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-system-"));
   const d: SkillDirs = { builtin: join(base, "builtin"), project: join(base, "proj"), personal: join(base, "personal"), claude: join(base, "claude"), state: join(base, "state") };
-  for (const p of [d.builtin, join(d.project!, ".shrike/skills"), d.personal, d.claude, d.state]) mkdirSync(p, { recursive: true });
+  for (const p of [d.builtin, join(d.project!, ".traceon/skills"), d.personal, d.claude, d.state]) mkdirSync(p, { recursive: true });
   writeFileSync(join(d.builtin, "bad-value.md"), md("name: Bad value\nwhen: A value is wrong"));
-  writeFileSync(join(d.project!, ".shrike/skills/old.md"), md("name: Old one\nwhen: Was here first"));
+  writeFileSync(join(d.project!, ".traceon/skills/old.md"), md("name: Old one\nwhen: Was here first"));
   const events: SkillEvent[] = [];
-  configureSkills(() => d, ((ch: keyof ShrikeEvents, p: unknown) => void (ch === "skill:event" && events.push(p as SkillEvent))) as never);
+  configureSkills(() => d, ((ch: keyof TraceonEvents, p: unknown) => void (ch === "skill:event" && events.push(p as SkillEvent))) as never);
   return { d, events };
 }
 
@@ -31,7 +31,7 @@ test("acquired and leveled come from one rescan: first look is quiet, copies are
   const { d, events } = setup();
   assert.deepEqual(await rescan(d), []); // baseline: what's already there earns nothing
 
-  writeFileSync(join(d.project!, ".shrike/skills/run-todo-app.md"), md("name: Run todo-app\nwhen: Start the todo app\nkind: run\nversion: 1"));
+  writeFileSync(join(d.project!, ".traceon/skills/run-todo-app.md"), md("name: Run todo-app\nwhen: Start the todo app\nkind: run\nversion: 1"));
   const got = await rescan(d);
   assert.deepEqual(kinds(got), ["acquired:run-todo-app"]);
   assert.equal(got[0]!.level, 1);
@@ -96,7 +96,7 @@ test("start quest: the run skill it wrote is acquired (not also used: it was mad
   const plan = (state: StartPlan["state"], extra: Partial<StartPlan> = {}): StartPlan => ({ projectRoot: d.project!, source: "explored", steps: [], services: [], state, name: "todo-app", runId: "s1", ...extra });
   await observe("start:plan", plan("planning"));
   await observe("agent:status", status("s1", "running", "Get todo-app running"));
-  writeFileSync(join(d.project!, ".shrike/skills/run-todo-app.md"), md("name: Run todo-app\nwhen: Start the todo app\nkind: run"));
+  writeFileSync(join(d.project!, ".traceon/skills/run-todo-app.md"), md("name: Run todo-app\nwhen: Start the todo app\nkind: run"));
   await observe("agent:step", step("s1", { tool: "load_skill", skill: "run-todo-app" }));
   await observe("start:plan", plan("ready", { skillId: "run-todo-app" }));
   await observe("agent:status", status("s1", "done", "Get todo-app running"));
@@ -118,7 +118,7 @@ test("start quest: the run skill it wrote is acquired (not also used: it was mad
 
 test("flows: a passing replay of a flow saved as a skill is a use; the first sighting is only a baseline", async () => {
   const { d, events } = setup();
-  writeFileSync(join(d.project!, ".shrike/skills/add-a-todo.md"), md("name: Add a todo\nwhen: Check it works\nkind: flow"));
+  writeFileSync(join(d.project!, ".traceon/skills/add-a-todo.md"), md("name: Add a todo\nwhen: Check it works\nkind: flow"));
   const flow = (at: number, ok: boolean): Flow => ({ id: "f1", name: "Add a todo", steps: [], lastRun: { at, ok, actionIds: [] } });
   await observe("flows:update", [flow(1, true)]);
   await observe("flows:update", [flow(2, false)]);
@@ -173,7 +173,7 @@ test("a quest with nothing to draft from carries no runId, so no dead Save as sk
 
 test("checkouts and project copies don't re-acquire or re-level skills you already had", async () => {
   const { d } = setup();
-  const f = join(d.project!, ".shrike/skills/run-a.md");
+  const f = join(d.project!, ".traceon/skills/run-a.md");
   writeFileSync(f, md("name: Run A\nwhen: x\nversion: 3"));
   await rescan(d);
   rmSync(f);
@@ -192,11 +192,11 @@ test("checkouts and project copies don't re-acquire or re-level skills you alrea
   await editablePath(d, "my-flow");
   assert.deepEqual(await rescan(d), []);
   const b = join(d.project!, "..", "projB");
-  mkdirSync(join(b, ".shrike/skills"), { recursive: true });
+  mkdirSync(join(b, ".traceon/skills"), { recursive: true });
   const dB = { ...d, project: b };
   await rescan(dB); // B's first look
   assert.deepEqual(await rescan(dB), []);
-  writeFileSync(join(b, ".shrike/skills/x.md"), md("name: X\nwhen: z"));
+  writeFileSync(join(b, ".traceon/skills/x.md"), md("name: X\nwhen: z"));
   assert.deepEqual(kinds(await rescan(dB)), ["acquired:x"]);
 });
 

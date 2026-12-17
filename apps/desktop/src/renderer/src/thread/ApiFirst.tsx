@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import type { ShrikeEvents } from "@shrike/schema";
+import type { TraceonEvents } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { SystemFrame, SystemTag, useCalm } from "../system/System.tsx";
 import { useSystem } from "../system/store.ts";
 
 // AP-first: [Request Saved] and [Assertion Passed], the System's window the first time each happens in a project (main keeps it to once).
 
-type First = ShrikeEvents["api:first"];
+type First = TraceonEvents["api:first"];
 const SHOW_MS = 3200;
 const COPY = {
   saved: { tag: "Request Saved", line: "Your first saved request in this project. Your flows replay it." },

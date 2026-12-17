@@ -1,4 +1,4 @@
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 
 const T = "0af7651916cd43dd8448eb211c80319c";
 let n = 0;

@@ -5,19 +5,19 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, caption, launch, listening, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const ROOT = join(import.meta.dirname, "../../../fixtures/api-only");
-const CONFIG = join(ROOT, ".shrike/config.json");
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const CONFIG = join(ROOT, ".traceon/config.json");
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
 const card = (win: Page, id: string) => win.locator(`.th-trip[data-trip="${id}"] .th-term`).innerText();
 
 test("api-only: no page; explorer and curl trips start at their caller, the 409 snaps in SQLITE, the nightly job is a cron trip", { timeout: 300_000 }, async () => {
   assert.equal(listening([4300]), "", "4300 must be free");
   const original = readFileSync(CONFIG, "utf8");
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: ROOT });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: ROOT });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await win.getByRole("button", { name: "Open a folder" }).click();
@@ -86,11 +86,11 @@ test("api-only: no page; explorer and curl trips start at their caller, the 409 
     assert.ok((await tripDom(win, curl.id))!.stations.some((s) => s.lane === "data:sqlite:users.db" && /\berror\b/.test(s.cls)));
     await shot(app, "api-04-curl-trip");
 
-    // The nightly job, added in Setup as a second process with SHRIKE_CALLER=cron, makes cron trips; its failure leaves the API up.
+    // The nightly job, added in Setup as a second process with TRACEON_CALLER=cron, makes cron trips; its failure leaves the API up.
     await win.getByRole("button", { name: "Set up processes" }).click();
     await setup.getByRole("button", { name: "Add a process" }).click();
     await setup.getByRole("textbox", { name: "Name of process 2" }).fill("nightly");
-    await setup.getByRole("textbox", { name: "Command for nightly" }).fill("sleep 2; SHRIKE_CALLER=cron node src/nightly.ts");
+    await setup.getByRole("textbox", { name: "Command for nightly" }).fill("sleep 2; TRACEON_CALLER=cron node src/nightly.ts");
     await setup.getByRole("button", { name: "Restart all" }).click();
     // The start agent asks before running a command it can't vouch for: the question shows over the app, the user allows it.
     const allow = win.getByRole("region", { name: "Your app" }).getByRole("button", { name: "Allow", exact: true });

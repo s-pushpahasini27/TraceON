@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ShrikeEvents } from "@shrike/schema";
+import type { TraceonEvents } from "@traceon/schema";
 import { configureProgress, credit, observe, progressOf, readLedger, recordQuest, shipped } from "./progress.ts";
 import { XP_TABLE } from "../renderer/src/progress/xp.ts";
 
 const base = { kind: "fix" as const, quest: "Fix: Add Todo", ms: 60_000, firstTry: true, fixes: 0, skillsUsed: 1, verified: true, rewards: [] };
 
 test("ledger persists, one result per key, per-project tallies, cards and promotion", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "shrike-xp-"));
+  const dir = await mkdtemp(join(tmpdir(), "traceon-xp-"));
   try {
     const r = await recordQuest(dir, { ...base, root: "/p/todo", project: "todo", key: "run1" });
     assert.ok(r);
@@ -40,7 +40,7 @@ test("ledger persists, one result per key, per-project tallies, cards and promot
 });
 
 test("a skill acquired on its own then rewarded by the quest counts once", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "shrike-xp-"));
+  const dir = await mkdtemp(join(tmpdir(), "traceon-xp-"));
   try {
     const own = await credit(dir, { key: "acquired:run-todo:1", apply: () => XP_TABLE.acquired });
     assert.equal(own?.ledger.xp, XP_TABLE.acquired);
@@ -55,7 +55,7 @@ test("a skill acquired on its own then rewarded by the quest counts once", async
 });
 
 test("restarts score once a project a day; skills past the bonus cap keep their own XP; no double promotion", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "shrike-xp-"));
+  const dir = await mkdtemp(join(tmpdir(), "traceon-xp-"));
   try {
     const start = { ...base, kind: "start" as const, root: "/p/todo" };
     assert.ok(await recordQuest(dir, { ...start, key: "s1" }));
@@ -64,7 +64,7 @@ test("restarts score once a project a day; skills past the bonus cap keep their 
     const grew = await recordQuest(dir, { ...start, key: "s4", rewards: [{ kind: "leveled", skillId: "run", name: "Run", level: 2 }] });
     assert.ok(grew, "a restart that improved a skill scores");
 
-    const d2 = await mkdtemp(join(tmpdir(), "shrike-xp-"));
+    const d2 = await mkdtemp(join(tmpdir(), "traceon-xp-"));
     const ids = ["a", "b", "c", "d", "e"];
     for (const id of ids) await credit(d2, { key: `acquired:${id}:1`, apply: () => XP_TABLE.acquired });
     const r = (await recordQuest(d2, { ...base, rewards: ids.map((id) => ({ kind: "acquired" as const, skillId: id, name: id, level: 1 })) }))!;
@@ -84,8 +84,8 @@ test("restarts score once a project a day; skills past the bonus cap keep their 
 });
 
 test("observe and shipped: flows pay once a day, watched flows pay nothing, a red one resets the streak; a PR from shipFix ships once", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "shrike-xp-"));
-  const sent: ShrikeEvents["progress:update"][] = [];
+  const dir = await mkdtemp(join(tmpdir(), "traceon-xp-"));
+  const sent: TraceonEvents["progress:update"][] = [];
   configureProgress({ dir: () => dir, root: () => "/p/todo" }, ((ch: string, p: unknown) => ch === "progress:update" && sent.push(p as never)) as never);
   try {
     await observe("flow:result", { flowId: "f1", ok: true, actionIds: [], watched: false });

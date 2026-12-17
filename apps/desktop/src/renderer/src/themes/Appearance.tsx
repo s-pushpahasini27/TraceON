@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Check, X } from "lucide-react";
-import { palette, THEME_IDS, themes, type ThemeId } from "@shrike/design";
+import { palette, THEME_IDS, themes, type ThemeId } from "@traceon/design";
 import { cx, IconButton } from "../components/ui.tsx";
 import { useTheme } from "./store.ts";
 

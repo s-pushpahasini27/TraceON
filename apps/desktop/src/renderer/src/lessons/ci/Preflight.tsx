@@ -1,6 +1,6 @@
 import "./ci.css";
 import { Fragment, useEffect } from "react";
-import type { PreflightLeg } from "@shrike/schema";
+import type { PreflightLeg } from "@traceon/schema";
 import { useAgent, useInlineApproval } from "../../stores/agent.ts";
 import { useProject } from "../../stores/project.ts";
 import { cx, Spinner } from "../../components/ui.tsx";
@@ -45,7 +45,7 @@ export function PreflightPanel() {
             </button>
           )}
           {!st.skill && (
-            <button type="button" className="hud-btn" disabled={!!busy && busy !== "load"} title="Your agent reads the CI config and its recent runs and writes how to run each job here (a TRACEON skill in .shrike/skills)" onClick={() => void useCi.getState().learn()}>
+            <button type="button" className="hud-btn" disabled={!!busy && busy !== "load"} title="Your agent reads the CI config and its recent runs and writes how to run each job here (a TRACEON skill in .traceon/skills)" onClick={() => void useCi.getState().learn()}>
               {busy === "learn" || st.busy === "learning" ? <Spinner size={10} /> : <span className="ci-agent" aria-hidden>✦</span>}
               Learn this CI
             </button>

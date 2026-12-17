@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Route } from "@shrike/schema";
+import type { Route } from "@traceon/schema";
 import { Store } from "../store.ts";
 import { createApi } from "./index.ts";
 import { fetchSpec, findSpecFiles, guessRequest, mergeRoutes, parseGuesses, routeKey, schemaFromExample, specDocs } from "./routes.ts";
@@ -36,7 +36,7 @@ const SPEC = {
 };
 
 test("spec files: shallow first, build and dependency folders skipped", () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-spec-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-spec-"));
   try {
     for (const f of ["openapi.yaml", "docs/api/orders.openapi.json", "node_modules/x/swagger.json", ".venv/openapi.json", "a/b/c/d/openapi.json", "readme.json"]) {
       mkdirSync(join(root, f, ".."), { recursive: true });
@@ -146,8 +146,8 @@ test("agent guesses: the last JSON block, zod-checked, cut to the routes asked a
 });
 
 test("routes view: a spec file in the repo, merged with scanned routes; an accepted guess is saved and lands in the collection", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-routes-"));
-  const state = mkdtempSync(join(tmpdir(), "shrike-routes-state-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-routes-"));
+  const state = mkdtempSync(join(tmpdir(), "traceon-routes-state-"));
   try {
     writeFileSync(join(root, "openapi.json"), JSON.stringify(SPEC));
     const scanned: Route[] = [{ method: "DELETE", path: "/v1/orders/:id", handler: { file: "main.py", line: 90, precision: "exact" } }];
@@ -159,7 +159,7 @@ test("routes view: a spec file in the repo, merged with scanned routes; an accep
     const after = await api.saveGuess(g!);
     assert.deepEqual(after.routes.find((r) => r.method === "DELETE")!.sources, ["code", "guess"]);
     await api.saveGuess(g!); // again: replaced, not duplicated
-    assert.equal(JSON.parse(readFileSync(join(root, ".shrike/api/guessed-routes.json"), "utf8")).length, 1);
+    assert.equal(JSON.parse(readFileSync(join(root, ".traceon/api/guessed-routes.json"), "utf8")).length, 1);
     const [col] = await api.collections();
     const reqs = JSON.stringify(col!.tree);
     assert.equal(reqs.match(/DELETE \/v1\/orders\/:id/g)?.length, 1);

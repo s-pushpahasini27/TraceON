@@ -1,4 +1,4 @@
-# B-brand1/B-brand2: shrike.jpeg + mask.png -> portrait.json, emblem.json, emblem-bust-{40,28}.txt.
+# B-brand1/B-brand2: traceon.jpeg + mask.png -> portrait.json, emblem.json, emblem-bust-{40,28}.txt.
 # Run from anywhere: python3 design-system/brand/generate.py (needs Pillow). mask.png comes from mask.swift (macOS Vision).
 import json, os
 from PIL import Image, ImageEnhance, ImageChops, ImageFilter
@@ -6,7 +6,7 @@ from PIL import Image, ImageEnhance, ImageChops, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 EYE = (251.5, 51.0)  # eye centre in photo px
 CROP = 0.42  # bust: top 42% of the bird
-img = Image.open(os.path.join(HERE, 'shrike.jpeg')).convert('RGB')
+img = Image.open(os.path.join(HERE, 'traceon.jpeg')).convert('RGB')
 mask = Image.open(os.path.join(HERE, 'mask.png')).convert('L').resize(img.size)
 x0, y0, x1, y1 = mask.point(lambda v: 255 if v > 128 else 0).getbbox()
 BITS = [(0, 0, 0x01), (0, 1, 0x02), (0, 2, 0x04), (1, 0, 0x08), (1, 1, 0x10), (1, 2, 0x20), (0, 3, 0x40), (1, 3, 0x80)]

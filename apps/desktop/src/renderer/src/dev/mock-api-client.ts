@@ -1,7 +1,7 @@
 // AP: the API client in the browser mock. One in-memory collection; sends go through the mock's sendRequest so they still make trips.
-import type { ApiCollection, ApiEnvironment, ApiHistoryEntry, ApiRequest, ApiSendResult, ApiTreeNode, HttpRequestSpec, HttpResponseSpec, ShrikeApi } from "@shrike/schema";
+import type { ApiCollection, ApiEnvironment, ApiHistoryEntry, ApiRequest, ApiSendResult, ApiTreeNode, HttpRequestSpec, HttpResponseSpec, TraceonApi } from "@traceon/schema";
 
-type ApiPart = Pick<ShrikeApi, Extract<keyof ShrikeApi, `api${string}`>>;
+type ApiPart = Pick<TraceonApi, Extract<keyof TraceonApi, `api${string}`>>;
 const ID = "a1b2c3d4e5f6";
 const blank = (over: Partial<ApiRequest>): ApiRequest => ({ path: "", name: "Untitled", method: "GET", url: "", params: [], pathParams: [], headers: [], body: { type: "none" }, auth: { type: "inherit" }, vars: { pre: [], post: [] }, assertions: [], scripts: {}, settings: {}, ...over });
 
@@ -30,7 +30,7 @@ export function apiClientMock(sendRequest: (r: HttpRequestSpec) => Promise<{ res
     }
     return root;
   };
-  const col = (): ApiCollection => ({ id: ID, root: "/mock/todo-app/.shrike/api/Todo API", name: "Todo API", format: "bru", owned: true, tree: tree(), environments: [...envs.keys()], defaults: { headers: [], auth: { type: "bearer", token: "{{token}}" }, vars: [] }, warnings: [] });
+  const col = (): ApiCollection => ({ id: ID, root: "/mock/todo-app/.traceon/api/Todo API", name: "Todo API", format: "bru", owned: true, tree: tree(), environments: [...envs.keys()], defaults: { headers: [], auth: { type: "bearer", token: "{{token}}" }, vars: [] }, warnings: [] });
   const interp = (s: string, env?: string) => s.replace(/\{\{\s*([^{}\s]+)\s*\}\}/g, (m, n: string) => envs.get(env ?? "")?.vars.find((v) => v.name === n)?.value ?? m);
 
   return {

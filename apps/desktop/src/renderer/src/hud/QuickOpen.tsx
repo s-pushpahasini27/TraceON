@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import type { FileNode } from "@shrike/schema";
+import type { FileNode } from "@traceon/schema";
 import { useActions } from "../stores/actions.ts";
 import { useProject } from "../stores/project.ts";
 import { tripOrder } from "../stores/thread.ts";

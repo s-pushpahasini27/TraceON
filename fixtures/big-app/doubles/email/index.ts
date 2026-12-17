@@ -1,4 +1,4 @@
-// A stand-in for a transactional email provider, so Bazaar sends nothing real. Declared "outside" in .shrike/config.json.
+// A stand-in for a transactional email provider, so Bazaar sends nothing real. Declared "outside" in .traceon/config.json.
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson, send, serve } from "../../services/shared/http.ts";

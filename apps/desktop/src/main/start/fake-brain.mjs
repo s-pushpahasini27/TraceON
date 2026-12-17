@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Test stand-in for the `claude` CLI (SHRIKE_CLAUDE_BIN) in start tests: calls TRACEON's start tools for real over MCP,
+// Test stand-in for the `claude` CLI (TRACEON_CLAUDE_BIN) in start tests: calls TRACEON's start tools for real over MCP,
 // and prints stream-json like Claude Code. FAKE_START picks the script; FAKE_PORT is the port the fixture server listens on.
 import { appendFileSync, readFileSync } from "node:fs";
 
@@ -9,7 +9,7 @@ if (args.includes("--version")) {
   process.exit(0);
 }
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.shrike;
+const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.traceon;
 const resume = opt("--resume");
 const scenario = process.env.FAKE_START ?? "first";
 const port = process.env.FAKE_PORT;
@@ -34,7 +34,7 @@ let n = 0;
 async function call(name, input) {
   if (process.env.FAKE_LOG) appendFileSync(process.env.FAKE_LOG, `${JSON.stringify({ call: name })}\n`);
   const id = `toolu_${++n}`;
-  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__shrike__${name}`, input }] } });
+  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__traceon__${name}`, input }] } });
   const r = await rpc("tools/call", { name, arguments: input });
   const text = r.content.map((c) => c.text).join("\n");
   out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }], is_error: !!r.isError }] } });
@@ -42,7 +42,7 @@ async function call(name, input) {
 }
 const say = (text) => out({ type: "assistant", message: { id: `msg_s${++n}`, content: [{ type: "text", text }] } });
 
-out({ type: "system", subtype: "init", session_id: "fake-session", mcp_servers: [{ name: "shrike", status: "connected" }], model: "claude-opus-5-5[1m]" });
+out({ type: "system", subtype: "init", session_id: "fake-session", mcp_servers: [{ name: "traceon", status: "connected" }], model: "claude-opus-5-5[1m]" });
 await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-code", version: "2.1.280" } });
 await rpc("notifications/initialized", {}, true);
 
@@ -55,9 +55,9 @@ if (resume) {
   else await call("save_run_skill", { body: BODY });
 } else {
   say("Reading the project first.");
-  if (scenario === "learned" || scenario === "again") await call("read_recipe", { id: "shrike:run-fixture-app" });
+  if (scenario === "learned" || scenario === "again") await call("read_recipe", { id: "traceon:run-fixture-app" });
   await call("plan_steps", {
-    source: scenario === "first" || scenario === "noskill" || scenario === "fail" ? "explored" : "shrike-skill",
+    source: scenario === "first" || scenario === "noskill" || scenario === "fail" ? "explored" : "traceon-skill",
     ...(scenario === "again" || scenario === "learned" ? { skillId: "run-fixture-app" } : {}),
     services: [{ name: "web", port: Number(port), url: page }],
     steps: [

@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { Eye } from "lucide-react";
-import type { MemoryNote } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { MemoryNote } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 import type { PlacedStation } from "../lib/thread-layout.ts";
 import { planRoute, useAgent, usePlan } from "../stores/agent.ts";
 import { useThread } from "../stores/thread.ts";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, DebugEvent, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 import { buildTrip } from "../lib/thread-layout.ts";
 import {
   agentSection, failingLocation, fileChip, fuzzyScore, goalWithContext, issueMarkdown, issueTitle, keyLabel, linearVariant, logChip, matchStation, parseInline, parseMarkdown,
@@ -197,7 +197,7 @@ test("markdown: blocks and inline marks", () => {
 // ---------- sdlc: slash merge, hidden moves, plan first, tidy up ----------
 
 import { commandName, fuel, hiddenMoves, mergeSlash, planFirstDefault, SLASH, tidySummary, type MoveInput } from "./logic.ts";
-import type { SdlcState } from "@shrike/schema";
+import type { SdlcState } from "@traceon/schema";
 
 test("slash palette lists built-ins, then saved commands, then skills; built-ins are never shadowed", () => {
   const list = mergeSlash(

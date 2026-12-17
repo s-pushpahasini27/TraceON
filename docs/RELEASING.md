@@ -47,7 +47,7 @@ What it does (all inside the output folder, never `apps/desktop/out`, so a runni
    - `prompts/agent`, `prompts/skills`
    - `fixtures/todo-app` with its own `node_modules` (the sample project; copied into userData on first open)
    - `apps/desktop/native/voice/build/TraceonVoice.app`, built by `native/voice/build.sh`, then signed with the Developer ID, hardened runtime and `native/voice/entitlements.plist` (microphone). `mlx.metallib` moves to `Contents/Resources` with a symlink beside the binary, so it is a sealed resource.
-4. `electron-builder` with `apps/desktop/electron-builder.yml`: appId `dev.shrike.app`, icon from `apps/desktop/resources/icon.png`, entitlements `apps/desktop/resources/entitlements.mac.plist` (JIT, unsigned executable memory, microphone), `NSMicrophoneUsageDescription`, `notarize: false` (the script notarises the `.dmg` itself, see below). It uses the installed Electron (`electronDist`), so nothing big is downloaded.
+4. `electron-builder` with `apps/desktop/electron-builder.yml`: appId `dev.traceon.app`, icon from `apps/desktop/resources/icon.png`, entitlements `apps/desktop/resources/entitlements.mac.plist` (JIT, unsigned executable memory, microphone), `NSMicrophoneUsageDescription`, `notarize: false` (the script notarises the `.dmg` itself, see below). It uses the installed Electron (`electronDist`), so nothing big is downloaded.
 
 Brand images (the dot bust, emblem) are JSON imported by the renderer, so they are inside `app.asar` already.
 
@@ -63,11 +63,11 @@ codesign -d --entitlements - "$APP"
 shasum -a 256 release/dist/*.dmg
 ```
 
-Smoke test the packaged app (sample project, Run, the Add Todo bug, FOUND IT from a recorded Claude stream, the voice helper hearing a WAV, the planner loading). Voice parts need the models in the dev app's userData (or `SHRIKE_E2E_MODELS`); they are hard-linked, not copied.
+Smoke test the packaged app (sample project, Run, the Add Todo bug, FOUND IT from a recorded Claude stream, the voice helper hearing a WAV, the planner loading). Voice parts need the models in the dev app's userData (or `TRACEON_E2E_MODELS`); they are hard-linked, not copied.
 
 ```sh
 cd apps/desktop
-SHRIKE_PACKAGED_APP="$PWD/../../release/dist/mac-arm64/TRACEON.app" node --test e2e/packaged.test.ts
+TRACEON_PACKAGED_APP="$PWD/../../release/dist/mac-arm64/TRACEON.app" node --test e2e/packaged.test.ts
 ```
 
 ### Publish
@@ -80,13 +80,13 @@ gh release upload vx.y.z release/dist/TRACEON-x.y.z-arm64.dmg
 
 ### Notarising
 
-`build-mac.sh` sends the finished `.dmg` to Apple with `xcrun notarytool submit --keychain-profile shrike --wait` and staples the ticket. Store the credentials once in your keychain (never in the repo), using an app-specific password from appleid.apple.com:
+`build-mac.sh` sends the finished `.dmg` to Apple with `xcrun notarytool submit --keychain-profile traceon --wait` and staples the ticket. Store the credentials once in your keychain (never in the repo), using an app-specific password from appleid.apple.com:
 
 ```sh
-xcrun notarytool store-credentials shrike --apple-id <apple id> --team-id <team id>
+xcrun notarytool store-credentials traceon --apple-id <apple id> --team-id <team id>
 ```
 
-`SHRIKE_SKIP_NOTARY=1` skips it for a local test build. electron-builder's own `notarize` stays off: the script notarises the final `.dmg`.
+`TRACEON_SKIP_NOTARY=1` skips it for a local test build. electron-builder's own `notarize` stays off: the script notarises the final `.dmg`.
 
 ## Linux
 
@@ -99,7 +99,7 @@ scripts/release/build-linux.sh x64 AppImage ./release
 
 - `node-llama-cpp` installs its Linux CPU build for the target arch (`npm install --cpu --os=linux`); the CUDA and Vulkan builds are dropped. Voice is hidden off macOS, so the planner never loads; if it did and failed, it turns itself off.
 - Output: `release/dist/TRACEON-<version>-<arch>.AppImage` and `.deb` (for x64: `x86_64.AppImage` and `amd64.deb`), with their sha256. Unsigned.
-- CI (`.github/workflows/ci.yml`) builds the x64 AppImage and `.deb` on every push and pull request and keeps them as the `shrike-linux-x64` artifact.
+- CI (`.github/workflows/ci.yml`) builds the x64 AppImage and `.deb` on every push and pull request and keeps them as the `traceon-linux-x64` artifact.
 - NixOS: the AppImage runs with `appimage-run TRACEON-<version>-x86_64.AppImage`. To package it properly, wrap `release/dist/linux-unpacked` with nixpkgs' `electron` the way other Electron apps there do; there is no TRACEON derivation yet.
 
 ## Windows

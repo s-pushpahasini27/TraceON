@@ -1,4 +1,4 @@
-import type { DebugEvent, SourceLocation, TimelineNode } from "@shrike/schema";
+import type { DebugEvent, SourceLocation, TimelineNode } from "@traceon/schema";
 
 const WORDS: Record<number, string> = {
   200: "OK", 201: "Created", 202: "Accepted", 204: "No content",

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { ChevronRight, Folder as FolderIcon, Library, MoreHorizontal, Plus, Search } from "lucide-react";
-import type { ApiCollection, ApiTreeNode } from "@shrike/schema";
+import type { ApiCollection, ApiTreeNode } from "@traceon/schema";
 import { MethodTag, cx } from "../components/ui.tsx";
 import { basename, httpPath, relativeTime } from "../lib/format.ts";
 import { api, errorMessage } from "../lib/api.ts";
@@ -13,7 +13,7 @@ import { keys } from "../lib/platform.ts";
 
 // AP-tree: the project's collections (main reads them from disk), the scanner's routes and history. Requests drag to reorder or move.
 
-const MIME = "application/x-shrike-request";
+const MIME = "application/x-traceon-request";
 type Drop = { key: string; where: "before" | "inside" } | null;
 type Item = { col: ApiCollection; node: ApiTreeNode };
 const nodeKey = (colId: string, path: string) => `${colId}:${path}`;
@@ -339,7 +339,7 @@ export function Tree({ onPicked }: { onPicked?(): void }) {
           cols.map((c) => <Collection key={c.id} col={c} needle={needle} drop={drop} setDrop={setDrop} />)
         ) : (
           <p className="ap-hint">
-            Nothing saved yet. Press <b>{keys("⌘S")}</b> on a request to keep it in <code>.shrike/api/</code>, or{" "}
+            Nothing saved yet. Press <b>{keys("⌘S")}</b> on a request to keep it in <code>.traceon/api/</code>, or{" "}
             <button type="button" className="ap-link" onClick={() => useApi.setState({ dialog: "import" })}>
               import
             </button>{" "}

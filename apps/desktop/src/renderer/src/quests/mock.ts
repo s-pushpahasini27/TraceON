@@ -1,4 +1,4 @@
-import type { GhIssue, Quest, QuestAct, ShrikeApi } from "@shrike/schema";
+import type { GhIssue, Quest, QuestAct, TraceonApi } from "@traceon/schema";
 
 // QB in the dev mock (renderer only): one quest under way, one planning, and two open issues.
 
@@ -22,7 +22,7 @@ let listener: (l: Quest[]) => void = () => {};
 export const onMockQuests = (fn: (l: Quest[]) => void): void => void (listener = fn);
 const put = (q: Quest) => ((quests = [...quests.filter((x) => x.id !== q.id), q]), listener(quests), q);
 
-export const questsMock: Pick<ShrikeApi, "listQuests" | "planQuest" | "listIssues" | "importIssue" | "questAct"> = {
+export const questsMock: Pick<TraceonApi, "listQuests" | "planQuest" | "listIssues" | "importIssue" | "questAct"> = {
   async listQuests() {
     return quests;
   },

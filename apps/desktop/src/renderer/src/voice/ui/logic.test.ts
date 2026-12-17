@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { VoicePlan, VoicePlanStep } from "@shrike/schema";
+import type { VoicePlan, VoicePlanStep } from "@traceon/schema";
 import { cardShown, isDoubleTap, isPtt, orbState, progress, stepIcon, tail } from "./logic.ts";
 
 const step = (over: Partial<VoicePlanStep>): VoicePlanStep => ({ id: "s", action: "git.push", title: "Push to origin", risk: "outward", state: "waiting", ...over });

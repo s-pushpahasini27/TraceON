@@ -23,7 +23,7 @@ const write = (rel, text) => {
 };
 
 before(async () => {
-  root = realpathSync(mkdtempSync(path.join(tmpdir(), "shrike-rt-")));
+  root = realpathSync(mkdtempSync(path.join(tmpdir(), "traceon-rt-")));
   write("package.json", JSON.stringify({ name: "rt-app" }));
   write(
     "src/user.service.js",
@@ -108,9 +108,9 @@ async function run(entry, svc) {
     env: {
       ...process.env,
       NODE_OPTIONS: `--import=${register} --enable-source-maps`,
-      SHRIKE_INGEST_URL: ingest.url,
-      SHRIKE_PROJECT_ROOT: root,
-      SHRIKE_SERVICE: "",
+      TRACEON_INGEST_URL: ingest.url,
+      TRACEON_PROJECT_ROOT: root,
+      TRACEON_SERVICE: "",
       SVC: svc ?? path.join(root, "src/user.service.js"),
     },
     stdio: ["ignore", "pipe", "pipe"],

@@ -52,7 +52,7 @@ Use the latest stable version of everything at the time each package is created,
 |---|---|---|
 | Local DB | SQLite via better-sqlite3 | Synchronous, fast, single file per user |
 | Raw events | NDJSON files, gzip on session close | Cheap append, easy export |
-| Project config | `.shrike/` folder in the user's repo (git-friendly) | Collections, scenarios, settings travel with the repo |
+| Project config | `.traceon/` folder in the user's repo (git-friendly) | Collections, scenarios, settings travel with the repo |
 | Sessions | App data dir, not the repo | Recordings can hold sensitive data |
 
 ### AI (bring your own agent)

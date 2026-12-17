@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AppSide, FileNode, ProcessSpec, ProjectInfo } from "@shrike/schema";
+import type { AppSide, FileNode, ProcessSpec, ProjectInfo } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { useUi } from "./ui.ts";
 
@@ -28,7 +28,7 @@ interface ProjectState {
   saveLiveUrl(url: string | null): Promise<boolean>;
 }
 
-const RECENT_KEY = "shrike.recent";
+const RECENT_KEY = "traceon.recent";
 
 function loadRecent(): Recent[] {
   try {
@@ -109,7 +109,7 @@ export const isLiveSite = (p: ProjectInfo | null): boolean => !!p?.liveUrl && !p
 
 /** #55: the app pane's session: the live site's own (main names it) for a live project or the Live side (#62), else the local one.
  * Same rule as main's appPartition. A webview can't change partition, so key the webview by it. */
-export const appPartition = (p: ProjectInfo | null, side: AppSide = "local"): string => ((isLiveSite(p) || side === "live") && p?.livePartition) || "persist:shrike-app";
+export const appPartition = (p: ProjectInfo | null, side: AppSide = "local"): string => ((isLiveSite(p) || side === "live") && p?.livePartition) || "persist:traceon-app";
 
 /** D12: an explicit open lands on the setup screen first when there is something to check (several processes, or no web page). */
 function opened(p: ProjectInfo): void {

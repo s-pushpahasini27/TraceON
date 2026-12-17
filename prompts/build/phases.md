@@ -1,6 +1,6 @@
 # Build prompts, one per phase
 
-The original build plan. Some choices here changed while building (Babel instead of OTel + SWC, shiki instead of Monaco, a `<webview>` app pane, no rrweb or `@shrike/store` yet, MCP over Streamable HTTP only); `docs/02` to `docs/05` and each package README describe what exists.
+The original build plan. Some choices here changed while building (Babel instead of OTel + SWC, shiki instead of Monaco, a `<webview>` app pane, no rrweb or `@traceon/store` yet, MCP over Streamable HTTP only); `docs/02` to `docs/05` and each package README describe what exists.
 
 Paste one at a time into your coding agent (Claude Code, Cursor, Codex) from the repo root. Each assumes the agent has read `CLAUDE.md` and `MASTER_PROMPT.md`. Don't start the next phase until the "done when" check passes; ask the agent to show you the check running.
 
@@ -41,12 +41,12 @@ Done when: open fixtures/todo-app, press Run, the app is usable inside TRACEON, 
 
 ```
 Read packages/scanner/README.md and the API explorer parts of docs/06-design.md.
-Implement @shrike/scanner: framework detection from package.json and file layout; route discovery
+Implement @traceon/scanner: framework detection from package.json and file layout; route discovery
 with ts-morph for Express (app/router .get/.post/...) and Next.js (app/**/route.ts exports,
 pages/api/**). Implement the API explorer panel: fuzzy search over method + path + handler,
 method filter, request editor (params, headers, JSON body in Monaco, {{vars}} from an environment),
 Send (from main, not the renderer), response view with status words and timing, Copy as cURL /
-fetch / axios via httpsnippet, Import cURL, save to .shrike/collections/*.json, Jump to handler.
+fetch / axios via httpsnippet, Import cURL, save to .traceon/collections/*.json, Jump to handler.
 Add a node:test check for the scanner against both fixtures.
 Done when: all fixture routes listed with zero config, search filters, sending shows response and timing.
 ```
@@ -55,12 +55,12 @@ Done when: all fixture routes listed with zero config, search filters, sending s
 
 ```
 Read packages/browser-agent/README.md, packages/schema/README.md, packages/store/README.md, docs/04-data-model.md.
-Implement @shrike/schema (zod types from docs/04-data-model.md), @shrike/store (SQLite DDL + NDJSON blobs),
+Implement @traceon/schema (zod types from docs/04-data-model.md), @traceon/store (SQLite DDL + NDJSON blobs),
 the ingest server in main (127.0.0.1, random port, token), the CDP collectors on the app pane
-(Network, Runtime console/exceptions), and @shrike/browser-agent injected with
+(Network, Runtime console/exceptions), and @traceon/browser-agent injected with
 Page.addScriptToEvaluateOnNewDocument: rrweb record with maskAllInputs, action windows for clicks /
 submits / navigation, patched fetch/XHR that inherit the actionId and add traceparent for allowed
-origins, fiber → file:line via bippy. Redact on ingest with @shrike/redact (see docs/07-security-privacy.md).
+origins, fiber → file:line via bippy. Redact on ingest with @traceon/redact (see docs/07-security-privacy.md).
 Show a raw list of Actions and their events in a temporary panel.
 Done when: clicking Add Todo creates one Action with the click at TodoForm.tsx:31 and the POST nested under it.
 ```
@@ -69,11 +69,11 @@ Done when: clicking Add Todo creates one Action with the click at TodoForm.tsx:3
 
 ```
 Read packages/node-agent/README.md, packages/correlator/README.md, docs/spikes/0-instrumentation.md.
-Implement @shrike/node-agent from the spike's chosen approach: OTel SDK + auto-instrumentations,
+Implement @traceon/node-agent from the spike's chosen approach: OTel SDK + auto-instrumentations,
 SWC function hooks for user files only, AsyncLocalStorage context, console capture attached to the
 active span, args/return capture (redacted, 2KB cap), OTLP/JSON export to the ingest with the token,
 refuse to run when NODE_ENV=production. ProcessRunner injects it via NODE_OPTIONS (and the Next.js
-approach from the spike). Implement @shrike/correlator: adapters to DebugEvent, clock alignment,
+approach from the spike). Implement @traceon/correlator: adapters to DebugEvent, clock alignment,
 tree building, source resolution with source maps and precision tags, framework-frame marking.
 Fallback: if node-agent crashes on load, restart once in OTel-only mode and flag "basic" instrumentation.
 Add the unit checks listed in docs/09-testing.md for correlator and node-agent.
@@ -107,9 +107,9 @@ Done when: slow, N+1 and waterfall endpoints are flagged at the right file:line,
 
 ```
 Read docs/05-agent.md fully and packages/mcp-server/README.md.
-Implement @shrike/mcp-server with @modelcontextprotocol/sdk: every tool in docs/05-agent.md with zod
+Implement @traceon/mcp-server with @modelcontextprotocol/sdk: every tool in docs/05-agent.md with zod
 schemas, compact outputs, redaction on every output, the autonomy gate and approval flow (approvals
-surface in the TRACEON UI and block the tool call until answered), network scope from .shrike/config.json,
+surface in the TRACEON UI and block the tool call until answered), network scope from .traceon/config.json,
 scenarios (save/run with expect), deep_capture, propose_patch/revert_patch with path restrictions.
 Serve over stdio for agent CLIs and optional 127.0.0.1 HTTP for external clients.
 Done when: from a terminal, Claude Code with only the TRACEON MCP server enabled reproduces the demo
@@ -121,8 +121,8 @@ bug and names todos.controller.ts:18 using only TRACEON tools.
 ```
 Read docs/05-agent.md (Agent brains) and packages/agent/README.md. Study how stablyai/orca spawns
 and streams agent CLIs before writing adapters.
-Implement @shrike/agent: brain detection and auth state; the Claude Code adapter (headless, TRACEON
-MCP config, allowed tools limited to mcp__shrike__*, stream-json → AgentStep); the built-in brain
+Implement @traceon/agent: brain detection and auth state; the Claude Code adapter (headless, TRACEON
+MCP config, allowed tools limited to mcp__traceon__*, stream-json → AgentStep); the built-in brain
 (@anthropic-ai/sdk tool-use loop, prompt caching, budgets); then Codex and OpenCode adapters.
 Load prompts from prompts/agent/*.md. Build the agent panel (goal input, brain picker, autonomy
 toggle, streaming steps linked to timeline rows, inline approvals, Found it card, diff view with

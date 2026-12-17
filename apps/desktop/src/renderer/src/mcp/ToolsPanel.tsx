@@ -1,8 +1,8 @@
 import "./mcp.css";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Copy, Eye, EyeOff, Plus, RefreshCw, RotateCcw, Trash2, Wrench, X } from "lucide-react";
-import type { ConnectInfo, McpCatalogEntry, McpServerView, McpSource } from "@shrike/schema";
-import { cssColor, mcp, mcpGlyph } from "@shrike/design";
+import type { ConnectInfo, McpCatalogEntry, McpServerView, McpSource } from "@traceon/schema";
+import { cssColor, mcp, mcpGlyph } from "@traceon/design";
 import { cx, Spinner } from "../components/ui.tsx";
 import { Elapsed } from "../components/Activity.tsx";
 import { api, call } from "../lib/api.ts";
@@ -23,9 +23,9 @@ export function Glyph({ name, size = 14, className }: { name: string; size?: num
 const GROUPS: { id: string; title: string; note: string; sources: McpSource[] }[] = [
   { id: "claude", title: "From Claude Code", note: "TRACEON reads these and never changes them", sources: ["claude-user", "claude-local"] },
   { id: "repo", title: "This project's .mcp.json", note: "TRACEON starts these only after you trust them", sources: ["claude-project"] },
-  { id: "shrike", title: "TRACEON's own", note: "Added here; secrets live in your keychain", sources: ["shrike-personal", "shrike-project"] },
+  { id: "traceon", title: "TRACEON's own", note: "Added here; secrets live in your keychain", sources: ["traceon-personal", "traceon-project"] },
 ];
-const SOURCE_WORD: Record<McpSource, string> = { "claude-user": "Claude Code", "claude-local": "Claude Code, this project", "claude-project": ".mcp.json", "shrike-personal": "Just me", "shrike-project": "This project" };
+const SOURCE_WORD: Record<McpSource, string> = { "claude-user": "Claude Code", "claude-local": "Claude Code, this project", "claude-project": ".mcp.json", "traceon-personal": "Just me", "traceon-project": "This project" };
 
 type Status = { word: string; tone: string; pulse?: boolean };
 export function statusOf(s: McpServerView): Status {
@@ -144,7 +144,7 @@ function Connect() {
             <CopyButton text={info.skill} what="the skill" />
           </div>
           <p className="m-0 mt-0.5 text-[11.5px] leading-snug text-dim">
-            Save it as <span className="font-mono text-[10.5px] text-ink">~/.claude/skills/shrike/SKILL.md</span>
+            Save it as <span className="font-mono text-[10.5px] text-ink">~/.claude/skills/traceon/SKILL.md</span>
           </p>
         </li>
         <li className="mc-step">
@@ -176,12 +176,12 @@ function Connect() {
       </div>
       {!!info.movedFrom && !rotated && (
         <p className="m-0 mt-1 text-[11px] leading-snug text-faint">
-          Port {info.movedFrom} was in use, so TRACEON moved to a new address this time. If you added TRACEON before, run <span className="font-mono text-dim">claude mcp remove shrike -s user</span>, then paste step 1 again.
+          Port {info.movedFrom} was in use, so TRACEON moved to a new address this time. If you added TRACEON before, run <span className="font-mono text-dim">claude mcp remove traceon -s user</span>, then paste step 1 again.
         </p>
       )}
       {rotated && (
         <p className="m-0 mt-1 text-[11px] leading-snug text-faint">
-          New token made. In your terminal run <span className="font-mono text-dim">claude mcp remove shrike -s user</span>, then paste step 1 again.
+          New token made. In your terminal run <span className="font-mono text-dim">claude mcp remove traceon -s user</span>, then paste step 1 again.
         </p>
       )}
     </section>
@@ -209,7 +209,7 @@ function ServerCard({ s }: { s: McpServerView }) {
   const act = useMcp((x) => x.act);
   const tools = s.health?.tools ?? [];
   const failed = s.enabled && s.trusted && s.health?.state === "failed";
-  const own = s.source.startsWith("shrike");
+  const own = s.source.startsWith("traceon");
   return (
     <li data-server={s.name} className={cx("mc-card", !s.enabled && "off", failed && "failed")}>
       <div className="flex items-center gap-2">

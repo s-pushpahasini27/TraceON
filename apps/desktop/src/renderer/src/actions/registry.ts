@@ -1,4 +1,4 @@
-import type { VoiceRisk } from "@shrike/schema";
+import type { VoiceRisk } from "@traceon/schema";
 
 // The action registry (docs/16 §5): one row per thing a person can make TRACEON do, by key, button, slash command,
 // MCP tool or voice. Pure data, no store imports, so main, tests and the planner prompt read it too.

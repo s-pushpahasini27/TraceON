@@ -10,7 +10,7 @@ test("agent failure: sign-in refused ends with the reason and Try again, which w
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const cc = fakeClaude(150);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env, FAKE_CLAUDE_AUTH_FAIL_ONCE: "1" });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env, FAKE_CLAUDE_AUTH_FAIL_ONCE: "1" });
   const pill = win.locator('aside[aria-label="Agent"]');
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
@@ -20,7 +20,7 @@ test("agent failure: sign-in refused ends with the reason and Try again, which w
     await reason.waitFor({ timeout: 30_000 });
     assert.match(await reason.innerText(), /Sign in to Claude Code again: open a terminal, run claude, and type \/login/);
     console.log(`failed state after ${Date.now() - t0}ms`);
-    const run = (await win.evaluate(() => window.shrike.listRuns())).find((r) => !r.parentRunId)!;
+    const run = (await win.evaluate(() => window.traceon.listRuns())).find((r) => !r.parentRunId)!;
     assert.equal(run.status, "failed");
     const pid = Number(readFileSync(join(cc.dir, "auth-failed"), "utf8"));
     await waitFor("the stuck Claude Code to be stopped", () => {

@@ -1,6 +1,6 @@
 // zod for API client payloads crossing into main (renderer IPC and MCP).
 import { z } from "zod";
-import type { ApiRequest, RouteGuess } from "@shrike/schema";
+import type { ApiRequest, RouteGuess } from "@traceon/schema";
 
 const s = (max = 8192) => z.string().max(max);
 export const kvZ = z.object({ name: s(1024), value: s(1024 * 1024), enabled: z.boolean(), secret: z.boolean().optional() });

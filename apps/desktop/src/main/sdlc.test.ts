@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, Checkpoint, Flow, GitState, OptionsSession, Quest, QuestObjective } from "@shrike/schema";
+import type { ActionView, Checkpoint, Flow, GitState, OptionsSession, Quest, QuestObjective } from "@traceon/schema";
 import { computeBuild, computeSdlc, currentBuildStage, currentStage, type BuildInput, type SdlcInput } from "./sdlc.ts";
 import { summarizeTests, testCommand } from "./tests.ts";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -115,7 +115,7 @@ test("not a git repo: Ship is skipped and a proven, reviewed fix with no flows l
 });
 
 test("tests: detects the script and the package manager, summarizes node, jest, vitest and mocha", () => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-tests-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-tests-"));
   assert.equal(testCommand(dir), null);
   writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { test: 'echo "Error: no test specified" && exit 1' } }));
   assert.equal(testCommand(dir), null);

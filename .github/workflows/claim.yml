@@ -25,7 +25,7 @@ jobs:
             const issue = context.payload.issue;
             const labels = issue.labels.map((l) => l.name);
             const { owner, repo } = context.repo;
-            const marker = `<!-- shrike-claim:${user} -->`;
+            const marker = `<!-- traceon-claim:${user} -->`;
 
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: issue.number, per_page: 100 });
             if (comments.some((c) => (c.body || "").includes(marker))) return; // one reply per person per issue

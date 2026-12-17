@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, Place, SourceLocation, Status, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, Place, SourceLocation, Status, TimelineNode } from "@traceon/schema";
 
 // Realistic multi-place trips (shop-app, api-only, cron) for thread-layout tests and the scratch screenshot harness.
 // Shapes follow docs/12-feature-map.md; places are what node-agent and main are specified to emit.

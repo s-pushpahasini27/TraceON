@@ -1,6 +1,6 @@
 # fixtures/react-fastapi
 
-A Vite + React 19 (TypeScript) shop in `web/` and a FastAPI API in `api/` with SQLite, laid out like a real monorepo: no root `package.json` and no `.shrike/config.json`. TRACEON's scanner finds both processes on its own.
+A Vite + React 19 (TypeScript) shop in `web/` and a FastAPI API in `api/` with SQLite, laid out like a real monorepo: no root `package.json` and no `.traceon/config.json`. TRACEON's scanner finds both processes on its own.
 
 | Process | Folder | Command TRACEON finds | Address |
 |---|---|---|---|

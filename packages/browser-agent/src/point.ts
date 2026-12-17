@@ -1,4 +1,4 @@
-import type { PointPick } from "@shrike/schema";
+import type { PointPick } from "@traceon/schema";
 import { send } from "./emit.ts";
 import { accessibleName, clean } from "./names.ts";
 import { role } from "./page-api.ts";
@@ -20,10 +20,10 @@ export const pointing = (): boolean => on;
 function overlay(): void {
   const base = "all:initial;position:fixed;pointer-events:none;z-index:2147483647;box-sizing:border-box;";
   box = document.createElement("div");
-  box.setAttribute("data-shrike-point", "box");
+  box.setAttribute("data-traceon-point", "box");
   box.style.cssText = `${base}border:1px solid ${CYAN};border-radius:3px;box-shadow:0 0 0 1px rgba(63,231,255,.18),0 0 14px rgba(63,231,255,.35);display:none;`;
   tag = document.createElement("div");
-  tag.setAttribute("data-shrike-point", "tag");
+  tag.setAttribute("data-traceon-point", "tag");
   tag.style.cssText = `${base}font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:${CYAN};background:rgba(2,4,10,.92);border:1px solid rgba(63,231,255,.45);border-radius:4px;padding:2px 6px;white-space:nowrap;display:none;`;
   document.documentElement.append(box, tag);
 }
@@ -83,7 +83,7 @@ function pick(el: Element): PointPick {
 }
 
 function target(t: EventTarget | null): Element | null {
-  return t instanceof Element && !t.hasAttribute("data-shrike-point") ? resolveTarget(t) : null;
+  return t instanceof Element && !t.hasAttribute("data-traceon-point") ? resolveTarget(t) : null;
 }
 
 function onMove(ev: Event): void {

@@ -1,4 +1,4 @@
-// Real agent run on the Thread with the real Claude Code brain. Uses the user's subscription, so it only runs with SHRIKE_E2E_AGENT=1.
+// Real agent run on the Thread with the real Claude Code brain. Uses the user's subscription, so it only runs with TRACEON_E2E_AGENT=1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { actions, addTodoAction, caption, flatten, launch, openSampleAndRun, sho
 const fixtureController = join(import.meta.dirname, "../../../fixtures/todo-app/server/todos.controller.ts");
 const SHOT = "v5-agent-basic";
 
-test("agent probe walks the trip, finds line 18, the fix applies and the re-run knits green", { skip: process.env.SHRIKE_E2E_AGENT !== "1", timeout: 900_000 }, async () => {
+test("agent probe walks the trip, finds line 18, the fix applies and the re-run knits green", { skip: process.env.TRACEON_E2E_AGENT !== "1", timeout: 900_000 }, async () => {
   const original = readFileSync(fixtureController);
   const { app, win, userData, cleanup } = await launch();
   const controller = join(userData, "sample/todo-app/server/todos.controller.ts"); // the sample opens as a copy in userData

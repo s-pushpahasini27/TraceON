@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// A fake gh for e2e/lessons.test.ts (SHRIKE_GH_BIN): your PRs and their reviews from fixtures/gh/review-lessons-search.json,
-// growing by stage ($SHRIKE_FAKE_GH_DIR/stage: 2 adds an approved PR, 3 a PR where the loading state comes up again, 4 five clean PRs).
-// Reads only: anything that writes fails. Every call is one JSON line in $SHRIKE_FAKE_GH_DIR/calls.log.
+// A fake gh for e2e/lessons.test.ts (TRACEON_GH_BIN): your PRs and their reviews from fixtures/gh/review-lessons-search.json,
+// growing by stage ($TRACEON_FAKE_GH_DIR/stage: 2 adds an approved PR, 3 a PR where the loading state comes up again, 4 five clean PRs).
+// Reads only: anything that writes fails. Every call is one JSON line in $TRACEON_FAKE_GH_DIR/calls.log.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const a = process.argv.slice(2);
-const dir = process.env.SHRIKE_FAKE_GH_DIR;
+const dir = process.env.TRACEON_FAKE_GH_DIR;
 appendFileSync(join(dir, "calls.log"), JSON.stringify(a) + "\n");
 const out = (o) => process.stdout.write(typeof o === "string" ? o : JSON.stringify(o));
 const fail = (msg) => (process.stderr.write(msg + "\n"), process.exit(1));

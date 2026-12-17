@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { palette } from "@shrike/design";
-import data from "@shrike/design/brand/emblem.json" with { type: "json" };
+import { palette } from "@traceon/design";
+import data from "@traceon/design/brand/emblem.json" with { type: "json" };
 import { useCalm } from "../system/System.tsx";
 import { useTheme } from "../themes/store.ts";
 import { emblemDots, mix, useBrandCanvas, type EmblemGrid } from "./sparkle.ts";

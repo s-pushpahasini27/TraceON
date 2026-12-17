@@ -1,7 +1,7 @@
 import math
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 from sparkle import star, glow, EYE
-img=Image.open('shrike.jpeg').convert('RGB'); mask=Image.open('mask.png').convert('L').resize(img.size)
+img=Image.open('traceon.jpeg').convert('RGB'); mask=Image.open('mask.png').convert('L').resize(img.size)
 x0,y0,x1,y1=mask.point(lambda v:255 if v>128 else 0).getbbox()
 def lerp(a,b,t): t=max(0,min(1,t)); return tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3))
 CYAN=(63,231,255); BLUE=(47,123,255); VIOLET=(139,92,246)  # design-system tokens: cyan, blue, violet (Abyss)

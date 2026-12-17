@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Database, Globe, Layers, Monitor, Play, Plus, Server, User, X, Zap, type LucideIcon } from "lucide-react";
-import type { PlaceKind, ProcessSpec } from "@shrike/schema";
+import type { PlaceKind, ProcessSpec } from "@traceon/schema";
 import { useProject } from "../stores/project.ts";
 import { useRun } from "../stores/run.ts";
 import { toast, useUi } from "../stores/ui.ts";
@@ -60,7 +60,7 @@ export function Setup() {
     let ok = !procsDirty || (await useProject.getState().saveProcesses(clean(list)));
     if (ok && liveDirty) ok = await useProject.getState().saveLiveUrl(liveUrl.trim() || null);
     setSaving(false);
-    if (ok) toast("Saved to .shrike/config.json", "ok");
+    if (ok) toast("Saved to .traceon/config.json", "ok");
     return ok;
   };
   const live = runState === "running" || runState === "starting";

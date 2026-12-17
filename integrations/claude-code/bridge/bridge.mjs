@@ -11,26 +11,28 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
-export const DOWN = "TRACEON isn't running. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.";
+export const DOWN = "TRACEON isn't running. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:traceon:traceon.";
 const URL_OK = /^http:\/\/127\.0\.0\.1:\d{2,5}\/mcp$/;
 const AUTH_OK = /^Bearer [0-9a-f]{64}$/;
 
-/** Where TRACEON keeps mcp.json: its userData folder, packaged ("TRACEON") or from source ("@shrike/desktop"). */
+/** Where TRACEON keeps mcp.json: its userData folder, packaged ("TRACEON") or from source ("@traceon/desktop"). */
 export function configPaths(env = process.env, platform = process.platform, home = homedir()) {
-  if (env.SHRIKE_MCP_CONFIG) return [env.SHRIKE_MCP_CONFIG];
+  const override = env.TRACEON_MCP_CONFIG ?? env.SHRIKE_MCP_CONFIG;
+  if (override) return [override];
   const base = platform === "darwin" ? join(home, "Library", "Application Support") : platform === "win32" ? (env.APPDATA ?? join(home, "AppData", "Roaming")) : (env.XDG_CONFIG_HOME ?? join(home, ".config"));
-  return [join(base, "Shrike", "mcp.json"), join(base, "@shrike", "desktop", "mcp.json")];
+  return [join(base, "TRACEON", "mcp.json"), join(base, "@traceon", "desktop", "mcp.json"), join(base, "Shrike", "mcp.json"), join(base, "@shrike", "desktop", "mcp.json")];
 }
 
 /** The newest valid saved config (TRACEON rewrites it on each launch), or undefined. Only a 127.0.0.1 address is accepted. */
-export async function readShrike(paths) {
+export async function readTraceon(paths) {
   let best;
   for (const p of paths) {
     const got = await Promise.all([readFile(p, "utf8"), stat(p)]).catch(() => undefined);
     if (!got) continue;
     let s;
     try {
-      s = JSON.parse(got[0])?.mcpServers?.shrike;
+      const servers = JSON.parse(got[0])?.mcpServers;
+      s = servers?.traceon ?? servers?.shrike;
     } catch {
       continue;
     }
@@ -87,7 +89,7 @@ function post(conf, session, msg, onMessage, onSession = () => {}) {
 }
 
 /** Runs the bridge on newline-delimited JSON-RPC: lines from input, replies to write(message). Requests run side by side, so a propose_patch waiting on the user doesn't hold up other calls. */
-export function startBridge({ paths = configPaths(), input = process.stdin, write = (m) => process.stdout.write(`${JSON.stringify(m)}\n`), log = (s) => process.stderr.write(`shrike: ${s}\n`) } = {}) {
+export function startBridge({ paths = configPaths(), input = process.stdin, write = (m) => process.stdout.write(`${JSON.stringify(m)}\n`), log = (s) => process.stderr.write(`traceon: ${s}\n`) } = {}) {
   let conf;
   let session;
   let init; // the client's initialize request, replayed when TRACEON restarts
@@ -98,7 +100,7 @@ export function startBridge({ paths = configPaths(), input = process.stdin, writ
   // A fresh session against whatever mcp.json says now. The replayed initialize's reply isn't forwarded.
   const reopen = () =>
     (reopening ??= (async () => {
-      conf = await readShrike(paths);
+      conf = await readTraceon(paths);
       session = undefined;
       if (!conf || !init) return false;
       const r = await post(conf, undefined, init, () => {}).catch(() => undefined);
@@ -111,7 +113,7 @@ export function startBridge({ paths = configPaths(), input = process.stdin, writ
   const handle = async (msg) => {
     if (msg.method === "initialize") {
       init = msg;
-      conf = await readShrike(paths);
+      conf = await readTraceon(paths);
       session = undefined;
     }
     const keep = (s) => typeof s === "string" && (session = s);
@@ -120,7 +122,7 @@ export function startBridge({ paths = configPaths(), input = process.stdin, writ
     // TRACEON restarted (refused, unknown session) or got a new token: start over once from its current mcp.json.
     if ((!r || r.status === 401 || r.status === 404) && msg.method !== "initialize" && init && (await reopen())) r = await send();
     if (!r) return (log(DOWN), reply(msg, DOWN));
-    if (r.status === 401) return reply(msg, "TRACEON refused the saved token. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:shrike:shrike.");
+    if (r.status === 401) return reply(msg, "TRACEON refused the saved token. Open TRACEON, then run /mcp in Claude Code and reconnect plugin:traceon:traceon.");
     if (r.status >= 400) reply(msg, `TRACEON answered ${r.status}.`);
   };
 

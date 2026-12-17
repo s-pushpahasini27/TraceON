@@ -1,10 +1,11 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { realpathSync } from "node:fs";
 import { copyFile, mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { extname, isAbsolute, join, relative } from "node:path";
-import type { ActionView, AgentStep, Finding, Patch } from "@shrike/schema";
+import type { ActionView, AgentStep, Finding, Patch } from "@traceon/schema";
 import { failingLocation, issueMarkdown, type IssueInput } from "../renderer/src/hud/logic.ts";
 
-// O6: a trip as a GitHub/Linear-ready issue, saved under .shrike/issues with its clip next to it.
+// O6: a trip as a GitHub/Linear-ready issue, saved under .traceon/issues with its clip next to it.
 
 export interface IssueDeps {
   root: string;
@@ -13,7 +14,7 @@ export interface IssueDeps {
   actions: ActionView[];
   appUrl?: string;
   readFile(rel: string): Promise<string>;
-  clipDir?: string; // where saveClip puts clips; defaults to SHRIKE_SAVE_DIR or ~/Movies
+  clipDir?: string; // where saveClip puts clips; defaults to TRACEON_SAVE_DIR or ~/Movies
 }
 
 // What the agent said about each trip, fed by noteAgentStep/notePatch (main/agent.ts and host.ts call them).
@@ -45,7 +46,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 /** The newest clip of this project saved after the trip started. */
 // ponytail: saveClip doesn't say which trip a clip shows, so this goes by name and time. Upgrade: pass the actionId to saveClip.
 export async function findClip(dir: string, project: string, sinceMs: number): Promise<string | undefined> {
-  const prefixes = [`traceon-${safeName(project)}-`, `shrike-${safeName(project)}-`];
+  const prefixes = [`traceon-${safeName(project)}-`, `traceon-${safeName(project)}-`];
   let best: { path: string; at: number } | undefined;
   for (const name of await readdir(dir).catch(() => [] as string[])) {
     if (!prefixes.some(prefix => name.startsWith(prefix)) || !/\.(webm|mp4)$/.test(name)) continue;
@@ -72,12 +73,12 @@ function pagePath(deps: IssueDeps): string | undefined {
 
 export async function exportIssue(deps: IssueDeps): Promise<{ markdown: string; clipPath?: string }> {
   const { view, root } = deps;
-  const dir = join(root, ".shrike", "issues");
+  const dir = metadataPath(root, "issues");
   await mkdir(dir, { recursive: true });
   const d = new Date(view.startMs);
   const base = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}-${slug(view.label)}-${view.id.slice(0, 6)}`;
 
-  const clipDir = deps.clipDir ?? process.env.SHRIKE_SAVE_DIR ?? (await import("electron")).app.getPath("videos");
+  const clipDir = deps.clipDir ?? process.env.TRACEON_SAVE_DIR ?? (await import("electron")).app.getPath("videos");
   const found = await findClip(clipDir, deps.project, view.startMs);
   let clipPath: string | undefined;
   if (found) {
@@ -92,10 +93,10 @@ export async function exportIssue(deps: IssueDeps): Promise<{ markdown: string; 
   return { markdown, ...(clipPath ? { clipPath } : {}) };
 }
 
-/** Reveals a file TRACEON wrote under the project's .shrike folder; nothing else. */
+/** Reveals a file TRACEON wrote under the project's .traceon folder; nothing else. */
 export async function showInFolder(root: string, path: string): Promise<void> {
-  const allowed = realpathSync(join(root, ".shrike"));
+  const allowed = realpathSync(metadataPath(root));
   const r = relative(allowed, realpathSync(path));
-  if (!r || r.startsWith("..") || isAbsolute(r)) throw new Error("TRACEON only shows files it saved in this project's .shrike folder.");
+  if (!r || r.startsWith("..") || isAbsolute(r)) throw new Error("TRACEON only shows files it saved in this project's .traceon folder.");
   (await import("electron")).shell.showItemInFolder(path);
 }

@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, Flag, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, Flag, TimelineNode } from "@traceon/schema";
 import { callPath, endOf, errMsg, firstFailure, fmtMs, loc, reqName, targetName, topRequests, trunc, walk, withWord } from "./util.ts";
 
 type View = Omit<ActionView, "summary" | "flags">;
@@ -47,7 +47,7 @@ function blockedRequest(view: View): Flag | undefined {
     if (!h) return;
     if (h.status !== undefined) return;
     try {
-      const u = new URL(h.url, "https://shrike.local");
+      const u = new URL(h.url, "https://traceon.local");
       if (isAnalyticsHost(u.hostname)) return;
     } catch {
       return;

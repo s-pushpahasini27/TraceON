@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { Place } from "@shrike/schema";
+import type { Place } from "@traceon/schema";
 import { CodeBlock, Label, MethodTag } from "../components/ui.tsx";
 import { clockTime, formatDuration, httpPath, prettyBody, statusWords } from "../lib/format.ts";
 import { useActions } from "../stores/actions.ts";

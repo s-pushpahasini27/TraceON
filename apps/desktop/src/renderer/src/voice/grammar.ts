@@ -5,7 +5,7 @@ import { fuzzyScore } from "../hud/logic.ts";
 
 // ---------- open <file> ----------
 
-const FILE_NOISE = new Set(["file", "files", "code", "source", "in", "traceon", "shrike", "open", "show", "dot", "ts", "tsx", "js", "jsx", "py", "my", "that", "this", "one"]);
+const FILE_NOISE = new Set(["file", "files", "code", "source", "in", "traceon", "traceon", "open", "show", "dot", "ts", "tsx", "js", "jsx", "py", "my", "that", "this", "one"]);
 
 const tokens = (s: string): string[] =>
   s

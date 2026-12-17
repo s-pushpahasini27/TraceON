@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { existsSync, realpathSync, watch } from "node:fs";
 import { readdir, readFile as fsReadFile, stat, writeFile as fsWriteFile } from "node:fs/promises";
 import { dirname, isAbsolute, matchesGlob, relative, resolve, sep } from "node:path";
-import type { FileNode } from "@shrike/schema";
+import type { FileNode } from "@traceon/schema";
 import { isInternalSourcePath } from "../../../../packages/schema/src/source-visibility.ts";
 
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", ".vite", "out", "coverage"]);
@@ -48,7 +48,7 @@ export async function fileTree(root: string): Promise<FileNode[]> {
       if (count >= MAX_ENTRIES) break;
       if (isIgnored(ent.name) || (!ent.isDirectory() && !ent.isFile())) continue;
       const abs = resolve(dir, ent.name);
-      if (ent.name === "worktrees" && relative(root, dir) === ".shrike") continue; // W1: other worktrees' copies of the code
+      if (ent.name === "worktrees" && relative(root, dir) === ".traceon") continue; // W1: other worktrees' copies of the code
       count++;
       const node: FileNode = { name: ent.name, path: toPosix(relative(root, abs)), dir: ent.isDirectory() };
       if (node.dir) node.children = await walk(abs);
@@ -223,7 +223,7 @@ export function watchFiles(root: string, onChange: (path: string) => void): () =
     w = watch(root, { recursive: true }, (_ev, name) => {
       if (!name) return;
       const path = toPosix(name.toString());
-      if (path.split("/").some(isIgnored) || path.startsWith(".shrike/worktrees/")) return;
+      if (path.split("/").some(isIgnored) || path.startsWith(".traceon/worktrees/")) return;
       clearTimeout(timers.get(path));
       timers.set(path, setTimeout(() => (timers.delete(path), onChange(path)), 100));
     });

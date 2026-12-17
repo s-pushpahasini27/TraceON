@@ -4,7 +4,7 @@
 // JSON lines. In: start{id} stop context{words} auth hands{on} config{langs: [hint, second]} arm{on} reload quit
 // Out: hello ready permission partial final alt level error setup vad lang turn engine barge (+ stat with --stats)
 // Transport: --port N --token T connects back to 127.0.0.1:N (the hello line carries the token); else stdin/stdout.
-// --models DIR: asr/ vad/ turn/ bundles downloaded by TRACEON (default: $SHRIKE_MODELS, then the dev app's userData/models). --fake "a|b": one transcript per start (protocol tests).
+// --models DIR: asr/ vad/ turn/ bundles downloaded by TRACEON (default: $TRACEON_MODELS, then the dev app's userData/models). --fake "a|b": one transcript per start (protocol tests).
 // --wav "a.wav|b.wav": one file per start (or all of them in hands-free) in real time instead of the mic.
 // --autostop: in --wav mode, stop at the end of each file (latency bench).
 import AVFoundation
@@ -22,7 +22,7 @@ func arg(_ name: String) -> String? {
   return args[i + 1]
 }
 
-let out = DispatchQueue(label: "shrike.voice.out")
+let out = DispatchQueue(label: "traceon.voice.out")
 var writeLine: (Data) -> Void = { d in FileHandle.standardOutput.write(d) }
 
 func quit(_ code: Int32) -> Never {
@@ -57,7 +57,7 @@ func footprintMB() -> Double {
 let fake = args.contains("--fake")
 let stats = args.contains("--stats")
 let autostop = args.contains("--autostop")
-let modelsDir = URL(fileURLWithPath: arg("--models") ?? ProcessInfo.processInfo.environment["SHRIKE_MODELS"] ?? NSHomeDirectory() + "/Library/Application Support/@shrike/desktop/models", isDirectory: true)
+let modelsDir = URL(fileURLWithPath: arg("--models") ?? ProcessInfo.processInfo.environment["TRACEON_MODELS"] ?? NSHomeDirectory() + "/Library/Application Support/@traceon/desktop/models", isDirectory: true)
 let SR = 16_000
 let fmt16 = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(SR), channels: 1, interleaved: false)!
 
@@ -214,8 +214,8 @@ final class Turn {
 // ---------- the ears ----------
 
 final class Ears {
-  let pipe = DispatchQueue(label: "shrike.voice.pipe") // VAD, turn state, ring buffer
-  let asrQ = DispatchQueue(label: "shrike.voice.asr", qos: .userInitiated) // model load and inference, serialized
+  let pipe = DispatchQueue(label: "traceon.voice.pipe") // VAD, turn state, ring buffer
+  let asrQ = DispatchQueue(label: "traceon.voice.asr", qos: .userInitiated) // model load and inference, serialized
   let engine = AVAudioEngine()
   var micConverter: AVAudioConverter?
   var apple: AnyObject? // pipe-only
@@ -772,7 +772,7 @@ if let p = arg("--port"), let port = NWEndpoint.Port(p) {
     default: break
     }
   }
-  conn.start(queue: DispatchQueue(label: "shrike.voice.net"))
+  conn.start(queue: DispatchQueue(label: "traceon.voice.net"))
 } else {
   FileHandle.standardInput.readabilityHandler = { h in
     let d = h.availableData

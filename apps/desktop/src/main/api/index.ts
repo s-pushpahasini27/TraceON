@@ -1,8 +1,9 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 // AP: the API client service. Electron-free; main passes in the keychain, dialogs and the store.
 import { lstatSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import type { ActionView, ApiCodeLang, ApiCollection, ApiHistoryEntry, ApiHost, ApiImportKind, ApiRequest, ApiSendOptions, ApiSendResult, DebugEvent, Route, RouteGuess, RoutesView, TimelineNode } from "@shrike/schema";
+import type { ActionView, ApiCodeLang, ApiCollection, ApiHistoryEntry, ApiHost, ApiImportKind, ApiRequest, ApiSendOptions, ApiSendResult, DebugEvent, Route, RouteGuess, RoutesView, TimelineNode } from "@traceon/schema";
 import { readJsonSync } from "../state-file.ts";
 import type { Store } from "../store.ts";
 import { toCode } from "./codegen.ts";
@@ -141,7 +142,7 @@ export function createApi(d: ApiDeps) {
   const guessFile = () => {
     const root = d.projectRoot();
     if (!root) throw new Error("Open a project first.");
-    return join(root, ".shrike", "api", "guessed-routes.json");
+    return metadataPath(root, "api", "guessed-routes.json");
   };
   const readGuesses = (): RouteGuess[] => {
     try {
@@ -192,7 +193,7 @@ export function createApi(d: ApiDeps) {
       const root = d.projectRoot();
       if (!root) throw new Error("Open a project first.");
       try {
-        if (lstatSync(join(root, ".shrike")).isSymbolicLink()) throw new Error("This project's .shrike folder is a link to somewhere else, so TRACEON won't write into it.");
+        if (lstatSync(metadataPath(root)).isSymbolicLink()) throw new Error("This project's .traceon folder is a link to somewhere else, so TRACEON won't write into it.");
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
       }

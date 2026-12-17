@@ -7,7 +7,7 @@ The TRACEON Electron app: main process services and the React renderer.
 - Window, menus, settings
 - Main-process services: project, process runner, app view, ingest, store, wiring to correlator/agent/mcp-server ([docs/02-architecture.md](../../docs/02-architecture.md))
 - Renderer: every screen and component in [docs/06-design.md](../../docs/06-design.md)
-- Typed preload bridge (IPC channels from `@shrike/schema`)
+- Typed preload bridge (IPC channels from `@traceon/schema`)
 
 ## Layout
 
@@ -16,7 +16,7 @@ src/
 ├── main/
 │   ├── index.ts                # app lifecycle, windows
 │   ├── ipc.ts                  # every IPC method, zod-validated
-│   ├── project.ts              # open folder, .shrike/config.json
+│   ├── project.ts              # open folder, .traceon/config.json
 │   ├── runner.ts               # spawn dev commands with node-agent and python-agent, URL detection
 │   ├── app-view.ts             # the app pane's <webview>: CDP, browser-agent injection
 │   ├── ingest.ts               # 127.0.0.1 HTTP: /ingest (agents' JSON), /v1/traces (OTLP), token
@@ -45,7 +45,7 @@ macOS (Apple Silicon) is the released build. Linux (AppImage, .deb) and Windows 
 
 ## Depends on
 
-`@shrike/schema`, `redact`, `correlator`, `scanner`, `agent`, `mcp-server`, `@shrike/design`. Bundles `node-agent`, `python-agent` and `browser-agent` as resources.
+`@traceon/schema`, `redact`, `correlator`, `scanner`, `agent`, `mcp-server`, `@traceon/design`. Bundles `node-agent`, `python-agent` and `browser-agent` as resources.
 
 ## Done when
 

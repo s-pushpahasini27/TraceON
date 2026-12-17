@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Race, Worktree } from "@shrike/schema";
+import type { Race, Worktree } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useProject } from "./project.ts";
 

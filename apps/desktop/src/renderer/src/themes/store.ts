@@ -1,10 +1,10 @@
 import { create } from "zustand";
-import { cssVariables, palette, themes, type ThemeId } from "@shrike/design";
+import { cssVariables, palette, themes, type ThemeId } from "@traceon/design";
 import { parsePref, pick, resolve, type ThemePref } from "./logic.ts";
 
 // Z: the active theme. Swapping the token <style> at the root restyles everything (Thread, cards, sheets, code).
-const KEY = "shrike.theme";
-const STYLE_ID = "shrike-tokens";
+const KEY = "traceon.theme";
+const STYLE_ID = "traceon-tokens";
 
 const load = (): ThemePref => {
   try {
@@ -27,7 +27,7 @@ interface ThemeState {
 function apply(id: ThemeId, matchSystem: boolean): void {
   if (typeof document === "undefined") return;
   // The window follows too: macOS draws the traffic lights (and their inactive grey) for this appearance.
-  void window.shrike?.setWindowChrome?.({ appearance: matchSystem ? "system" : themes[id].scheme, background: palette(id).color.void, ink: palette(id).color.ink }).catch(() => {});
+  void window.traceon?.setWindowChrome?.({ appearance: matchSystem ? "system" : themes[id].scheme, background: palette(id).color.void, ink: palette(id).color.ink }).catch(() => {});
   let el = document.getElementById(STYLE_ID);
   if (!el) {
     el = document.createElement("style");

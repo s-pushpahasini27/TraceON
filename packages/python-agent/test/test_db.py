@@ -11,7 +11,7 @@ from test_agent import HERE, SRC, run_app
 
 sys.path.insert(0, SRC)
 sys.path.insert(0, os.path.join(HERE, "libs"))
-from shrike_agent import db, sqlite, trace  # noqa: E402
+from traceon_agent import db, sqlite, trace  # noqa: E402
 
 fake_pg = importlib.import_module("psycopg")  # test/libs/psycopg.py
 db.patch_psycopg(fake_pg)

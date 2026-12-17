@@ -1,5 +1,5 @@
 // The start agent's recorded stream for e2e (fake-claude.mjs hands start goals here): plays what Claude does on a fixture,
-// for real over TRACEON's start tools. Reads the fixture's declared setup (.shrike/config.json, ports already moved by
+// for real over TRACEON's start tools. Reads the fixture's declared setup (.traceon/config.json, ports already moved by
 // fixtureCopy) the way Claude reads a recipe. A second Run follows the TRACEON run skill and ends with mark_skill_used.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
 const goal = opt("-p") ?? "";
-const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.shrike;
+const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.traceon;
 const delay = Number(process.env.FAKE_CLAUDE_DELAY ?? 120);
 const session = "fake-start-session";
 
@@ -30,7 +30,7 @@ const pause = () => new Promise((r) => setTimeout(r, delay));
 let n = 0;
 async function call(name, input) {
   const id = `toolu_${++n}`;
-  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__shrike__${name}`, input }] } });
+  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__traceon__${name}`, input }] } });
   const r = await rpc("tools/call", { name, arguments: input });
   const text = r.content.map((c) => c.text).join("\n");
   out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }], is_error: !!r.isError }] } });
@@ -40,7 +40,7 @@ async function call(name, input) {
 const say = async (text) => (out({ type: "assistant", message: { id: `msg_s${++n}`, content: [{ type: "text", text }] } }), pause());
 const end = (result) => (out({ type: "result", subtype: "success", is_error: false, result, usage: { input_tokens: 10, output_tokens: 10 }, total_cost_usd: 0 }), process.exit(0));
 
-out({ type: "system", subtype: "init", mcp_servers: [{ name: "shrike", status: "connected" }], model: "claude-opus-5-5[1m]" });
+out({ type: "system", subtype: "init", mcp_servers: [{ name: "traceon", status: "connected" }], model: "claude-opus-5-5[1m]" });
 await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-code", version: "2.1.280" } });
 await rpc("notifications/initialized", {}, true);
 
@@ -48,11 +48,11 @@ const skillId = /save_run_skill \(([\w.-]+)\)/.exec(goal)?.[1] ?? "run-app";
 if (opt("--resume")) {
   // a nudge: end with a skill
   if (/didn't come up/.test(goal)) await call("propose_lesson", { lesson: "Read the project's declared setup before guessing commands." });
-  else await call("save_run_skill", { body: "## Run\n\nSee .shrike/config.json." });
+  else await call("save_run_skill", { body: "## Run\n\nSee .traceon/config.json." });
   end("Done");
 }
 
-const cfgPath = join(process.cwd(), ".shrike", "config.json");
+const cfgPath = join(process.cwd(), ".traceon", "config.json");
 const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : {};
 // FAKE_START_HINTS=1 and no config: run what TRACEON's scanner guessed (the system prompt's "- name: `command` in dir at url" lines).
 const system = opt("--append-system-prompt-file") ? readFileSync(opt("--append-system-prompt-file"), "utf8") : "";
@@ -66,11 +66,11 @@ const jobs = all.filter((p) => !procs.includes(p));
 const page = cfg.appUrl ?? (hinted.length ? /^- page probably at (\S+)$/m.exec(system)?.[1] : cfg.processes?.length ? undefined : procs[0].url);
 const following = /follow the TRACEON run skill/.test(goal);
 
-await say(following ? `Following the run skill ${skillId}.` : "Reading how this project starts: .shrike/config.json declares the services.");
-if (following) await call("read_recipe", { id: `shrike:${skillId}` });
+await say(following ? `Following the run skill ${skillId}.` : "Reading how this project starts: .traceon/config.json declares the services.");
+if (following) await call("read_recipe", { id: `traceon:${skillId}` });
 const sid_ = (p) => p.name.toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40);
 await call("plan_steps", {
-  source: following ? "shrike-skill" : "explored",
+  source: following ? "traceon-skill" : "explored",
   ...(following ? { skillId } : {}),
   services: procs.map((p) => ({ name: p.name, ...(p.url ? { url: p.url, health: p.url } : {}) })),
   steps: [

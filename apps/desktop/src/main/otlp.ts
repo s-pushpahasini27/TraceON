@@ -2,7 +2,7 @@
 // ponytail: only the ExportTraceServiceRequest subset TRACEON maps (no logs, metrics, links, gRPC). Upgrade path: @opentelemetry/otlp-transformer, or a gRPC listener on its own port.
 import { basename } from "node:path";
 import { z } from "zod";
-import type { DebugEvent, IngestMessage, Place } from "@shrike/schema";
+import type { DebugEvent, IngestMessage, Place } from "@traceon/schema";
 
 type Reader = { buf: Uint8Array; pos: number };
 type Msg = Record<number, (bigint | Uint8Array)[]>;
@@ -239,10 +239,10 @@ function toEvent(span: Span, service: Place): DebugEvent | undefined {
   } else if (span.kind === 2 && method) {
     const path = pathOf(a) ?? "/";
     const host = servedOn(a);
-    const internal = Object.keys(a).some((k) => /^http\.request\.header\.x[-_]shrike[-_]internal$/.test(k));
+    const internal = Object.keys(a).some((k) => /^http\.request\.header\.x[-_]traceon[-_]internal$/.test(k));
     e.kind = "http_request";
     e.name = `${method} ${path.split("?")[0]}`;
-    e.http = { method, url: path, status: httpStatus, reqHeaders: { ...(host ? { host } : {}), ...(internal ? { "x-shrike-internal": "1" } : {}) } };
+    e.http = { method, url: path, status: httpStatus, reqHeaders: { ...(host ? { host } : {}), ...(internal ? { "x-traceon-internal": "1" } : {}) } };
     if (httpStatus && httpStatus >= 500) e.status = "error";
   } else if (span.kind === 3 || span.kind === 4) {
     e.kind = "external_call";

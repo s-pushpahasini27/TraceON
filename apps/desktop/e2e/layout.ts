@@ -3,7 +3,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ElectronApplication, Page } from "playwright";
-import { cssVariables, themes, type ThemeId } from "@shrike/design";
+import { cssVariables, themes, type ThemeId } from "@traceon/design";
 import { sleep } from "./helpers.ts";
 
 export type Check = "overlap" | "covered" | "glass" | "occluded" | "clipped" | "truncated" | "offscreen" | "cutoff" | "zero" | "cramped" | "floating" | "hscroll";
@@ -57,10 +57,10 @@ export async function setSize(app: ElectronApplication, s: Size): Promise<void> 
 /** What themes/store.ts apply() does, without touching focus or open popovers. */
 export async function setTheme(win: Page, id: ThemeId): Promise<void> {
   await win.evaluate(([css, id, glow]) => {
-    let el = document.getElementById("shrike-tokens");
+    let el = document.getElementById("traceon-tokens");
     if (!el) {
       el = document.createElement("style");
-      el.id = "shrike-tokens";
+      el.id = "traceon-tokens";
       document.head.prepend(el);
     }
     el.textContent = css;

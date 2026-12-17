@@ -1,30 +1,30 @@
 // Voice understanding in the built app (docs/16 phases 1 and 2): registry, grammar, the real bundled planner in its
 // utilityProcess, the plan executor and its card. The helper is stood in for at main's voiceSend; pushes are counted, never sent.
-// The planner part runs when its model is in ~/Library/Application Support/@shrike/desktop/models (else it's skipped).
+// The planner part runs when its model is in ~/Library/Application Support/@traceon/desktop/models (else it's skipped).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, symlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ElectronApplication, Page } from "playwright";
-import type { VoiceCommand, VoiceEvent } from "@shrike/schema";
+import type { VoiceCommand, VoiceEvent } from "@traceon/schema";
 import { PLANNER_MODEL } from "../src/main/voice-planner-model.ts";
 import { PLANNER_PREFIX } from "../src/renderer/src/voice/understand/plan.ts";
 import { fixtureCopy, launch, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
 type Main = typeof globalThis & { __cmds: VoiceCommand[]; __pushes: number; __emit(e: VoiceEvent): void };
-const MODEL = join(process.env.SHRIKE_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models"), PLANNER_MODEL.file);
+const MODEL = join(process.env.TRACEON_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models"), PLANNER_MODEL.file);
 
 async function fakeHelper(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ ipcMain, BrowserWindow }) => {
     const g = globalThis as Main;
     g.__cmds = [];
     g.__pushes = 0;
-    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("shrike:event:voice:event", e);
-    ipcMain.removeHandler("shrike:voiceSend");
-    ipcMain.handle("shrike:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
-    ipcMain.removeHandler("shrike:scmSync");
-    ipcMain.handle("shrike:scmSync", () => {
+    g.__emit = (e) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.webContents.send("traceon:event:voice:event", e);
+    ipcMain.removeHandler("traceon:voiceSend");
+    ipcMain.handle("traceon:voiceSend", (_e, cmd: VoiceCommand) => void g.__cmds.push(cmd));
+    ipcMain.removeHandler("traceon:scmSync");
+    ipcMain.handle("traceon:scmSync", () => {
       g.__pushes++;
       throw new Error("Push counted by the test, not sent");
     });
@@ -60,7 +60,7 @@ const echo = (win: Page) => win.locator("[data-voice-caption]").innerText().catc
 
 test("voice plans: grammar, the bundled planner, and a card that waits for yes before anything leaves", { timeout: 240_000 }, async () => {
   const proj = fixtureCopy("todo-app", { git: true });
-  const { app, win, userData, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, userData, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await openFolder(win);
     await win.locator('section[aria-label="TRACEON"]').waitFor({ timeout: 60_000 });
@@ -69,7 +69,7 @@ test("voice plans: grammar, the bundled planner, and a card that waits for yes b
     if (planner) {
       mkdirSync(join(userData, "models"), { recursive: true });
       symlinkSync(MODEL, join(userData, "models", PLANNER_MODEL.file));
-      const ok = await win.evaluate((prefix) => (window as unknown as { shrike: { voicePlanWarm(p: string): Promise<boolean> } }).shrike.voicePlanWarm(prefix), PLANNER_PREFIX);
+      const ok = await win.evaluate((prefix) => (window as unknown as { traceon: { voicePlanWarm(p: string): Promise<boolean> } }).traceon.voicePlanWarm(prefix), PLANNER_PREFIX);
       assert.equal(ok, true, "the planner loads in its utilityProcess");
     }
     await win.locator("body").click({ position: { x: 5, y: 600 } });

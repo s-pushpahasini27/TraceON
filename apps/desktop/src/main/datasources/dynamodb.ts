@@ -1,6 +1,6 @@
 // DynamoDB look-inside: ListTables, DescribeTable and Scan with a limit, nothing else can be sent.
 import { DescribeTableCommand, DynamoDBClient, ListTablesCommand, ScanCommand, type AttributeValue } from "@aws-sdk/client-dynamodb";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 

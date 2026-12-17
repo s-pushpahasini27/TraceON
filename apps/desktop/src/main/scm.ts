@@ -1,8 +1,8 @@
 import { watch, type FSWatcher } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import type { BrainId, ScmCommit, ScmDiff, ScmDiffLine, ScmFile, ScmState, ScmTarget } from "@shrike/schema";
-import { redactText } from "@shrike/redact";
+import type { BrainId, ScmCommit, ScmDiff, ScmDiffLine, ScmFile, ScmState, ScmTarget } from "@traceon/schema";
+import { redactText } from "@traceon/redact";
 import { ghError, type Exec } from "./github.ts";
 import { gitMissing, readGit } from "./git.ts";
 import { resolveRecipe } from "./recipes.ts";
@@ -298,7 +298,7 @@ export function createScm(deps: ScmDeps) {
     const ws: FSWatcher[] = [];
     const poke = (name: string | null) => {
       const n = name?.toString() ?? "";
-      if (/(^|\/)(node_modules|\.shrike)\/|\.git\/objects\/|\.lock$/.test(n)) return;
+      if (/(^|\/)(node_modules|\.traceon)\/|\.git\/objects\/|\.lock$/.test(n)) return;
       clearTimeout(timer);
       timer = setTimeout(() => void state().catch(() => {}), 350);
     };

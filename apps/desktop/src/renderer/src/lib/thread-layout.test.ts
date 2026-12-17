@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, DebugEvent, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 import { buildTrip, layoutTrip, glyphPath, lanesFor, laneColumns, touchedBy, fitHead, LANE_X, SLIVER } from "./thread-layout.ts";
 
 let n = 0;
@@ -104,7 +104,7 @@ test("slow trip blames the steps' own time and marks them; unseen server and pag
 
 // ---------------------------------------------------------------- discovered lanes (docs/12-feature-map.md)
 
-import type { Place } from "@shrike/schema";
+import type { Place } from "@traceon/schema";
 import { cronNightly, curlSignup, ordersLoad, P, payNow } from "../thread/fixtures.ts";
 
 const addTodo = (places?: { server: Place; db: Place }) => {

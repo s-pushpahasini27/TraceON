@@ -4,12 +4,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, launch, listening, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const ROOT = join(import.meta.dirname, "../../../fixtures/shop-app");
 const PORTS = [5180, 4100, 4101, 4199];
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 /** Lane headers as drawn: label, full or sliver, ghost. */
 const laneHeads = (win: Page) =>
   win.evaluate(() =>
@@ -19,7 +19,7 @@ const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations
 
 test("shop-app: setup, cache miss then hit, Pay now crosses services, forks and snaps at Stripe", { timeout: 300_000 }, async () => {
   assert.equal(listening(PORTS), "", "shop ports must be free");
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: ROOT });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: ROOT });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await win.getByRole("button", { name: "Open a folder" }).click();

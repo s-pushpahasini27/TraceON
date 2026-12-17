@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { PrComment, PrThread } from "@shrike/schema";
+import type { PrComment, PrThread } from "@traceon/schema";
 import { ago, checkCounts, checkLine, feed, fileComments, groupChecks, parseReplies, reviewProgress, ringParts, took, whoCounts } from "./logic.ts";
 import { prMarkdown, safeHref, stripHtml } from "./markdown.ts";
 

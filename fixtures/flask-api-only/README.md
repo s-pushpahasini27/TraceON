@@ -9,7 +9,7 @@ A Python backend with no web page: a small Flask room-bookings API on SQLite (`.
 | `GET /api/bookings` | All bookings. |
 | `GET /health` | Readiness check. |
 
-`channel_sync.py` is a cron-style job: every `SYNC_EVERY` seconds (default 60) it copies bookings made on a travel site into the API. Under TRACEON, add it in Setup as a second process, `SHRIKE_CALLER=cron .venv/bin/python channel_sync.py`, so its trips start in a CRON lane.
+`channel_sync.py` is a cron-style job: every `SYNC_EVERY` seconds (default 60) it copies bookings made on a travel site into the API. Under TRACEON, add it in Setup as a second process, `TRACEON_CALLER=cron .venv/bin/python channel_sync.py`, so its trips start in a CRON lane.
 
 ## Install
 

@@ -1,5 +1,5 @@
 // Bruno assertions: "res.status: eq 200", "res.body.id: isNumber". Pure, no code runs.
-import type { ApiAssertion, ApiAssertionResult } from "@shrike/schema";
+import type { ApiAssertion, ApiAssertionResult } from "@traceon/schema";
 import { asText, evalPath, interpolate, type ResLike, type Scope } from "./vars.ts";
 
 const literal = (raw: string): unknown => {

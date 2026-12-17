@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ProjectInfo, SkillEvent, StartPlan, StartStep } from "@shrike/schema";
+import type { ProjectInfo, SkillEvent, StartPlan, StartStep } from "@traceon/schema";
 import { focusStep, mergeStep, playbookLine, promoteLevelUp, questTitle, tailLines, toKeep, withPlanPlaces } from "./logic.ts";
 
 const step = (id: string, state: StartStep["state"]): StartStep => ({ id, title: id, kind: "other", state });

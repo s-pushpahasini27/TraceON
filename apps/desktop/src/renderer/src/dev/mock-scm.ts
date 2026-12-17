@@ -1,4 +1,4 @@
-import type { ScmFile, ScmState, ShrikeApi } from "@shrike/schema";
+import type { ScmFile, ScmState, TraceonApi } from "@traceon/schema";
 
 // SC: the Changes dock in the browser-only dev build. One fake branch; stage, commit and undo move files between sections.
 
@@ -35,7 +35,7 @@ const move = (paths: string[], from: ScmFile["area"][], to: ScmFile["area"]) =>
 
 export const onMockScm = (cb: (s: ScmState) => void) => (listeners.push(cb), () => void (listeners = listeners.filter((l) => l !== cb)));
 
-export const mockScm: Pick<ShrikeApi, "scmState" | "scmDiff" | "scmStage" | "scmUnstage" | "scmDiscard" | "scmCommit" | "scmUndoCommit" | "scmWriteMessage" | "scmSync" | "scmCommitFiles" | "scmOpenOnGitHub"> = {
+export const mockScm: Pick<TraceonApi, "scmState" | "scmDiff" | "scmStage" | "scmUnstage" | "scmDiscard" | "scmCommit" | "scmUndoCommit" | "scmWriteMessage" | "scmSync" | "scmCommitFiles" | "scmOpenOnGitHub"> = {
   scmState: async () => s,
   scmDiff: async (t) => ({
     path: t.path,

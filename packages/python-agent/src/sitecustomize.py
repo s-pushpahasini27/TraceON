@@ -3,10 +3,10 @@ import os
 import sys
 
 try:
-    if sys.version_info >= (3, 12) and os.environ.get("SHRIKE_INGEST_URL") and os.environ.get("SHRIKE_PROJECT_ROOT"):
-        import shrike_agent
+    if sys.version_info >= (3, 12) and os.environ.get("TRACEON_INGEST_URL") and os.environ.get("TRACEON_PROJECT_ROOT"):
+        import traceon_agent
 
-        shrike_agent.start()
+        traceon_agent.start()
 except Exception:
     pass
 

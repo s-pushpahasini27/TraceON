@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { redactEvent } from "../../redact/src/index.ts";
 import { dataKind, toData } from "../src/data.ts";
 
@@ -45,13 +45,13 @@ test("supabase-js from the page: PostgREST and auth land on the Supabase lane, w
 });
 
 const FS = "http://127.0.0.1:18080/google.firestore.v1.Firestore";
-const db = "database=projects%2Fdemo-shrike%2Fdatabases%2F(default)";
+const db = "database=projects%2Fdemo-traceon%2Fdatabases%2F(default)";
 const channelBody = (...msgs: unknown[]) => `count=${msgs.length}&ofs=0&` + msgs.map((m, i) => `req${i}___data__=${encodeURIComponent(JSON.stringify(m))}`).join("&");
 
 test("Firestore WebChannel: writes and listens become queries on the Firestore lane; the back channel is left out", () => {
   assert.equal(dataKind(new URL(`${FS}/Write/channel?${db}&RID=rpc&SID=x&TYPE=xmlhttp`), "GET", {}), "skip");
   assert.equal(dataKind(new URL("http://localhost:13001/__nextjs_original-stack-frames"), "POST", {}), "skip", "the Next dev overlay's own call");
-  const name = "projects/demo-shrike/databases/(default)/documents";
+  const name = "projects/demo-traceon/databases/(default)/documents";
   const write = one("POST", `${FS}/Write/channel?${db}&VER=8&RID=123`, {
     reqBody: channelBody({ streamToken: "t", writes: [
       { update: { name: `${name}/count/counter`, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: "count", increment: { integerValue: "1" } }] },
@@ -63,12 +63,12 @@ test("Firestore WebChannel: writes and listens become queries on the Firestore l
   assert.equal(inc!.id, "a".repeat(16));
   assert.notEqual(add!.id, inc!.id);
   assert.equal(add!.parentId, inc!.parentId);
-  assert.deepEqual(inc!.place, { kind: "data", id: "data:firestore:localhost:18080/demo-shrike", name: "FIRESTORE · demo-shrike", detail: "localhost:18080" });
+  assert.deepEqual(inc!.place, { kind: "data", id: "data:firestore:localhost:18080/demo-traceon", name: "FIRESTORE · demo-traceon", detail: "localhost:18080" });
   assert.equal(inc!.db?.statement, 'db.count.update("counter", {"count":"increment(1)"})');
   assert.deepEqual(inc!.change, { table: "count", op: "update", count: 1, rows: [{ pk: "counter", after: { id: "counter", count: "increment(1)" } }] });
   assert.deepEqual(add!.change, { table: "animals", op: "insert", count: 1, rows: [{ pk: "a1", after: { id: "a1", name: "Dog", age: 3 } }] });
 
-  assert.deepEqual(one("POST", `${FS}/Write/channel?${db}&VER=8&RID=1`, { reqBody: channelBody({ database: "projects/demo-shrike/databases/(default)" }) }).events, [], "the handshake is plumbing");
+  assert.deepEqual(one("POST", `${FS}/Write/channel?${db}&VER=8&RID=1`, { reqBody: channelBody({ database: "projects/demo-traceon/databases/(default)" }) }).events, [], "the handshake is plumbing");
   const listen = one("POST", `${FS}/Listen/channel?${db}&VER=8&RID=2`, {
     reqBody: channelBody(
       { database: "x", addTarget: { documents: { documents: [`${name}/count/counter`] }, targetId: 2 } },

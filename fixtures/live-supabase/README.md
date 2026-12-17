@@ -66,7 +66,7 @@ You need a free Supabase project and a Vercel account. The anon key lives in Ver
    ```
 
    Or in the Vercel dashboard: import the repo, Root Directory `fixtures/live-supabase`, Framework Vite, the two environment variables, Deploy. `vercel.json` adds the strict CSP; the build registers `public/sw.js`.
-8. **Point TRACEON at it.** Add the deployed URL to `.shrike/config.json`:
+8. **Point TRACEON at it.** Add the deployed URL to `.traceon/config.json`:
 
    ```json
    { "devCommand": "npm run dev:stub", "appUrl": "http://localhost:5173", "liveUrl": "https://YOUR-APP.vercel.app/" }

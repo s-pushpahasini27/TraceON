@@ -1,4 +1,4 @@
-import type { JsonSchema, RouteDoc } from "@shrike/schema";
+import type { JsonSchema, RouteDoc } from "@traceon/schema";
 import { blankReq, fromRoute, hasBody, routePattern, row, splitUrl, tryJson, uid, urlWithParams, type Captured, type Req } from "./model.ts";
 
 // AP20 to AP23: the Routes page's pure helpers. Main finds and merges the routes (main/api/routes.ts).

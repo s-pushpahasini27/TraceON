@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { Spinner } from "../components/ui.tsx";
 

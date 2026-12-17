@@ -4,10 +4,10 @@ import { existsSync } from "node:fs";
 import { plannerPath, runEval } from "./eval.ts";
 
 // The voice gates (docs/16 §3). Grammar gates always; planner gates when its model is in userData/models
-// (SHRIKE_EVAL_PLANNER=0 skips it); recording gates once WAVs are in fixtures/voice/recordings/.
+// (TRACEON_EVAL_PLANNER=0 skips it); recording gates once WAVs are in fixtures/voice/recordings/.
 //   node --test fixtures/voice/eval.test.ts
 
-const planner = process.env.SHRIKE_EVAL_PLANNER !== "0" && existsSync(plannerPath());
+const planner = process.env.TRACEON_EVAL_PLANNER !== "0" && existsSync(plannerPath());
 
 test("voice gates", { timeout: 300_000 }, async () => {
   const r = await runEval({ planner });

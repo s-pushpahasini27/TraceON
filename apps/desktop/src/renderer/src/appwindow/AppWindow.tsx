@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, PanelLeftClose, RotateCw } from "lucide-react";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useUi } from "../stores/ui.ts";
 import { cx, IconButton } from "../components/ui.tsx";

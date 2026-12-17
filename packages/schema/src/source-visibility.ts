@@ -1,6 +1,6 @@
 import type { ProjectInfo } from "./index.ts";
 
-const METADATA = new Set([".shrike", ".traceon", ".git", ".claude", ".claude-plugin", ".codex", ".agents"]);
+const METADATA = new Set([".traceon", ".shrike", ".git", ".claude", ".claude-plugin", ".codex", ".agents"]);
 
 export function isInternalSourcePath(path: string): boolean {
   return path.replaceAll("\\", "/").split("/").some(part => METADATA.has(part.toLowerCase()));

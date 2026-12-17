@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Skill, SkillOutcome } from "@shrike/schema";
+import type { Skill, SkillOutcome } from "@traceon/schema";
 
 export interface SkillDoc extends Skill {
   body: string;
@@ -80,7 +80,7 @@ export function whenOf(description: string): string {
   return pick.length > 140 ? `${pick.slice(0, 139).trimEnd()}…` : pick;
 }
 
-/** prompts/skills/<id>.md, .shrike/skills/<id>.md or a Claude Code SKILL.md: name and when (or description) in front matter. */
+/** prompts/skills/<id>.md, .traceon/skills/<id>.md or a Claude Code SKILL.md: name and when (or description) in front matter. */
 export function parseSkill(id: string, text: string): SkillDoc | null {
   const fm = frontMatter(text);
   if (!fm) return null;

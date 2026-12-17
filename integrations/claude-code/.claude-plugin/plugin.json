@@ -1,5 +1,5 @@
 {
-  "name": "shrike",
+  "name": "traceon",
   "displayName": "TRACEON",
   "version": "0.2.0",
   "description": "Show Claude Code what your web app actually did on each click: TRACEON's recorded trips as tools, a skill that reads them, and the latest trip above the prompt",
@@ -9,13 +9,13 @@
   "license": "MIT",
   "keywords": ["debugging", "mcp", "web", "recording"],
   "mcpServers": {
-    "shrike": {
+    "traceon": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/bridge/bridge.mjs"]
     }
   },
   "userConfig": {
-    "edits_through_shrike": {
+    "edits_through_traceon": {
       "type": "boolean",
       "title": "Send code changes through TRACEON",
       "description": "While TRACEON is connected, turn Claude's own edits to project files back toward propose_patch, so you apply each change in TRACEON",

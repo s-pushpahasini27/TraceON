@@ -67,7 +67,7 @@ If a decision doesn't make this demo better, faster or more reliable, defer it.
 | [docs/01-product.md](docs/01-product.md) | Positioning, philosophy, users, features by priority, metrics, glossary |
 | [docs/02-architecture.md](docs/02-architecture.md) | Processes, the lifecycle of one click, instrumentation per framework, IPC, failure modes |
 | [docs/03-tech-stack.md](docs/03-tech-stack.md) | Every technology choice and why, plus verified reference repos |
-| [docs/04-data-model.md](docs/04-data-model.md) | Event schema, SQLite DDL, `.shrike/` folder, trace file format |
+| [docs/04-data-model.md](docs/04-data-model.md) | Event schema, SQLite DDL, `.traceon/` folder, trace file format |
 | [docs/05-agent.md](docs/05-agent.md) | Agent brains, the loop, tools, autonomy, guardrails, heuristics, MCP |
 | [docs/06-design.md](docs/06-design.md) | Screens, layout, components, states, tokens, accessibility, shortcuts, copy |
 | [docs/07-security-privacy.md](docs/07-security-privacy.md) | Threat model, redaction, what leaves the machine |

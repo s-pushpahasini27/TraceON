@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Play, Trash2, X } from "lucide-react";
-import type { Flow } from "@shrike/schema";
+import type { Flow } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { relativeTime } from "../lib/format.ts";
 import { cx, IconButton, Kbd, Spinner } from "../components/ui.tsx";

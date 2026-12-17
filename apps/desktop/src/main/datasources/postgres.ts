@@ -1,6 +1,6 @@
 // Postgres (and Supabase's, Neon's) look-inside: one short connection, BEGIN READ ONLY, statements built here, ROLLBACK.
 import pg from "pg";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 
@@ -17,7 +17,7 @@ type Q = (sql: string, params?: unknown[]) => Promise<pg.QueryResult>;
 
 /** Runs `fn` inside a READ ONLY transaction that is always rolled back. Exported for the read-only test. */
 export async function readOnly<T>(s: Source, fn: (q: Q) => Promise<T>): Promise<T> {
-  const client = new pg.Client({ connectionString: s.url, connectionTimeoutMillis: 4000, query_timeout: 6000, application_name: "shrike inspector (read only)", types: { getTypeParser: asStored } });
+  const client = new pg.Client({ connectionString: s.url, connectionTimeoutMillis: 4000, query_timeout: 6000, application_name: "traceon inspector (read only)", types: { getTypeParser: asStored } });
   client.on("error", () => {});
   await client.connect();
   try {

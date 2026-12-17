@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { InspectRequest } from "@shrike/schema";
+import type { InspectRequest } from "@traceon/schema";
 import { startIngest } from "./ingest.ts";
 import { InspectHub, inspectRequest } from "./inspector.ts";
 
@@ -10,7 +10,7 @@ type Handler = (q: InspectRequest & { id: string }) => Record<string, unknown> |
 function fakeAgent(url: string, token: string, o: { pid: number; service: string; places: string[] }, handler: Handler) {
   const ac = new AbortController();
   const post = (path: string, body: unknown) =>
-    fetch(`${url}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-shrike-token": token }, body: JSON.stringify(body), signal: ac.signal });
+    fetch(`${url}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-traceon-token": token }, body: JSON.stringify(body), signal: ac.signal });
   void (async () => {
     while (!ac.signal.aborted) {
       const r = await post("/inspect/poll", o).catch(() => undefined);
@@ -77,7 +77,7 @@ test("the ingest guards the inspector routes; requests are validated", async () 
   const ing = await startIngest(() => {}, hub);
   const plain = await startIngest(() => {});
   try {
-    const poll = (url: string, token: string) => fetch(`${url}/inspect/poll`, { method: "POST", headers: { "x-shrike-token": token }, body: "{}" }).then((r) => r.status);
+    const poll = (url: string, token: string) => fetch(`${url}/inspect/poll`, { method: "POST", headers: { "x-traceon-token": token }, body: "{}" }).then((r) => r.status);
     assert.equal(await poll(ing.url, "wrong"), 401);
     assert.equal(await poll(ing.url, ing.token), 400);
     assert.equal(await poll(plain.url, plain.token), 404, "an ingest without the inspector (a worktree run) says so and the agent stops polling");

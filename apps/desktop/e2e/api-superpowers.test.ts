@@ -4,13 +4,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { ActionView, Flow } from "@shrike/schema";
+import type { ActionView, Flow } from "@traceon/schema";
 import { actions, addTodoAction, dismissResult, fixtureCopy, freePort, launch, listening, openFolder, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
 test("api superpowers: edit and resend a broken trip, compare, save as test, replay", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -45,7 +45,7 @@ test("api superpowers: edit and resend a broken trip, compare, save as test, rep
     await shot(app, "ap-02-resent", "v5");
     // Save through real IPC: a top-level save passes folder undefined, which the browser mock never validated.
     await sheet.getByRole("button", { name: "Save (⌘S)" }).click();
-    await waitFor("the saved request", () => existsSync(join(proj, ".shrike", "api")) && readdirSync(join(proj, ".shrike", "api"), { recursive: true }).some((f) => String(f).endsWith(".bru")), 10_000);
+    await waitFor("the saved request", () => existsSync(join(proj, ".traceon", "api")) && readdirSync(join(proj, ".traceon", "api"), { recursive: true }).some((f) => String(f).endsWith(".bru")), 10_000);
     await win.keyboard.press("Escape");
     await sleep(400);
 
@@ -67,8 +67,8 @@ test("api superpowers: edit and resend a broken trip, compare, save as test, rep
 
     // AP17 + AP19: Save as test writes a flow step with the status row; the first one says so.
     await newTrip.getByRole("button", { name: "Save as test" }).click();
-    const file = await waitFor("the test flow", () => readdirSync(join(proj, ".shrike", "flows")).find((f) => f.endsWith(".json")), 10_000);
-    const flow = JSON.parse(readFileSync(join(proj, ".shrike", "flows", file), "utf8")) as Flow;
+    const file = await waitFor("the test flow", () => readdirSync(join(proj, ".traceon", "flows")).find((f) => f.endsWith(".json")), 10_000);
+    const flow = JSON.parse(readFileSync(join(proj, ".traceon", "flows", file), "utf8")) as Flow;
     assert.equal(flow.steps.length, 1);
     assert.deepEqual(flow.steps[0]!.assert, [{ expr: "res.status", op: "eq", value: "201", enabled: true }]);
     assert.equal(flow.steps[0]!.request?.body, JSON.stringify({ title: "buy milk", user: 1 }));
@@ -76,11 +76,11 @@ test("api superpowers: edit and resend a broken trip, compare, save as test, rep
     await shot(app, "ap-04-request-saved", "v5");
 
     // The flow replays the API check and passes; the first pass says so once.
-    const r = await win.evaluate((id) => window.shrike.runFlow(id), flow.id);
+    const r = await win.evaluate((id) => window.traceon.runFlow(id), flow.id);
     assert.equal(r.ok, true);
     await win.getByRole("status", { name: /^Assertion Passed: / }).waitFor({ timeout: 30_000 });
     await shot(app, "ap-05-assertion-passed", "v5");
-    assert.equal((await win.evaluate((id) => window.shrike.runFlow(id), flow.id)).ok, true);
+    assert.equal((await win.evaluate((id) => window.traceon.runFlow(id), flow.id)).ok, true);
     await sleep(4500);
     assert.equal(await win.getByRole("status", { name: /^Assertion Passed: / }).count(), 0, "no second window");
   } finally {

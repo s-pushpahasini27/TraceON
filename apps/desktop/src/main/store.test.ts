@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import { MAX_TRIP_EVENTS, MAX_TRIPS, SERVER_OUTPUT_ID, Store, ZERO_TRACE } from "./store.ts";
 
 const T = "1".repeat(32);
@@ -136,7 +136,7 @@ test("traces from TRACEON's own requests are dropped", async () => {
   const { store } = make();
   const S = "3".repeat(32);
   store.handle({ type: "events", events: [ev({ id: "4".repeat(16), traceId: S, origin: "server", kind: "function", name: "handle()" })] });
-  store.handle({ type: "events", events: [ev({ id: "5".repeat(16), traceId: S, origin: "server", kind: "http_request", name: "GET /", http: { method: "GET", url: "/", reqHeaders: { "x-shrike-internal": "1" } } })] });
+  store.handle({ type: "events", events: [ev({ id: "5".repeat(16), traceId: S, origin: "server", kind: "http_request", name: "GET /", http: { method: "GET", url: "/", reqHeaders: { "x-traceon-internal": "1" } } })] });
   assert.equal(store.listActions().length, 0);
   assert.equal(store.getEvent("4".repeat(16)), undefined);
 });
@@ -198,13 +198,13 @@ test("declared places rename outside hosts and data targets; a call to one of ou
   assert.ok(places(view.tree).includes("POST /verify@service:auth"));
 });
 
-test("declared places fall back to .shrike/config.json", async () => {
+test("declared places fall back to .traceon/config.json", async () => {
   const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
   const { join } = await import("node:path");
   const { tmpdir } = await import("node:os");
-  const root = mkdtempSync(join(tmpdir(), "shrike-store-"));
-  mkdirSync(join(root, ".shrike"));
-  writeFileSync(join(root, ".shrike/config.json"), JSON.stringify({ places: { "localhost:4199": { kind: "outside", name: "Stripe (test double)" } } }));
+  const root = mkdtempSync(join(tmpdir(), "traceon-store-"));
+  mkdirSync(join(root, ".traceon"));
+  writeFileSync(join(root, ".traceon/config.json"), JSON.stringify({ places: { "localhost:4199": { kind: "outside", name: "Stripe (test double)" } } }));
   const store = new Store({ projectRoot: () => root, onUpdate: () => {} });
   const e = ev({ id: "6".repeat(16), traceId: "6".repeat(32), origin: "server", kind: "external_call", name: "POST", place: { id: "outside:localhost:4199", kind: "outside", name: "LOCALHOST:4199", detail: "localhost:4199" } });
   store.handle({ type: "events", events: [e] });

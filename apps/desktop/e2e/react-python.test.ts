@@ -1,8 +1,8 @@
-// React (Vite) + Python in the BUILT app, on copies of fixtures/react-fastapi and fixtures/react-django, with no .shrike config:
+// React (Vite) + Python in the BUILT app, on copies of fixtures/react-fastapi and fixtures/react-django, with no .traceon config:
 // setup finds both processes, the start runs what it found, a button click and a form submit each make one trip from the
 // React handler through the API's request, its Python steps with values and its SQLite query, to a snap at the Python line.
 // Each fixture runs twice: through Vite's /api proxy (same origin, traceparent) and cross-origin with VITE_API_URL (CORS).
-// Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>). Skips without the fixture's venv or node_modules.
+// Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>). Skips without the fixture's venv or node_modules.
 // Ports 4510/4511 (FastAPI) and 4520/4521 (Django).
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,11 +10,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, fixtureCopy, flatten, key, launch, listening, mcpClient, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const FIXTURES = join(import.meta.dirname, "../../../fixtures");
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 type Trip = NonNullable<Awaited<ReturnType<typeof tripDom>>>;
 const dump = (t: Trip) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
 const laneHeads = (win: Page) => win.evaluate(() => [...document.querySelectorAll<HTMLElement>(".th-lanehead > *")].map((el) => `${el.textContent ?? ""} (${el.title})`));
@@ -124,7 +124,7 @@ for (const c of CASES)
       if (mode === "cors") writeFileSync(join(proj, c.webDir, ".env.local"), `VITE_API_URL=http://localhost:${c.api}\n`);
       if (c.fixture === "react-django") execFileSync(".venv/bin/python", ["manage.py", "migrate", "-v", "0"], { cwd: join(proj, c.apiDir) });
       const prefix = `rp-${c.fixture.slice(6)}-${mode}`;
-      const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_HEADLESS: "1", FAKE_START_HINTS: "1" });
+      const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_HEADLESS: "1", FAKE_START_HINTS: "1" });
       try {
         await win.emulateMedia({ reducedMotion: "no-preference" });
         await win.getByRole("button", { name: "Open a folder" }).click();

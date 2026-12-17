@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActionRecipe, RecipeSettings } from "@shrike/schema";
+import type { ActionRecipe, RecipeSettings } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { toast } from "../stores/ui.ts";
 

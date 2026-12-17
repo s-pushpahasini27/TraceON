@@ -1,4 +1,4 @@
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { currentAction, markFailed } from "./actions.ts";
 import { emitEvent } from "./emit.ts";
 import { newEventId, ZERO_TRACE } from "./ids.ts";

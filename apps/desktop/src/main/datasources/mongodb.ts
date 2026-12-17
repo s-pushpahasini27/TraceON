@@ -1,7 +1,7 @@
 // MongoDB look-inside. Mongo has no read-only session, so reads go through a facade that only has
 // listCollections, estimatedDocumentCount, countDocuments, find and aggregate (refusing $out and $merge).
 import { MongoClient, type Document } from "mongodb";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 
@@ -17,7 +17,7 @@ export interface ReadOnlyDb {
 
 /** Opens the database behind a facade that can only read. Exported for the read-only test. */
 export async function readOnly<T>(s: Source, database: string | undefined, fn: (db: ReadOnlyDb) => Promise<T>): Promise<T> {
-  const client = new MongoClient(s.url!, { serverSelectionTimeoutMS: MAX_MS, connectTimeoutMS: MAX_MS, socketTimeoutMS: 8000, maxPoolSize: 1, appName: "shrike inspector (read only)" });
+  const client = new MongoClient(s.url!, { serverSelectionTimeoutMS: MAX_MS, connectTimeoutMS: MAX_MS, socketTimeoutMS: 8000, maxPoolSize: 1, appName: "traceon inspector (read only)" });
   try {
     await client.connect();
     const db = client.db(s.database ?? database ?? undefined);

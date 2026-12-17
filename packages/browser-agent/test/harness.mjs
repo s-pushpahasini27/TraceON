@@ -110,12 +110,12 @@ try {
   await wc.loadURL("about:blank");
   wc.debugger.attach("1.3");
   wc.debugger.on("message", (_e, method, params) => {
-    if (method === "Runtime.bindingCalled" && params.name === "__shrikeEmit") out.msgs.push(JSON.parse(params.payload));
+    if (method === "Runtime.bindingCalled" && params.name === "__traceonEmit") out.msgs.push(JSON.parse(params.payload));
   });
   const cdp = (m, p) => wc.debugger.sendCommand(m, p);
   await cdp("Runtime.enable");
   await cdp("Page.enable");
-  await cdp("Runtime.addBinding", { name: "__shrikeEmit" });
+  await cdp("Runtime.addBinding", { name: "__traceonEmit" });
   const { identifier: scriptId } = await cdp("Page.addScriptToEvaluateOnNewDocument", { source: bundle });
   const evaluate = async (expression) => {
     const r = await cdp("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -138,15 +138,15 @@ try {
   // Second injection must be a no-op.
   await evaluate(bundle);
 
-  const snap = await evaluate("window.__shrike.snapshot()");
+  const snap = await evaluate("window.__traceon.snapshot()");
   out.snapshot = snap;
   const ref = (name) => snap.elements.find((el) => el.name === name)?.ref;
 
-  out.steps.typeResult = await evaluate(`window.__shrike.type(${JSON.stringify(ref("New todo"))}, "buy milk")`);
+  out.steps.typeResult = await evaluate(`window.__traceon.type(${JSON.stringify(ref("New todo"))}, "buy milk")`);
   out.echo = await evaluate(`document.getElementById("echo").textContent`);
 
   for (const name of ["Add Todo", "Fail", "Network fail", "Cross", "Stream", "Abort", "Xhr", "Req", "Beacon", "Big beacon", "Buy milk"]) {
-    const id = await evaluate(`window.__shrike.click(${JSON.stringify(ref(name))})`);
+    const id = await evaluate(`window.__traceon.click(${JSON.stringify(ref(name))})`);
     out.steps[name] = id;
     phase(`clicked ${name} -> ${id}`);
     if (id) await waitFor(() => ended(id), 8000, `end of ${name}`);
@@ -155,7 +155,7 @@ try {
   out.bgBeacon = await evaluate(`navigator.sendBeacon("/api/echo", "background")`);
   await waitFor(() => out.msgs.some((m) => m.type === "events" && m.events.some((e) => e.http?.reqBody === "background")), 5000, "background beacon");
   await sleep(600);
-  out.steps.submit = await evaluate(`window.__shrike.type(${JSON.stringify(ref("Search"))}, "q", true)`);
+  out.steps.submit = await evaluate(`window.__traceon.type(${JSON.stringify(ref("Search"))}, "q", true)`);
   if (out.steps.submit) await waitFor(() => ended(out.steps.submit), 5000, "submit end");
   // Enter in the field: the browser clicks the form's Go button for it; that's still the form's submit.
   const rootsBefore = out.msgs.length;
@@ -166,25 +166,25 @@ try {
   await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
   await sleep(600);
   out.enterRoots = out.msgs.slice(rootsBefore).flatMap((m) => (m.type === "events" ? m.events : [])).filter((e) => e.kind === "user_action" && e.durationMs === undefined).map((e) => `${e.trigger} ${e.name}`);
-  out.steps.missingRef = await evaluate(`window.__shrike.click("nope")`);
+  out.steps.missingRef = await evaluate(`window.__traceon.click("nope")`);
 
   // O1 point mode: hover outlines the element, the click goes to TRACEON and never reaches the page.
   const c = await evaluate(`(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.includes("Add")); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   const pointMsgs = () => out.msgs.filter((m) => m.type === "point");
   out.point = { addsBefore: await evaluate("window.__results.adds ?? 0") };
-  await evaluate("window.__shrike.point(true)");
+  await evaluate("window.__traceon.point(true)");
   await cdp("Input.dispatchMouseEvent", { type: "mouseMoved", x: c.x, y: c.y });
   await sleep(50);
-  out.point.tag = await evaluate(`document.querySelector('[data-shrike-point="tag"]')?.textContent ?? null`);
-  out.point.boxShown = await evaluate(`document.querySelector('[data-shrike-point="box"]')?.style.display`);
+  out.point.tag = await evaluate(`document.querySelector('[data-traceon-point="tag"]')?.textContent ?? null`);
+  out.point.boxShown = await evaluate(`document.querySelector('[data-traceon-point="box"]')?.style.display`);
   await cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: c.x, y: c.y, button: "left", clickCount: 1 });
   await cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: c.x, y: c.y, button: "left", clickCount: 1 });
   await waitFor(() => pointMsgs().length === 1, 3000, "point pick");
   out.point.pick = pointMsgs()[0];
   await sleep(200);
   out.point.addsAfter = await evaluate("window.__results.adds ?? 0");
-  out.point.boxAfter = await evaluate(`document.querySelector('[data-shrike-point="box"]')?.style.display`);
-  await evaluate("window.__shrike.point(true)");
+  out.point.boxAfter = await evaluate(`document.querySelector('[data-traceon-point="box"]')?.style.display`);
+  await evaluate("window.__traceon.point(true)");
   await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await waitFor(() => pointMsgs().length === 2, 3000, "point cancel");
   out.point.cancel = pointMsgs()[1];
@@ -200,7 +200,7 @@ try {
   const flowSteps = () => out.msgs.filter((m) => m.type === "flow_step").map((m) => m.step);
   await evaluate(`(() => { const f = document.createElement("form"); f.id = "login"; f.onsubmit = (e) => e.preventDefault();
     f.innerHTML = '<input type="password" aria-label="Password" id="pw">'; const n = document.createElement("input"); n.id = "note"; n.setAttribute("aria-label", "Note"); document.body.append(n, f); })()`);
-  await evaluate("window.__shrike.record(true)");
+  await evaluate("window.__traceon.record(true)");
   const button = (name) => `button:nth-of-type(${["Add", "Fail", "Network fail", "Cross", "Stream", "Abort"].indexOf(name) + 1})`;
   await mouse("#note");
   await cdp("Input.insertText", { text: "eggs" });
@@ -211,7 +211,7 @@ try {
   await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
   await mouse('input[type="checkbox"]');
   await sleep(100);
-  await evaluate("window.__shrike.record(false)");
+  await evaluate("window.__traceon.record(false)");
   const recorded = flowSteps().length;
   await mouse(button("Stream"));
   await sleep(1000); // let its action close before the "outside any action" log
@@ -225,8 +225,8 @@ try {
     const same = document.createElement("iframe");
     same.src = "/api/initial";
     await new Promise((r) => ((same.onload = r), document.body.appendChild(same)));
-    const seen = [window, blank.contentWindow, same.contentWindow].map((w) => typeof w.__shrikeEmit);
-    for (const w of [window, blank.contentWindow, same.contentWindow]) try { w.__shrikeEmit(forged); } catch {}
+    const seen = [window, blank.contentWindow, same.contentWindow].map((w) => typeof w.__traceonEmit);
+    for (const w of [window, blank.contentWindow, same.contentWindow]) try { w.__traceonEmit(forged); } catch {}
     return seen;
   })()`);
   await sleep(200);
@@ -240,10 +240,10 @@ try {
   out.left = out.msgs.splice(before).flatMap((m) => m.events ?? []).filter((e) => e.kind === "http_request" && e.durationMs !== undefined);
   // #54: main's config closure turns traceparent off (a live origin).
   await cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
-  await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {\nconst __shrikeConfig = {"traceparent":false};\n${bundle}\n})();` });
+  await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {\nconst __traceonConfig = {"traceparent":false};\n${bundle}\n})();` });
   await wc.loadURL(`http://127.0.0.1:${port}/?live`);
   out.liveEcho = await evaluate(`fetch("/api/echo", { method: "POST", body: "x" }).then((r) => r.json())`);
-  out.liveConfig = await evaluate("typeof window.__shrikeConfig");
+  out.liveConfig = await evaluate("typeof window.__traceonConfig");
   out.msgs.splice(before);
 } catch (err) {
   out.error = String(err?.stack ?? err);

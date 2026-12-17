@@ -1,5 +1,5 @@
 import { Check, Download, Trash2, X } from "lucide-react";
-import type { VoiceModel, VoiceModels } from "@shrike/schema";
+import type { VoiceModel, VoiceModels } from "@traceon/schema";
 import { api } from "../../lib/api.ts";
 import { cx, IconButton, Spinner } from "../../components/ui.tsx";
 import { setPrefs, useVoiceStore } from "../store.ts";

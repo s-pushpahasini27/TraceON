@@ -1,6 +1,6 @@
 // The Found it card in the built app with the recorded Claude stream (fake-claude.mjs): it stays up through a later run until
 // Hide, and the fix card that asks for a click goes round an open sheet (K's History and Recipes stay clickable).
-// Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>).
+// Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
@@ -23,10 +23,10 @@ const askAgain = async (win: Page, goal: string) => {
 };
 
 test("found it: kept through a later run until Hide; the fix card stays clear of the Skills sheet's header", { timeout: 300_000 }, async () => {
-  const [web, api] = [Number(process.env.SHRIKE_E2E_WEB) || (await freePort()), Number(process.env.SHRIKE_E2E_API) || (await freePort())];
+  const [web, api] = [Number(process.env.TRACEON_E2E_WEB) || (await freePort()), Number(process.env.TRACEON_E2E_API) || (await freePort())];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const cc = fakeClaude(150);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env, FAKE_CLAUDE_FAIL: "^Say hello" });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env, FAKE_CLAUDE_FAIL: "^Say hello" });
   const found = win.getByRole("region", { name: "Found it" });
   let mcp: Awaited<ReturnType<typeof mcpClient>> | undefined;
   try {

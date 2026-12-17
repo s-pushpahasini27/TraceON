@@ -1,7 +1,7 @@
 // P: the pure parts of prompt chains: gates, score parsing and branching, due times, chain skills.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ChainRun, UpNextItem } from "@shrike/schema";
+import type { ChainRun, UpNextItem } from "@traceon/schema";
 import { afterRun, afterScore, atClock, blankChain, chainView, enqueueToast, pickChain, chainFromSkill, chainSkillText, moveItem, nextUp, onRelaunch, overBudget, parseScore, repeatUntil, whenLabel } from "./logic.ts";
 
 const item = (id: string, when: UpNextItem["when"], state: UpNextItem["state"] = "waiting"): UpNextItem => ({ id, prompt: id, when, target: "main", state, createdAt: 0 });

@@ -6,11 +6,11 @@ import assert from "node:assert/strict";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ActionView, Flow } from "@shrike/schema";
+import type { ActionView, Flow } from "@traceon/schema";
 import { fixtureCopy, freePort, key, launch, listening, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
-const flows = (win: Page) => win.evaluate(() => window.shrike.listFlows()) as Promise<Flow[]>;
-const trips = async (win: Page) => ((await win.evaluate(() => window.shrike.getActions())) as ActionView[]).filter((a) => a.complete && a.id !== "0".repeat(16));
+const flows = (win: Page) => win.evaluate(() => window.traceon.listFlows()) as Promise<Flow[]>;
+const trips = async (win: Page) => ((await win.evaluate(() => window.traceon.getActions())) as ActionView[]).filter((a) => a.complete && a.id !== "0".repeat(16));
 
 const PLANTED = "insertTodo({ title, userId: req.body.user });";
 const FIXED = "insertTodo({ title, userId: req.body.userId });";
@@ -20,7 +20,7 @@ test("flows: record a click flow, replay with the ghost cursor, Keep watching tu
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const controller = join(proj, "server", "todos.controller.ts");
   writeFileSync(controller, readFileSync(controller, "utf8").replace(PLANTED, FIXED)); // start green; the bug comes back later
-  let { app, win, userData, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  let { app, win, userData, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -46,7 +46,7 @@ test("flows: record a click flow, replay with the ghost cursor, Keep watching tu
     await bar.getByRole("textbox", { name: "Name this flow" }).fill("Add a todo");
     await bar.getByRole("button", { name: "Save" }).click();
     await bar.waitFor({ state: "detached" });
-    const flow = JSON.parse(readFileSync(join(proj, ".shrike/flows/add-a-todo.json"), "utf8")) as Flow;
+    const flow = JSON.parse(readFileSync(join(proj, ".traceon/flows/add-a-todo.json"), "utf8")) as Flow;
     assert.deepEqual(flow.steps.filter((s) => s.type !== "navigate").map((s) => s.type), ["type", "click"]);
     assert.equal(flow.steps.find((s) => s.type === "type")?.text, "buy milk");
 
@@ -99,7 +99,7 @@ test("flows: record a click flow, replay with the ghost cursor, Keep watching tu
 test("flows: a request flow on api-only (explorer requests while recording; the 409 bug is red)", { timeout: 300_000 }, async () => {
   const port = await freePort();
   const proj = fixtureCopy("api-only", { ports: { 4300: port } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await win.getByRole("button", { name: "Open a folder" }).click();
@@ -131,11 +131,11 @@ test("flows: a request flow on api-only (explorer requests while recording; the 
     await bar.getByRole("button", { name: "Stop" }).click();
     await bar.getByRole("textbox", { name: "Name this flow" }).fill("Create Sam");
     await bar.getByRole("button", { name: "Save" }).click();
-    const saved = JSON.parse(readFileSync(join(proj, ".shrike/flows/create-sam.json"), "utf8")) as Flow;
+    const saved = JSON.parse(readFileSync(join(proj, ".traceon/flows/create-sam.json"), "utf8")) as Flow;
     assert.deepEqual(saved.steps.map((s) => `${s.type} ${s.request?.method} ${s.request?.url}`), ["request POST /v1/users", "request GET /v1/users"]);
-    await win.evaluate(() => window.shrike.saveFlow("Create Sam (capital)", [{ type: "request", request: { method: "POST", url: "/v1/users", body: JSON.stringify({ email: "Sam@Example.com", name: "Sam Rivera" }) } }]));
-    assert.equal((await win.evaluate(() => window.shrike.runFlow("create-sam"))).ok, true);
-    assert.equal((await win.evaluate(() => window.shrike.runFlow("create-sam-capital"))).ok, false, "the planted case bug answers 409");
+    await win.evaluate(() => window.traceon.saveFlow("Create Sam (capital)", [{ type: "request", request: { method: "POST", url: "/v1/users", body: JSON.stringify({ email: "Sam@Example.com", name: "Sam Rivera" }) } }]));
+    assert.equal((await win.evaluate(() => window.traceon.runFlow("create-sam"))).ok, true);
+    assert.equal((await win.evaluate(() => window.traceon.runFlow("create-sam-capital"))).ok, false, "the planted case bug answers 409");
     if (await sheet.isVisible()) await key(win, "Escape");
     if (!(await shelf.isVisible())) await key(win, "w");
     await waitFor("both cards", async () => (await shelf.locator("[data-flow]").count()) === 2);

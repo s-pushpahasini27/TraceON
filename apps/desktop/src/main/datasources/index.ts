@@ -2,7 +2,7 @@
 // when no node-agent holds it (Python/Go backends, an app that isn't running, drivers node-agent only watches).
 // Read-only per engine, timeouts everywhere, and it runs in TRACEON's process, so it never makes trip events.
 import { sep } from "node:path";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import { discover, sourcePath, isLocal, normHost, type Engine, type Source } from "./discover.ts";
 
 export type Reader = {

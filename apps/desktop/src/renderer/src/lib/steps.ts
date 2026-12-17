@@ -1,5 +1,5 @@
 import { stripAnsi } from "./ansi.ts";
-import type { ActionView, DebugEvent, Place, SourceLocation, Status, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, Place, SourceLocation, Status, TimelineNode } from "@traceon/schema";
 
 // One stop of the "flight" through the code. Shared contract between the 3D space and the HUD.
 export interface PlayStep {

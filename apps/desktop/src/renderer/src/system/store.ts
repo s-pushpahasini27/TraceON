@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { SkillDraft, SkillEvent } from "@shrike/schema";
+import type { SkillDraft, SkillEvent } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { toast, useUi } from "../stores/ui.ts";
 import { useProgress } from "../progress/store.ts";
@@ -20,7 +20,7 @@ interface SystemState {
   setSound(on: boolean): void;
 }
 
-const SOUND_KEY = "shrike.system.sound";
+const SOUND_KEY = "traceon.system.sound";
 const readSound = () => {
   try {
     return localStorage.getItem(SOUND_KEY) === "1";

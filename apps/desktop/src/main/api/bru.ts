@@ -1,5 +1,5 @@
 // Bru lang (Bruno's legacy collection format): parse into blocks, keep every block's raw text, re-render only what changed.
-import type { ApiAssertion, ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest } from "@shrike/schema";
+import type { ApiAssertion, ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest } from "@traceon/schema";
 
 export interface BruPair {
   key: string;

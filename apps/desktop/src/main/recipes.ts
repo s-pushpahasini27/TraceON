@@ -1,13 +1,14 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { writeAtomic } from "./state-file.ts";
 import { z } from "zod";
-import type { ActionRecipe, BrainId, RecipeAgent, RecipeSettings } from "@shrike/schema";
+import type { ActionRecipe, BrainId, RecipeAgent, RecipeSettings } from "@traceon/schema";
 import { ACTIONS, changedFrom, merged, parseArgs, renderTemplate, runSkillFor, type Var } from "../renderer/src/recipes/catalog.ts";
 import { loadSkills, services, type SkillDirs } from "./skills.ts";
 
 // S8 action recipes: each action's prompt template, agent and CLI arguments, Orca-style.
-// Built-in < personal (~/.shrike/recipes.json) < project (<project>/.shrike/recipes.json), per field. {basePrompt} is the skill's body.
+// Built-in < personal (~/.traceon/recipes.json) < project (<project>/.traceon/recipes.json), per field. {basePrompt} is the skill's body.
 // Electron-free; ipc.ts handles listRecipes/saveRecipe/resetRecipe and call sites use resolveRecipe.
 
 const LAUNCHABLE: readonly RecipeAgent[] = ["default", "claude-code", "builtin"];
@@ -17,7 +18,7 @@ const settings = z.object({ agent: z.enum(AGENTS).optional(), args: z.string().m
 const file = z.object({ recipes: z.record(z.string(), settings) });
 type Saved = Record<string, RecipeSettings>;
 
-export const recipeFiles = (d: SkillDirs) => ({ personal: join(dirname(d.personal), "recipes.json"), ...(d.project ? { project: join(d.project, ".shrike", "recipes.json") } : {}) });
+export const recipeFiles = (d: SkillDirs) => ({ personal: join(dirname(d.personal), "recipes.json"), ...(d.project ? { project: metadataPath(d.project, "recipes.json") } : {}) });
 
 /** null when there's no file; throws when it's there but not ours to read, so a save never overwrites it. */
 async function readSaved(path: string): Promise<Saved | null> {

@@ -66,7 +66,7 @@ jobs:
       - run: scripts/release/build-linux.sh x64 "AppImage deb"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: shrike-linux-x64
+          name: traceon-linux-x64
           path: |
             release/dist/*.AppImage
             release/dist/*.deb

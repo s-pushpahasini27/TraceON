@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Check, ChevronRight, Copy, ExternalLink, FileCode, ListPlus, Reply, SmilePlus } from "lucide-react";
-import type { PrComment, PrReview, PrThread, PrView } from "@shrike/schema";
+import type { PrComment, PrReview, PrThread, PrView } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { toast, useUi } from "../stores/ui.ts";
 import { cx, Spinner } from "../components/ui.tsx";

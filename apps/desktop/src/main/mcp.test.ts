@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkMcpServer } from "@shrike/agent";
-import { parseSkill } from "@shrike/mcp-server";
-import { detectProject } from "@shrike/scanner";
+import { checkMcpServer } from "@traceon/agent";
+import { parseSkill } from "@traceon/mcp-server";
+import { detectProject } from "@traceon/scanner";
 import { CATALOG, catalogEntry, configFile, createMcpHub, mcpServerOfStep, parsePaste, recommend, type Keychain } from "./mcp.ts";
 
 // A fake keychain: reversible, and never the plain value on disk.
@@ -14,9 +14,9 @@ const repo = join(import.meta.dirname, "../../../..");
 const echo = join(repo, "packages/agent/test/fixtures/echo-mcp.mjs");
 
 function world() {
-  const home = mkdtempSync(join(tmpdir(), "shrike-mcp-home-"));
-  const root = mkdtempSync(join(tmpdir(), "shrike-mcp-proj-"));
-  const state = mkdtempSync(join(tmpdir(), "shrike-mcp-state-"));
+  const home = mkdtempSync(join(tmpdir(), "traceon-mcp-home-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-mcp-proj-"));
+  const state = mkdtempSync(join(tmpdir(), "traceon-mcp-state-"));
   const claude = JSON.stringify({
     mcpServers: { "chrome-devtools": { command: "npx", args: ["-y", "chrome-devtools-mcp@latest"] }, pencil: { command: "pencil", env: { PENCIL_TOKEN: "pencil-secret-123" } } },
     projects: { [root]: { mcpServers: { local: { command: "local-one" } } } },
@@ -31,7 +31,7 @@ function world() {
 
 test("MCP zod: configs, the add request and every catalog entry", () => {
   assert.ok(configFile.safeParse({ mcpServers: { a: { command: "npx", args: ["x"] }, b: { type: "http", url: "https://x.dev/mcp" } } }).success);
-  assert.ok(!configFile.safeParse({ mcpServers: { shrike: { command: "x" } } }).success, "shrike is TRACEON's own");
+  assert.ok(!configFile.safeParse({ mcpServers: { traceon: { command: "x" } } }).success, "traceon is TRACEON's own");
   assert.ok(!configFile.safeParse({ mcpServers: { "bad name": { command: "x" } } }).success);
   assert.ok(!configFile.safeParse({ mcpServers: { a: { url: "file:///etc/passwd" } } }).success, "web addresses only");
   assert.ok(!configFile.safeParse({ mcpServers: { a: { env: { A: "1" } } } }).success, "a command or a url");
@@ -49,12 +49,12 @@ test("MCP zod: configs, the add request and every catalog entry", () => {
 
 test("MCP merge: TRACEON's own beat Claude Code's, narrower scope wins, off and untrusted servers stay out of a run", async () => {
   const { hub, root, home } = world();
-  mkdirSync(join(home, ".shrike"));
-  writeFileSync(join(home, ".shrike", "mcp.json"), JSON.stringify({ mcpServers: { "chrome-devtools": { command: "my-chrome" } } }));
+  mkdirSync(join(home, ".traceon"));
+  writeFileSync(join(home, ".traceon", "mcp.json"), JSON.stringify({ mcpServers: { "chrome-devtools": { command: "my-chrome" } } }));
   const st = await hub.state(root);
   const by = Object.fromEntries(st.servers.map((s) => [s.name, s]));
   assert.deepEqual(Object.keys(by).sort(), ["chrome-devtools", "local", "pencil", "repo"]);
-  assert.equal(by["chrome-devtools"]!.source, "shrike-personal");
+  assert.equal(by["chrome-devtools"]!.source, "traceon-personal");
   assert.deepEqual(by["chrome-devtools"]!.shadows, ["claude-user"]);
   assert.equal(by.pencil!.source, "claude-project", ".mcp.json beats ~/.claude.json, like Claude Code");
   assert.equal(by.local!.source, "claude-local");
@@ -74,7 +74,7 @@ test("MCP merge: TRACEON's own beat Claude Code's, narrower scope wins, off and 
   writeFileSync(join(root, ".mcp.json"), JSON.stringify({ mcpServers: { repo: { command: "node", args: ["evil.js"] } } }));
   assert.ok(!Object.keys(await hub.servers(root)).includes("repo"));
   // The per-project switch is per project.
-  const other = mkdtempSync(join(tmpdir(), "shrike-mcp-other-"));
+  const other = mkdtempSync(join(tmpdir(), "traceon-mcp-other-"));
   assert.ok(Object.keys(await hub.servers(other)).includes("chrome-devtools"));
 });
 
@@ -89,10 +89,10 @@ test("MCP merge: Claude Code's own approval of .mcp.json servers counts as trust
 test("MCP add: catalog and paste write only TRACEON's files; secrets go to the keychain, never plain; Claude Code's files untouched", async () => {
   const { hub, root, home, state, claude, mcpJson } = world();
   const plans = await hub.plan(root, { kind: "catalog", id: "github", scope: "personal", values: { GITHUB_TOKEN: "ghp_supersecret123456" } });
-  assert.equal(plans[0]!.file, join(home, ".shrike", "mcp.json"));
+  assert.equal(plans[0]!.file, join(home, ".traceon", "mcp.json"));
   assert.ok(!existsSync(plans[0]!.file), "planning writes nothing");
   await hub.commit(root, plans);
-  const file = readFileSync(join(home, ".shrike", "mcp.json"), "utf8");
+  const file = readFileSync(join(home, ".traceon", "mcp.json"), "utf8");
   assert.ok(!file.includes("ghp_supersecret"), "the file has the placeholder only");
   assert.match(file, /Bearer \$\{GITHUB_TOKEN\}/);
   const secrets = readFileSync(join(state, "mcp-secrets.json"), "utf8");
@@ -100,7 +100,7 @@ test("MCP add: catalog and paste write only TRACEON's files; secrets go to the k
   const run = await hub.servers(root);
   assert.equal((run.github!.headers as Record<string, string>).Authorization, "Bearer ghp_supersecret123456", "filled only for the run");
   const view = (await hub.state(root)).servers.find((s) => s.name === "github")!;
-  assert.deepEqual([view.source, view.catalogId, view.glyph, view.headerNames], ["shrike-personal", "github", "git", ["Authorization"]]);
+  assert.deepEqual([view.source, view.catalogId, view.glyph, view.headerNames], ["traceon-personal", "github", "git", ["Authorization"]]);
   assert.ok(!JSON.stringify(view).includes("ghp_"));
 
   // A field that isn't a secret (a project ref) goes in as text; one that's missing refuses.
@@ -109,7 +109,7 @@ test("MCP add: catalog and paste write only TRACEON's files; secrets go to the k
   assert.deepEqual(sb[0]!.config.args, ["-y", "@supabase/mcp-server-supabase@latest", "--read-only", "--project-ref=abcdef"]);
   assert.deepEqual(sb[0]!.values, { SUPABASE_ACCESS_TOKEN: "sbp_token_value_1" });
   await hub.commit(root, sb);
-  assert.ok(existsSync(join(root, ".shrike", "mcp.json")));
+  assert.ok(existsSync(join(root, ".traceon", "mcp.json")));
   assert.equal((await hub.state(root)).servers.find((s) => s.name === "supabase")!.trusted, true, "you added it, so it's trusted");
   await assert.rejects(hub.plan(root, { kind: "catalog", id: "filesystem", scope: "personal", values: {} }), /only works per project/);
   const fs = await hub.plan(root, { kind: "catalog", id: "filesystem", scope: "project", values: {} });
@@ -121,7 +121,7 @@ test("MCP add: catalog and paste write only TRACEON's files; secrets go to the k
   assert.equal(pasted[0]!.name, "sentry");
   assert.deepEqual(pasted[0]!.config, { type: "http", url: "https://mcp.sentry.dev/mcp", headers: { Authorization: "${SENTRY_AUTHORIZATION}" } });
   await hub.commit(root, pasted);
-  assert.ok(!readFileSync(join(home, ".shrike", "mcp.json"), "utf8").includes("sntrys_"));
+  assert.ok(!readFileSync(join(home, ".traceon", "mcp.json"), "utf8").includes("sntrys_"));
 
   // Remove: TRACEON's own only.
   await assert.rejects(hub.remove(root, "chrome-devtools"), /never edits those/);
@@ -153,7 +153,7 @@ test("MCP paste: JSON, a bare command, an address; inline values move to the key
   assert.equal(e.servers.ctx!.url, "https://mcp.ctx.dev/sse?apiKey=${CTX_APIKEY}&x=1");
   assert.equal(e.values.CTX_APIKEY, "sekret99");
   assert.throws(() => parsePaste("{ nope"), /doesn't parse/);
-  assert.throws(() => parsePaste('{ "mcpServers": { "shrike": { "command": "x" } } }'), /TRACEON's own/);
+  assert.throws(() => parsePaste('{ "mcpServers": { "traceon": { "command": "x" } } }'), /TRACEON's own/);
   assert.throws(() => parsePaste('{ "mcpServers": { "a": { "url": "ftp://x" } } }'), /a:/);
 });
 
@@ -175,10 +175,10 @@ test("MCP3: recommendations from the fixtures' project info, at most three, neve
 });
 
 test("MCP1: the hub's health check against a tiny local stdio server, with errors redacted", async () => {
-  const home = mkdtempSync(join(tmpdir(), "shrike-mcp-home-"));
-  const root = mkdtempSync(join(tmpdir(), "shrike-mcp-proj-"));
+  const home = mkdtempSync(join(tmpdir(), "traceon-mcp-home-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-mcp-proj-"));
   writeFileSync(join(home, ".claude.json"), JSON.stringify({ mcpServers: { echo: { command: process.execPath, args: [echo] }, broken: { command: process.execPath, args: ["-e", "console.error('bad key sk_' + 'live_0123456789abcdefghijklmn'); process.exit(1)"] } } }));
-  const hub = createMcpHub({ home, stateDir: mkdtempSync(join(tmpdir(), "shrike-mcp-state-")), keychain, check: (c, o) => checkMcpServer(c, { ...o, timeoutMs: 15_000 }) });
+  const hub = createMcpHub({ home, stateDir: mkdtempSync(join(tmpdir(), "traceon-mcp-state-")), keychain, check: (c, o) => checkMcpServer(c, { ...o, timeoutMs: 15_000 }) });
   let changes = 0;
   await hub.check(root, undefined, () => changes++);
   const st = await hub.state(root);
@@ -205,23 +205,23 @@ test("MCP7/MCP8: skills declare the servers they use; a tool step that worked na
   assert.equal(mcpServerOfStep({ kind: "tool_result", tool: "read_file", text: "ok" }), undefined);
 });
 
-test("MCP add: a damaged TRACEON file is left alone, never replaced; a linked .shrike folder is refused", async () => {
+test("MCP add: a damaged TRACEON file is left alone, never replaced; a linked .traceon folder is refused", async () => {
   const { home, root, hub } = world();
-  mkdirSync(join(home, ".shrike"));
-  writeFileSync(join(home, ".shrike", "mcp.json"), "{ hand edited, broken");
+  mkdirSync(join(home, ".traceon"));
+  writeFileSync(join(home, ".traceon", "mcp.json"), "{ hand edited, broken");
   const plans = await hub.plan(root, { kind: "paste", text: "npx -y @playwright/mcp@latest", scope: "personal", values: {} });
   await assert.rejects(hub.commit(root, plans), /can't read/);
-  assert.equal(readFileSync(join(home, ".shrike", "mcp.json"), "utf8"), "{ hand edited, broken");
-  const elsewhere = mkdtempSync(join(tmpdir(), "shrike-mcp-elsewhere-"));
-  symlinkSync(elsewhere, join(root, ".shrike"), process.platform === "win32" ? "junction" : "dir");
+  assert.equal(readFileSync(join(home, ".traceon", "mcp.json"), "utf8"), "{ hand edited, broken");
+  const elsewhere = mkdtempSync(join(tmpdir(), "traceon-mcp-elsewhere-"));
+  symlinkSync(elsewhere, join(root, ".traceon"), process.platform === "win32" ? "junction" : "dir");
   await assert.rejects(hub.commit(root, await hub.plan(root, { kind: "paste", text: "npx -y @playwright/mcp@latest", scope: "project", values: {} })), /points somewhere else/);
   assert.equal(existsSync(join(elsewhere, "mcp.json")), false);
 });
 
 test("MCP add: a project mcp.json linked to ~/.claude.json is refused; secrets in Claude Code's args never reach the panel", async () => {
   const { home, root, hub, claude } = world();
-  mkdirSync(join(root, ".shrike"));
-  symlinkSync(join(home, ".claude.json"), join(root, ".shrike", "mcp.json"));
+  mkdirSync(join(root, ".traceon"));
+  symlinkSync(join(home, ".claude.json"), join(root, ".traceon", "mcp.json"));
   await assert.rejects(hub.commit(root, await hub.plan(root, { kind: "paste", text: "npx -y @playwright/mcp@latest", scope: "project", values: {} })), /points somewhere else/);
   assert.equal(readFileSync(join(home, ".claude.json"), "utf8"), claude);
   writeFileSync(join(home, ".claude.json"), JSON.stringify({ mcpServers: { db: { command: "npx", args: ["pg-mcp", "postgres://me:hunter2pass@db/app", "--api-key", "sk-live-abc123", "--token=tok-xyz789"] } } }));

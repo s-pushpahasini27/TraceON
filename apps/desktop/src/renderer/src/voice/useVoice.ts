@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { VoiceChip, VoiceEvent, VoicePlan } from "@shrike/schema";
+import type { VoiceChip, VoiceEvent, VoicePlan } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { liveContext } from "../actions/run.ts";
 import { controls, onPlan, refreshFiles, voiceDeps, warmPlanner } from "./act.ts";

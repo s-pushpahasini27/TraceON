@@ -9,11 +9,11 @@ import { createServer as createHttpsServer } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ElectronApplication, Page } from "playwright";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import { actions, flatten, freePort, launch, mcpClient, shot, SHOTS, waitFor } from "./helpers.ts";
 import { stub } from "../../../fixtures/live-supabase/stub.ts";
 
-// #64: press Save card in the open REC menu, wait for the PNG (SHRIKE_SAVE_DIR skips the dialog), keep a copy with the shots.
+// #64: press Save card in the open REC menu, wait for the PNG (TRACEON_SAVE_DIR skips the dialog), keep a copy with the shots.
 async function saveCard(win: Page, dir: string, size: string, name: string): Promise<{ w: number; h: number; ms: number }> {
   const t0 = Date.now();
   await win.getByRole("dialog", { name: "Record a clip" }).getByRole("button", { name: "Save card" }).click();
@@ -35,8 +35,8 @@ const tries = [
   forged({ type: "flow_step", step: { type: "click", name: "forged" } }),
 ];
 function forge(w) {
-  const seen = typeof w.__shrikeEmit;
-  for (const t of tries) try { w.__shrikeEmit(t); } catch {}
+  const seen = typeof w.__traceonEmit;
+  for (const t of tries) try { w.__traceonEmit(t); } catch {}
   return seen;
 }
 window.__forge = [forge(window)];
@@ -80,8 +80,8 @@ test("live site: consent once, a click records fetch, XHR, console and Supabase,
     await guest.locator("#go").waitFor();
     assert.deepEqual(await asked(), [`Open live.test:${port}?`]);
     await win.locator('span[title^="Live site: http://live.test"]').waitFor();
-    const root = (await win.evaluate(() => window.shrike.getProject()))!.root;
-    assert.deepEqual(JSON.parse(readFileSync(join(root, ".shrike/config.json"), "utf8")), { liveUrl: url, liveConsent: [`live.test:${port}`] });
+    const root = (await win.evaluate(() => window.traceon.getProject()))!.root;
+    assert.deepEqual(JSON.parse(readFileSync(join(root, ".traceon/config.json"), "utf8")), { liveUrl: url, liveConsent: [`live.test:${port}`] });
 
     await waitFor("the page's forging attempts", async () => ((await guest.evaluate(() => (window as { __forge?: string[] }).__forge)) ?? []).length === 3);
     assert.deepEqual(await guest.evaluate(() => (window as { __forge?: string[] }).__forge), ["undefined", "undefined", "undefined"]);
@@ -121,8 +121,8 @@ test("live site: consent once, a click records fetch, XHR, console and Supabase,
     await rec.click();
 
     // The same host never asks again.
-    await win.evaluate(() => window.shrike.stop());
-    assert.equal((await win.evaluate(() => window.shrike.run())).state, "running");
+    await win.evaluate(() => window.traceon.stop());
+    assert.equal((await win.evaluate(() => window.traceon.run())).state, "running");
     assert.equal((await asked()).length, 1);
   } finally {
     await cleanup();
@@ -149,8 +149,8 @@ test("local vs live: a switch on the app pane, then the two trips side by side w
   const liveUrl = `http://live.test:${livePort}/`;
 
   const localPort = await freePort();
-  const root = mkdtempSync(join(tmpdir(), "shrike-e2e-orders-"));
-  mkdirSync(join(root, ".shrike"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-e2e-orders-"));
+  mkdirSync(join(root, ".traceon"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ name: "orders", type: "module" }));
   writeFileSync(
     join(root, "server.mjs"),
@@ -163,10 +163,10 @@ createServer((req, res) => {
 }).listen(port, () => console.log("Listening on http://localhost:" + port));`,
   );
   const appUrl = `http://localhost:${localPort}`;
-  writeFileSync(join(root, ".shrike", "config.json"), JSON.stringify({ appUrl, processes: [{ name: "web", command: "node server.mjs", url: appUrl }], liveUrl }));
+  writeFileSync(join(root, ".traceon", "config.json"), JSON.stringify({ appUrl, processes: [{ name: "web", command: "node server.mjs", url: appUrl }], liveUrl }));
 
-  const saved = mkdtempSync(join(tmpdir(), "shrike-e2e-cards-"));
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: root, SHRIKE_SAVE_DIR: saved }, undefined, [`--host-resolver-rules=MAP live.test 127.0.0.1, MAP ${SUPA} 127.0.0.1`]);
+  const saved = mkdtempSync(join(tmpdir(), "traceon-e2e-cards-"));
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: root, TRACEON_SAVE_DIR: saved }, undefined, [`--host-resolver-rules=MAP live.test 127.0.0.1, MAP ${SUPA} 127.0.0.1`]);
   try {
     await app.evaluate(({ dialog }) => {
       const g = globalThis as { asked?: string[] };
@@ -174,7 +174,7 @@ createServer((req, res) => {
       dialog.showMessageBox = (async (...a: unknown[]) => (g.asked!.push((a.at(-1) as { message: string }).message), { response: 0, checkboxChecked: false })) as typeof dialog.showMessageBox;
     });
     await win.getByRole("button", { name: "Open a folder" }).click();
-    await win.evaluate(() => window.shrike.run());
+    await win.evaluate(() => window.traceon.run());
     const localPage = await waitFor("the local page", () => app.windows().find((p) => p.url().startsWith(appUrl)), 30_000);
     const sides = win.getByRole("group", { name: "Local or live" });
     await sides.waitFor();
@@ -222,9 +222,9 @@ createServer((req, res) => {
     await waitFor("the LIVE badge to go", async () => (await win.locator('span[title^="Live site:"]').count()) === 0);
 
     // #55: Local, Live, Local again: the live login stays in the live site's own partition, never the local one.
-    const partition = (await win.evaluate(() => window.shrike.getProject()))!.livePartition!;
+    const partition = (await win.evaluate(() => window.traceon.getProject()))!.livePartition!;
     const sid = (p: string) => app.evaluate(async ({ session }, part) => (await session.fromPartition(part).cookies.get({ name: "sid" })).map((c) => c.value), p);
-    const onlyLive = async () => assert.deepEqual([await sid(partition), await sid("persist:shrike-app")], [["live1"], []]);
+    const onlyLive = async () => assert.deepEqual([await sid(partition), await sid("persist:traceon-app")], [["live1"], []]);
     await onlyLive();
     await sides.getByRole("button", { name: "Live" }).click();
     const again = await waitFor("the live page again", () => app.windows().find((p) => p.url().startsWith(liveUrl)), 30_000);
@@ -244,16 +244,16 @@ createServer((req, res) => {
 
 test("local vs live: a local project without a liveUrl has no switch", { timeout: 120_000 }, async () => {
   const localPort = await freePort();
-  const root = mkdtempSync(join(tmpdir(), "shrike-e2e-nolive-"));
-  mkdirSync(join(root, ".shrike"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-e2e-nolive-"));
+  mkdirSync(join(root, ".traceon"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ name: "nolive", type: "module" }));
   writeFileSync(join(root, "server.mjs"), `import { createServer } from "node:http";\ncreateServer((q, r) => r.end(${JSON.stringify(SAVE_PAGE)})).listen(Number(process.env.APP_PORT || ${localPort}));`);
   const appUrl = `http://localhost:${localPort}`;
-  writeFileSync(join(root, ".shrike", "config.json"), JSON.stringify({ appUrl, processes: [{ name: "web", command: "node server.mjs", url: appUrl }] }));
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: root });
+  writeFileSync(join(root, ".traceon", "config.json"), JSON.stringify({ appUrl, processes: [{ name: "web", command: "node server.mjs", url: appUrl }] }));
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: root });
   try {
     await win.getByRole("button", { name: "Open a folder" }).click();
-    await win.evaluate(() => window.shrike.run());
+    await win.evaluate(() => window.traceon.run());
     await waitFor("the local page", () => app.windows().find((p) => p.url().startsWith(appUrl)), 30_000);
     await win.getByRole("button", { name: "Reload your app" }).waitFor({ state: "attached" });
     assert.equal(await win.getByRole("group", { name: "Local or live" }).count(), 0);
@@ -302,7 +302,7 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
   const port = (server.address() as { port: number }).port;
   const url = `http://live.test:${port}/`;
   const args = [`--host-resolver-rules=MAP live.test 127.0.0.1, MAP bad.test 127.0.0.1`, `--unsafely-treat-insecure-origin-as-secure=${url}`]; // a service worker needs a secure origin
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   t.after(() => (server.closeAllConnections(), server.close(), rmSync(userData, { recursive: true, force: true })));
   const open = async (app: ElectronApplication, win: Page) => {
     await app.evaluate(({ dialog }) => void (dialog.showMessageBox = (async () => ({ response: 0, checkboxChecked: false })) as unknown as typeof dialog.showMessageBox));
@@ -318,7 +318,7 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
   let { app, win, cleanup } = await launch({}, userData, args);
   try {
     const guest = await open(app, win);
-    const partition = (await win.evaluate(() => window.shrike.getProject()))!.livePartition!;
+    const partition = (await win.evaluate(() => window.traceon.getProject()))!.livePartition!;
     assert.match(partition, /^persist:live-[0-9a-f]{16}$/);
 
     // A Google-style popup opens with its opener, the request its page makes is recorded, and it hands back to the pane.
@@ -330,9 +330,9 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
     });
     assert.ok(evs.filter((e) => e.http?.url === "/api/session").every((e) => e.live), "popup steps are marked live");
     assert.deepEqual(await cookies(app, partition), ["abc123"]);
-    assert.deepEqual(await cookies(app, "persist:shrike-app"), [], "the local pane doesn't share the live login");
+    assert.deepEqual(await cookies(app, "persist:traceon-app"), [], "the local pane doesn't share the live login");
     assert.ok(seen.includes("GET /callback"));
-    for (const ua of agents) assert.ok(!/electron|shrike/i.test(ua) && /Chrome\//.test(ua), `user agent: ${ua}`);
+    for (const ua of agents) assert.ok(!/electron|traceon/i.test(ua) && /Chrome\//.test(ua), `user agent: ${ua}`);
 
     // The service worker is bypassed by default: the network answers.
     await guest.locator("#cached").click();
@@ -352,12 +352,12 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
     assert.equal(await ask.count(), 0);
 
     // Keep the worker: its cached answer is labelled from cache and never reaches the server.
-    const root = (await win.evaluate(() => window.shrike.getProject()))!.root;
-    const cfg = join(root, ".shrike/config.json");
+    const root = (await win.evaluate(() => window.traceon.getProject()))!.root;
+    const cfg = join(root, ".traceon/config.json");
     writeFileSync(cfg, JSON.stringify({ ...JSON.parse(readFileSync(cfg, "utf8")), liveServiceWorker: true }));
     await guest.evaluate(() => void (location.href = "/"));
     await guest.locator("#cached").waitFor();
-    await win.evaluate(() => window.shrike.reloadApp());
+    await win.evaluate(() => window.traceon.reloadApp());
     await waitFor("the service worker to control the page", () => guest.evaluate(() => !!navigator.serviceWorker.controller).catch(() => false));
     const before = seen.filter((s) => s === "GET /api/cached").length;
     await guest.locator("#cached").click();
@@ -384,22 +384,22 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
     await win.getByRole("button", { name: "More", exact: true }).click();
     await win.getByRole("button", { name: "Sign out of your live site" }).click();
     await win.getByText("Signed out of your live site.").waitFor();
-    const partition = (await win.evaluate(() => window.shrike.getProject()))!.livePartition!;
+    const partition = (await win.evaluate(() => window.traceon.getProject()))!.livePartition!;
     assert.deepEqual(await cookies(app, partition), []);
     await guest.locator("#signin").waitFor();
     assert.doesNotMatch(await guest.evaluate(() => document.cookie), /sid=/);
     await shot(app, "live-signin-02-signed-out");
 
     // A self-signed certificate is refused in plain words, never trusted.
-    const dir = mkdtempSync(join(tmpdir(), "shrike-e2e-cert-"));
+    const dir = mkdtempSync(join(tmpdir(), "traceon-e2e-cert-"));
     execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", join(dir, "k.pem"), "-out", join(dir, "c.pem"), "-days", "1", "-subj", "/CN=bad.test"], { stdio: "ignore" });
     const bad = createHttpsServer({ key: readFileSync(join(dir, "k.pem")), cert: readFileSync(join(dir, "c.pem")) }, (_req, res) => void res.writeHead(200, { "content-type": "text/html" }).end("<title>trusted</title>"));
     await new Promise<void>((ok) => bad.listen(0, "127.0.0.1", ok));
     try {
       const badUrl = `https://bad.test:${(bad.address() as { port: number }).port}/`;
-      await win.evaluate((u) => window.shrike.openLiveSite(u), badUrl);
+      await win.evaluate((u) => window.traceon.openLiveSite(u), badUrl);
       await win.reload(); // the renderer picks the new project (and its partition) up from main
-      await win.evaluate(() => window.shrike.run());
+      await win.evaluate(() => window.traceon.run());
       await win.getByText("This site's certificate isn't valid", { exact: false }).first().waitFor({ timeout: 20_000 });
       assert.ok(!app.windows().some((p) => p.url().startsWith(badUrl)), "the page didn't open");
     } finally {
@@ -415,13 +415,13 @@ test("live sign-in: own session that survives a restart, plain user agent, recor
 test("live-supabase fixture: Save works with no 403, the list reads 0 rows with the caption, the fixed policy reads rows", { timeout: 240_000 }, async () => {
   const fixture = join(import.meta.dirname, "../../../fixtures/live-supabase");
   const port = await freePort();
-  const dist = mkdtempSync(join(tmpdir(), "shrike-e2e-live-supabase-"));
+  const dist = mkdtempSync(join(tmpdir(), "traceon-e2e-live-supabase-"));
   const url = `http://live.test:${port}/`;
   execFileSync(join(fixture, "node_modules/.bin/vite"), ["build", "--outDir", dist, "--emptyOutDir"], { cwd: fixture, stdio: "ignore", env: { ...process.env, VITE_SUPABASE_URL: `http://live.test:${port}`, VITE_SUPABASE_ANON_KEY: "stub-anon-key" } });
   const supa = stub({ empty: true, dist });
   await new Promise<void>((ok) => supa.server.listen(port, "127.0.0.1", ok));
-  const saved = mkdtempSync(join(tmpdir(), "shrike-e2e-cards-"));
-  const { app, win, cleanup } = await launch({ SHRIKE_SAVE_DIR: saved }, undefined, ["--host-resolver-rules=MAP live.test 127.0.0.1"]);
+  const saved = mkdtempSync(join(tmpdir(), "traceon-e2e-cards-"));
+  const { app, win, cleanup } = await launch({ TRACEON_SAVE_DIR: saved }, undefined, ["--host-resolver-rules=MAP live.test 127.0.0.1"]);
   try {
     await app.evaluate(({ dialog }) => void (dialog.showMessageBox = (async () => ({ response: 0, checkboxChecked: false })) as typeof dialog.showMessageBox));
     await win.getByRole("textbox", { name: "Open a live site" }).fill(url);

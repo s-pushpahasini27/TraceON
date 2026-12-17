@@ -1,16 +1,17 @@
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
 import { createHash, randomBytes } from "node:crypto";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import { basename, dirname, join, relative, sep } from "node:path";
-import type { AgentRunInfo, AgentStep, Flow, Skill, SkillDraft, SkillEvent, SkillOutcome, SkillProposal, ShrikeEvents, StartPlan, StartReward } from "@shrike/schema";
-import { frontMatter, OUTCOME, outcomeOf, parseSkill, skillSteps, type SkillDoc, type SkillHost } from "@shrike/mcp-server";
+import type { AgentRunInfo, AgentStep, Flow, Skill, SkillDraft, SkillEvent, SkillOutcome, SkillProposal, TraceonEvents, StartPlan, StartReward } from "@traceon/schema";
+import { frontMatter, OUTCOME, outcomeOf, parseSkill, skillSteps, type SkillDoc, type SkillHost } from "@traceon/mcp-server";
 import { rankOf } from "../renderer/src/system/ranks.ts";
 import { questDone } from "./progress.ts";
 import { readJson, writeAtomic as atomicWrite } from "./state-file.ts";
 
 // S1–S5: skills from four places, merged. Electron-free so it tests with node:test; ipc.ts calls configureSkills.
 //   builtin  prompts/skills/*.md            (ships with TRACEON)
-//   project  <project>/.shrike/skills/*.md   (wins over personal and builtin)
-//   personal ~/.shrike/skills/*.md           (also holds evolving copies of Claude skills: `from: claude`)
+//   project  <project>/.traceon/skills/*.md   (wins over personal and builtin)
+//   personal ~/.traceon/skills/*.md           (also holds evolving copies of Claude skills: `from: claude`)
 //   claude   ~/.claude/skills/*/SKILL.md and ~/.claude/skills/*.md, read-only, only after the user says yes (S2)
 
 export interface SkillDirs {
@@ -25,7 +26,7 @@ export interface LoadedSkill extends SkillDoc {
   raw: string; // whole file text
 }
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 
 interface State {
   claude?: boolean;
@@ -38,7 +39,7 @@ const SOURCE_RANK = { builtin: 0, personal: 1, project: 2 } as const;
 const MAX_BYTES = 256 * 1024;
 
 const statePath = (d: SkillDirs) => join(d.state, "skills.json");
-const projectSkills = (root: string) => join(root, ".shrike", "skills");
+const projectSkills = (root: string) => metadataPath(root, "skills");
 
 async function readState(d: SkillDirs): Promise<State> {
   try {
@@ -341,14 +342,14 @@ export async function undoDraft(d: SkillDirs, id: string): Promise<SkillDraft> {
   return publicDraft(x);
 }
 
-/** "Edit before keeping": a copy of the draft in <project>/.shrike/skill-drafts/ for the file view; what's there is what gets kept. */
+/** "Edit before keeping": a copy of the draft in <project>/.traceon/skill-drafts/ for the file view; what's there is what gets kept. */
 export async function editDraft(d: SkillDirs, id: string): Promise<string> {
   const root = d.project;
   if (!root) throw new Error("Open a project first.");
   return withDrafts(d, async (all) => {
     const x = all.find((y) => y.id === id && y.status === "pending");
     if (!x) throw new Error("That draft isn't waiting anymore.");
-    const file = x.editPath ?? join(root, ".shrike", "skill-drafts", `${slug(x.skillId) || "skill"}-${x.id}.md`);
+    const file = x.editPath ?? metadataPath(root, "skill-drafts", `${slug(x.skillId) || "skill"}-${x.id}.md`);
     if (!(await exists(file))) await atomicWrite(file, `${x.after}\n`);
     x.editPath = file;
     return relative(root, file).split(sep).join("/");
@@ -455,7 +456,7 @@ export function formatDraft(d: Draft): string {
 
 const exists = (f: string) => stat(f).then(() => true, () => false);
 
-/** S5: writes .shrike/skills/<id>.md (never over an existing one) and returns the new skill. */
+/** S5: writes .traceon/skills/<id>.md (never over an existing one) and returns the new skill. */
 export async function saveAsSkill(d: SkillDirs, from: { actionId?: string; runId?: string; flowId?: string; name?: string }): Promise<LoadedSkill> {
   if (!d.project) throw new Error("Open a project first.");
   let draft: Draft;
@@ -483,7 +484,7 @@ export async function saveAsSkill(d: SkillDirs, from: { actionId?: string; runId
 }
 
 /** Edit: the repo-relative file to open in the in-app file view. Skills outside the project get a project copy first. */
-// ponytail: the file view only reads project files, so editing a built-in, personal or Claude skill edits a project copy. Upgrade: let the file view open ~/.shrike.
+// ponytail: the file view only reads project files, so editing a built-in, personal or Claude skill edits a project copy. Upgrade: let the file view open ~/.traceon.
 export async function editablePath(d: SkillDirs, id: string): Promise<string> {
   if (!d.project) throw new Error("Open a project first.");
   const s = (await loadSkills(d)).find((x) => x.id === id);
@@ -501,7 +502,7 @@ export async function saveAsCommand(root: string, name: string, prompt: string):
   const id = slug(name).slice(0, 40);
   if (!id) throw new Error("Give the command a name with letters or numbers.");
   if (!prompt.trim()) throw new Error("The command is empty.");
-  const file = join(root, ".shrike", "commands", `${id}.md`);
+  const file = metadataPath(root, "commands", `${id}.md`);
   await atomicWrite(file, `---\ndescription: ${oneLine(prompt, 80)}\n---\n\n${prompt.trim()}\n`);
   return file;
 }
@@ -512,7 +513,7 @@ export async function saveAsCommand(root: string, name: string, prompt: string):
 
 const logPath = (d: SkillDirs) => join(d.state, "skill-log.json");
 const MAX_LOG = 500;
-const SHRIKE = "shrike"; // builtin, personal and Claude skills; project skills are seen per project
+const TRACEON = "traceon"; // builtin, personal and Claude skills; project skills are seen per project
 const learned = new Map<string, { reason: string; draftId: string }>(); // skill id → the applied draft, for the next level up and its Undo
 
 export async function readLog(d: SkillDirs): Promise<SkillEvent[]> {
@@ -535,13 +536,13 @@ export function skillEvent(kind: SkillEvent["kind"], s: { id: string; name: stri
   return { kind, skillId: s.id, name: s.name, level: r.level, rank: r.rank, proficiency: r.proficiency, ...(r.nextRankAt !== undefined ? { nextRankAt: r.nextRankAt } : {}), at: Date.now(), ...extra };
 }
 
-const scopeOf = (d: SkillDirs, s: LoadedSkill) => (s.source === "project" && d.project ? `project:${d.project}` : SHRIKE);
+const scopeOf = (d: SkillDirs, s: LoadedSkill) => (s.source === "project" && d.project ? `project:${d.project}` : TRACEON);
 
 /** SL1/SL2: new skills are acquired, higher versions leveled. The first look at a scope only records what's there. */
 export async function rescan(d: SkillDirs): Promise<SkillEvent[]> {
   const skills = await loadSkills(d);
   const out: SkillEvent[] = [];
-  const scopes = [SHRIKE, ...(d.project ? [`project:${d.project}`] : [])];
+  const scopes = [TRACEON, ...(d.project ? [`project:${d.project}`] : [])];
   await updateState(d, (st) => {
     const seen = (st.seen ??= {});
     const known = new Map<string, number>(); // highest version seen in any scope: a project copy of a built-in skill isn't new
@@ -755,7 +756,7 @@ export async function observe(channel: string, payload: unknown): Promise<void> 
         if (f.lastRun?.ok) await creditOnce(`flow:${f.id}:${at}`, s.id, true);
       }
     } else if (channel === "file:changed") {
-      if (!(payload as { path?: string }).path?.startsWith(".shrike/skills/")) return;
+      if (!metadataFolders.some(folder => (payload as { path?: string }).path?.startsWith(folder + "/skills/"))) return;
       clearTimeout(rescanTimer);
       rescanTimer = setTimeout(() => void rescanNow(), 400);
       rescanTimer.unref?.();

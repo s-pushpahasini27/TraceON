@@ -8,19 +8,19 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { Quest } from "@shrike/schema";
+import type { Quest } from "@traceon/schema";
 import { dismissResult, fakeClaude, fixtureCopy, freePort, launch, openFolder, questReady, shot, sleep, waitFor } from "./helpers.ts";
 
 const P = "quests";
-const quests = (win: Page) => win.evaluate(() => window.shrike.listQuests()) as Promise<Quest[]>;
+const quests = (win: Page) => win.evaluate(() => window.traceon.listQuests()) as Promise<Quest[]>;
 
 test("quests: plan a feature, objectives check off as their flows pass, the quest completes and ends with a skill", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api }, git: true });
-  const ghDir = mkdtempSync(join(tmpdir(), "shrike-e2e-gh-quests-"));
+  const ghDir = mkdtempSync(join(tmpdir(), "traceon-e2e-gh-quests-"));
   writeFileSync(join(ghDir, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-quests.mjs")}" "$@"\n`, { mode: 0o755 });
   const cc = fakeClaude(150);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(ghDir, "gh"), SHRIKE_FAKE_GH_DIR: ghDir, ...cc.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(ghDir, "gh"), TRACEON_FAKE_GH_DIR: ghDir, ...cc.env });
   const errs: string[] = [];
   win.on("pageerror", (e) => errs.push(e.message));
   const board = win.getByRole("dialog", { name: "Quest board" });
@@ -98,7 +98,7 @@ test("quests: plan a feature, objectives check off as their flows pass, the ques
     await win.getByRole("status", { name: "Quest complete: Build: Edit a todo" }).waitFor({ timeout: 20_000 }).catch(diag);
     await sleep(500);
     await shot(app, "quest-complete", P);
-    const skill = join(proj, ".shrike", "skills", "plan-feature.md");
+    const skill = join(proj, ".traceon", "skills", "plan-feature.md");
     await waitFor("plan-feature to level up in the project", () => existsSync(skill), 20_000).catch(diag);
     const text = readFileSync(skill, "utf8");
     assert.match(text, /^version: 2$/m);
@@ -113,7 +113,7 @@ test("quests: plan a feature, objectives check off as their flows pass, the ques
       await shot(app, "result-screen", P);
     }
     await dismissResult(win, 500);
-    assert.deepEqual(readdirSync(join(proj, ".shrike", "quests")), [`${q0!.id}.json`]);
+    assert.deepEqual(readdirSync(join(proj, ".traceon", "quests")), [`${q0!.id}.json`]);
 
     // QB8: Open as GitHub issue, behind an approval (fake gh)
     if (!(await board.isVisible())) { await win.getByRole("banner").getByRole("button", { name: "More" }).click(); await win.getByRole("banner").getByRole("button", { name: "Quests (Q)" }).click(); }

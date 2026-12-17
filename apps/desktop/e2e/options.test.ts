@@ -1,23 +1,23 @@
 // M1–M6 in the built app with a recorded Claude Code stream (fake-options.mjs, for real over ask_options): "Show me options" on the
 // Ask pill, three mockup cards in sandboxed iframes, enlarge, More like this on B, combine B2 + C across rounds, approve; the approved
-// mockup sits next to the patch, Apply builds it, and design-taste learns it into the project's .shrike/skills.
+// mockup sits next to the patch, Apply builds it, and design-taste learns it into the project's .traceon/skills.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { AgentRunInfo, OptionsSession } from "@shrike/schema";
+import type { AgentRunInfo, OptionsSession } from "@traceon/schema";
 import { dismissResult, fakeClaude, fixtureCopy, freePort, launch, openFolder, questReady, shot, sleep, waitFor } from "./helpers.ts";
 
 const P = "m-options";
-const sessions = (win: Page) => win.evaluate(() => window.shrike.getOptions()) as Promise<OptionsSession[]>;
-const runs = (win: Page) => win.evaluate(() => window.shrike.listRuns()) as Promise<AgentRunInfo[]>;
+const sessions = (win: Page) => win.evaluate(() => window.traceon.getOptions()) as Promise<OptionsSession[]>;
+const runs = (win: Page) => win.evaluate(() => window.traceon.listRuns()) as Promise<AgentRunInfo[]>;
 
 test("options: three mockups, more like B, combine B2 + C, approve, attached to the run and learned", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const cc = fakeClaude(150);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env });
   const board = win.getByRole("dialog", { name: /^Options: How should the todo header look\?/ });
   const errs: string[] = [];
   win.on("console", (m) => m.type() === "error" && errs.push(m.text()));
@@ -25,7 +25,7 @@ test("options: three mockups, more like B, combine B2 + C, approve, attached to 
   const diag = async (e: Error): Promise<never> => {
     await shot(app, "fail", P);
     const r = (await runs(win)).at(-1);
-    const steps = r ? await win.evaluate((id) => window.shrike.getRunSteps(id), r.id) : [];
+    const steps = r ? await win.evaluate((id) => window.traceon.getRunSteps(id), r.id) : [];
     throw new Error(`${e.message}\n${JSON.stringify({ errs, sessions: (await sessions(win)).map((x) => [x.state, x.waiting, x.last, x.rounds.map((y) => y.cards)]), steps: steps.slice(-6).map((x) => [x.kind, x.tool, x.text]) }, null, 1)}`);
   };
   try {
@@ -124,7 +124,7 @@ test("options: three mockups, more like B, combine B2 + C, approve, attached to 
     await fix.getByRole("button", { name: /Apply fix/ }).click();
     await waitFor("the run to end", async () => (await runs(win)).find((r) => r.id === run.id)?.status === "done", 60_000);
     assert.match(readFileSync(join(proj, "src/App.tsx"), "utf8"), /<h1>Today<\/h1>/, "the approved header was built");
-    const taste = join(proj, ".shrike", "skills", "design-taste.md");
+    const taste = join(proj, ".traceon", "skills", "design-taste.md");
     await waitFor("design-taste to level up in the project", () => existsSync(taste), 20_000);
     const text = readFileSync(taste, "utf8");
     assert.match(text, /^version: 2$/m);

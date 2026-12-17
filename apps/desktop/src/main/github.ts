@@ -1,4 +1,4 @@
-import type { Flow, GhIssue, PullRequest } from "@shrike/schema";
+import type { Flow, GhIssue, PullRequest } from "@traceon/schema";
 
 // G*: everything TRACEON asks GitHub goes through the `gh` CLI behind this interface, so tests use a fake.
 // The pure helpers at the bottom have no runtime imports, so the renderer (hud/Ship.tsx) imports them too.
@@ -17,8 +17,8 @@ export interface Gh {
 // gh has no timeout of its own: on a network that drops packets it waits forever, and so would the panel asking it.
 export const GH_TIMEOUT = 30_000;
 
-/** SHRIKE_GH_BIN points at another gh (tests use a fake, so nothing reaches GitHub). */
-export const makeGh = (exec: Exec): Gh => ({ run: (args, o) => exec(globalThis.process?.env.SHRIKE_GH_BIN || "gh", args, { timeoutMs: GH_TIMEOUT, ...o }) });
+/** TRACEON_GH_BIN points at another gh (tests use a fake, so nothing reaches GitHub). */
+export const makeGh = (exec: Exec): Gh => ({ run: (args, o) => exec(globalThis.process?.env.TRACEON_GH_BIN || "gh", args, { timeoutMs: GH_TIMEOUT, ...o }) });
 
 export type GhProblem = "missing" | "signed-out" | "offline";
 

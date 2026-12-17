@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { ScmFile, ScmState, ScmTarget } from "@shrike/schema";
+import type { ScmFile, ScmState, ScmTarget } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 
 // SC: the Changes dock's state. Main pushes "scm:update" (it watches the repo); every action returns fresh state too.

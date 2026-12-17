@@ -1,4 +1,4 @@
-import type { StartPlan, StartReward, StartStep } from "@shrike/schema";
+import type { StartPlan, StartReward, StartStep } from "@traceon/schema";
 
 // R2/R3 + SL5: the live checklist. Claude drives it through plan_steps / update_step and the run tools; this keeps it honest.
 

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { GitBranch, MessageSquarePlus, RotateCcw, Send, Square, Undo2, X } from "lucide-react";
-import type { AgentStep, AgentUsage, ApprovalRequest, Checkpoint, Patch, ShrikeEvents } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { AgentStep, AgentUsage, ApprovalRequest, Checkpoint, Patch, TraceonEvents } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 import { api } from "../lib/api.ts";
 import { branchLines, mainHead, planRoute, shownUsage, useAgent, useAgentBridge, usePlan } from "../stores/agent.ts";
 import { useActions } from "../stores/actions.ts";
@@ -790,7 +790,7 @@ function CheckpointCard({ cp, patch, busy, top, close, run }: { cp: Checkpoint; 
   );
 }
 
-type Cursor = NonNullable<ShrikeEvents["agent:cursor"]>;
+type Cursor = NonNullable<TraceonEvents["agent:cursor"]>;
 
 /** O2: a violet "agent" cursor over the app dock that glides to what the agent clicks and pulses. Finds the webview itself. */
 export function AgentCursor() {
@@ -825,9 +825,9 @@ export function AgentCursor() {
   const y = Math.max(0, Math.min(cur.y, box.height - 4));
   return createPortal(
     <div aria-hidden className="agent-cursor pointer-events-none fixed z-[60] overflow-hidden" style={{ left: box.left, top: box.top, width: box.width, height: box.height }}>
-      <style>{`@keyframes shrike-cursor-pulse{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}`}</style>
+      <style>{`@keyframes traceon-cursor-pulse{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}`}</style>
       <div className="absolute" style={{ left: x, top: y, transition: "left .42s cubic-bezier(.3,.7,.2,1), top .42s cubic-bezier(.3,.7,.2,1)" }}>
-        {cur.click && <span key={cur.n} className="absolute top-0 left-0 size-9 rounded-full border-2" style={{ borderColor: color.violet, animation: "shrike-cursor-pulse .6s ease-out both" }} />}
+        {cur.click && <span key={cur.n} className="absolute top-0 left-0 size-9 rounded-full border-2" style={{ borderColor: color.violet, animation: "traceon-cursor-pulse .6s ease-out both" }} />}
         <svg width="18" height="22" viewBox="0 0 18 22" style={{ filter: `drop-shadow(0 0 6px ${color.violet})` }}>
           <path d="M1.5 1.5 L1.5 17.5 L5.8 13.6 L8.6 20 L11.4 18.8 L8.7 12.6 L14.5 12.6 Z" fill={color.violet} stroke={color.core} strokeWidth="1.2" strokeLinejoin="round" />
         </svg>

@@ -17,7 +17,7 @@
     "dev:queue": "node --watch services/queue/src/index.ts",
     "dev:stripe": "node --watch doubles/stripe/index.ts",
     "dev:email": "node --watch doubles/email/index.ts",
-    "dev:cron": "SHRIKE_CALLER=cron node --watch services/cron/src/index.ts"
+    "dev:cron": "TRACEON_CALLER=cron node --watch services/cron/src/index.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

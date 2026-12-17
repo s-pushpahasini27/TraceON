@@ -1,4 +1,4 @@
-/* The Thread. Visual spec: design-system/prototype-thread.html. Colour vars come from @shrike/design (set on .th-root). */
+/* The Thread. Visual spec: design-system/prototype-thread.html. Colour vars come from @traceon/design (set on .th-root). */
 .th-root, .fv {
   --mix-cyan: color-mix(in srgb, var(--cyan) 30%, transparent);
   --mix-fail: color-mix(in srgb, var(--fail) 45%, transparent);

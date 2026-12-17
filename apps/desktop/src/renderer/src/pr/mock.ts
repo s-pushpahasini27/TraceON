@@ -1,4 +1,4 @@
-import type { PrComment, PrView, ShrikeApi } from "@shrike/schema";
+import type { PrComment, PrView, TraceonApi } from "@traceon/schema";
 
 // The browser mock's PR panel (dev/mock-api.ts): one open PR with a failing check, review threads, bots and a table.
 
@@ -26,7 +26,7 @@ let view: PrView = {
   at: Date.now(),
 };
 
-export const prMock: Pick<ShrikeApi, "prView" | "prCheckJob" | "prAct" | "prAgent" | "openLink"> = {
+export const prMock: Pick<TraceonApi, "prView" | "prCheckJob" | "prAct" | "prAgent" | "openLink"> = {
   async prView() {
     return view;
   },

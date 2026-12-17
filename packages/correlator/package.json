@@ -1,5 +1,5 @@
 {
-  "name": "@shrike/correlator",
+  "name": "@traceon/correlator",
   "version": "0.0.0",
   "license": "MIT",
   "maintainers": ["TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>"],
@@ -16,6 +16,6 @@
   },
   "dependencies": {
     "@jridgewell/trace-mapping": "^0.3.30",
-    "@shrike/schema": "workspace:*"
+    "@traceon/schema": "workspace:*"
   }
 }

@@ -1,7 +1,7 @@
 import { isBackgroundAction } from "../lib/format.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import type { Trip } from "../lib/thread-layout.ts";
 import { buildTrip, FALLBACK, knownPlaces, LANE_X, layoutTrip } from "../lib/thread-layout.ts";
 import { curlSignup, payNow } from "../thread/fixtures.ts";

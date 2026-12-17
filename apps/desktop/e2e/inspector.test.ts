@@ -3,11 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { ElectronApplication, Page } from "playwright";
-import type { ActionView, RunStatus } from "@shrike/schema";
+import type { ActionView, RunStatus } from "@traceon/schema";
 import { addTodoAction, dismissResult, fixtureCopy, key, launch, listening, openFolder, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
 const [TW, TA, SW, SA, SU, SP] = (process.env.INSPECT_PORTS ?? "5373,3301,5480,4400,4401,4499").split(",").map(Number) as [number, number, number, number, number, number];
-const acts = (win: Page) => win.evaluate(() => window.shrike.getActions()) as Promise<ActionView[]>;
+const acts = (win: Page) => win.evaluate(() => window.traceon.getActions()) as Promise<ActionView[]>;
 const lane = (win: Page, text: RegExp) => win.locator(".th-lanehead button.th-lanebtn", { hasText: text });
 const panel = (win: Page) => win.locator(".insp");
 const title = (win: Page) => win.locator("section[aria-label='Your app'] > div").first().innerText();
@@ -16,7 +16,7 @@ const snap = async (app: ElectronApplication, name: string) => (await sleep(500)
 test("todo-app: the SQLITE lane shows the todos, and the broken Add Todo changed nothing; 0 returns to the live app", { timeout: 300_000 }, async () => {
   assert.equal(listening([TW, TA]), "", `ports ${TW} ${TA} must be free`);
   const proj = fixtureCopy("todo-app", { ports: { 5173: TW, 3001: TA } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -97,13 +97,13 @@ test("todo-app: the SQLITE lane shows the todos, and the broken Add Todo changed
 test("shop-app: POSTGRES rows, LRU sessions with the hit, STRIPE's refusal, API output, events.db change", { timeout: 400_000 }, async () => {
   assert.equal(listening([SW, SA, SU, SP]), "", "shop ports must be free");
   const proj = fixtureCopy("shop-app", { ports: { 5180: SW, 4100: SA, 4101: SU, 4199: SP } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await win.getByRole("button", { name: "Open a folder" }).click();
     await win.getByRole("dialog", { name: "Set up shop-app" }).getByRole("button", { name: "Run all" }).click();
     const st = await waitFor("all four processes running", async () => {
-      const s = (await win.evaluate(() => window.shrike.getRunStatus())) as RunStatus;
+      const s = (await win.evaluate(() => window.traceon.getRunStatus())) as RunStatus;
       return s.state === "error" ? s : s.state === "running" && s.processes?.every((p) => p.state === "running") ? s : undefined;
     }, 120_000);
     assert.equal(st.state, "running", st.error);

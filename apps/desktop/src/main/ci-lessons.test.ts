@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import type { CiLessonsState, ShrikeEvents, SkillEvent } from "@shrike/schema";
+import type { CiLessonsState, TraceonEvents, SkillEvent } from "@traceon/schema";
 import type { Exec, Gh } from "./github.ts";
 import { circleJobs, classify, cleanLog, compare, createCiLessons, decideIf, evalExpr, fill, githubJobs, gitlabJobs, historyStats, jenkinsJobs, legsOf, parseYaml, scopeOf, touches, verdictOf, workspacePackages, type RunJobs, type Runner } from "./ci-lessons.ts";
 import { configureSkills, listDrafts, loadSkills, type SkillDirs } from "./skills.ts";
@@ -235,7 +235,7 @@ const PKGS: Record<string, { name: string; deps?: string[] }> = {
 
 const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim();
 function repo(): string {
-  const top = mkdtempSync(join(tmpdir(), "shrike-ci-"));
+  const top = mkdtempSync(join(tmpdir(), "traceon-ci-"));
   const w = (rel: string, text: string) => (mkdirSync(dirname(join(top, rel)), { recursive: true }), writeFileSync(join(top, rel), text));
   w("package.json", JSON.stringify({ name: "spaces", private: true }));
   w("pnpm-workspace.yaml", `# members\npackages:\n${Object.keys(PKGS).map((d) => `  - ${d}`).join("\n")}\n`);
@@ -374,10 +374,10 @@ const exec: Exec = (cmd, args, o) =>
 
 test("ci-lessons: learn, pre-flight, a surprise from CI rewrites the lessons, a match keeps them", async () => {
   const top = repo();
-  const base = mkdtempSync(join(tmpdir(), "shrike-ci-state-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-ci-state-"));
   const dirs: SkillDirs = { builtin: join(repoRoot, "prompts", "skills"), project: top, personal: join(base, "personal"), claude: join(base, "claude"), state: join(base, "state") };
   const skillEvents: SkillEvent[] = [];
-  configureSkills(() => dirs, ((ch: keyof ShrikeEvents, p: unknown) => void (ch === "skill:event" && skillEvents.push(p as SkillEvent))) as never);
+  configureSkills(() => dirs, ((ch: keyof TraceonEvents, p: unknown) => void (ch === "skill:event" && skillEvents.push(p as SkillEvent))) as never);
 
   // fake gh: history reads, then the hosted runs of the pushed commit
   let hostedJobs: { name: string; conclusion: string; databaseId: number }[] = [];
@@ -435,7 +435,7 @@ test("ci-lessons: learn, pre-flight, a surprise from CI rewrites the lessons, a 
   const dash = st.pipeline!.jobs.find((j) => j.name === "ci / Dashboard typecheck")!;
   assert.deepEqual(dash.stats, { runs: 1, fails: 1, flaky: 0, last: { kind: "format", line: "[warn] Code style issues found in 3 files. Run Prettier with --write to fix.", at: "2026-10-09T10:27:40Z" } });
   await svc.learn();
-  const file = join(top, ".shrike", "skills", "ci-lessons.md");
+  const file = join(top, ".traceon", "skills", "ci-lessons.md");
   const text = readFileSync(file, "utf8");
   assert.match(text, /^---\nname: CI lessons for spaces\nwhen: Before you push spaces/);
   assert.match(text, /### ci \/ Backend typecheck \+ build[\s\S]*Node 22[\s\S]*1\. `pnpm --filter @xyne\/shared --filter agentic-framework run build`/);

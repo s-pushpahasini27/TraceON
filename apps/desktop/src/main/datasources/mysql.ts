@@ -1,6 +1,6 @@
 // MySQL / MariaDB look-inside: one connection, the session and the transaction both READ ONLY, rolled back.
 import mysql from "mysql2/promise";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { cell, clamp, type Ctx } from "./index.ts";
 

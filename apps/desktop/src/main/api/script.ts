@@ -81,7 +81,7 @@ const test = (name, fn) => {
 const WORKER = String.raw`
 const vm = require("node:vm");
 const { parentPort, workerData } = require("node:worker_threads");
-const ctx = vm.createContext({}, { codeGeneration: { strings: false, wasm: false }, name: "shrike-script" });
+const ctx = vm.createContext({}, { codeGeneration: { strings: false, wasm: false }, name: "traceon-script" });
 vm.runInContext("var __input = " + JSON.stringify(workerData.input) + ";", ctx);
 let script;
 try {

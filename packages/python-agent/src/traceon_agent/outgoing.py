@@ -1,5 +1,5 @@
 # Outgoing HTTP -> external_call events and a traceparent, like node-agent's outgoing.mjs: httpx (sync and async) and
-# http.client (urllib, and requests through urllib3). Inside a request the call nests under it; in a SHRIKE_CALLER script
+# http.client (urllib, and requests through urllib3). Inside a request the call nests under it; in a TRACEON_CALLER script
 # (cron, test) a call outside any request starts its own trip, so the server's side nests under it.
 import functools
 import os
@@ -15,14 +15,14 @@ BODY_LIMIT = 64 * 1024
 LOOPBACK = {"127.0.0.1", "::1", "0.0.0.0", "::", "localhost"}
 READABLE = re.compile(r"json|text/(?!event-stream)|xml|x-www-form-urlencoded", re.I)
 KINDS = {"browser", "curl", "postman", "explorer", "agent", "cron", "test", "service", "other"}
-caller = None  # set by configure() in a SHRIKE_CALLER process
+caller = None  # set by configure() in a TRACEON_CALLER process
 ingest = None  # (host, port) of TRACEON's ingest: the exporter's own posts are never calls
 
 
 def configure(ingest_at):
     global caller, ingest
     ingest = ingest_at
-    value = (os.environ.get("SHRIKE_CALLER") or "").strip()
+    value = (os.environ.get("TRACEON_CALLER") or "").strip()
     if value:
         caller = {"kind": value if value in KINDS else "other", "label": value}
 
@@ -131,7 +131,7 @@ def _httpx_end(begun, response, streamed):
 
 
 def patch_httpx(httpx):
-    if getattr(httpx, "_shrike", False):
+    if getattr(httpx, "_traceon", False):
         return
     send, asend = httpx.Client.send, httpx.AsyncClient.send
 
@@ -162,7 +162,7 @@ def patch_httpx(httpx):
         return response
 
     httpx.Client.send, httpx.AsyncClient.send = send_, asend_
-    httpx._shrike = True
+    httpx._traceon = True
 
 
 # ---- http.client: the call starts at putrequest and ends at getresponse (or a failed send). Bodies are streamed: left out.
@@ -177,12 +177,12 @@ def _hc_begin(conn, method, url, frame):
 
 def patch_http_client(client):
     C = client.HTTPConnection
-    if getattr(C, "_shrike", False):
+    if getattr(C, "_traceon", False):
         return
     putrequest, endheaders, getresponse = C.putrequest, C.endheaders, C.getresponse
 
     def end(conn, res, err):
-        begun = conn.__dict__.pop("_shrike_call", None)
+        begun = conn.__dict__.pop("_traceon_call", None)
         if begun is not None:
             _done(begun, res and res.status, res and {k.lower(): v for k, v in res.getheaders()}, None, err)
 
@@ -192,7 +192,7 @@ def patch_http_client(client):
     def begin(conn, method, url, frame):
         begun = _hc_begin(conn, method, url, frame)
         if begun is not None:
-            conn._shrike_call = begun
+            conn._traceon_call = begun
             conn.putheader("traceparent", _traceparent(begun[0]))
 
     @functools.wraps(putrequest)
@@ -222,4 +222,4 @@ def patch_http_client(client):
         return res
 
     C.putrequest, C.endheaders, C.getresponse = putrequest_, endheaders_, getresponse_
-    C._shrike = True
+    C._traceon = True

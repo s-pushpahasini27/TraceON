@@ -1,11 +1,12 @@
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { z } from "zod";
-import type { AgentOptions, AgentRunInfo, CiFailureKind, CiJob, CiLessonsState, CiPipeline, CiStep, PreflightLeg, PreflightRun, PrCheck, ScmState } from "@shrike/schema";
-import { frontMatter } from "@shrike/mcp-server";
+import type { AgentOptions, AgentRunInfo, CiFailureKind, CiJob, CiLessonsState, CiPipeline, CiStep, PreflightLeg, PreflightRun, PrCheck, ScmState } from "@traceon/schema";
+import { frontMatter } from "@traceon/mcp-server";
 import { ghStatus, type Exec, type Gh } from "./github.ts";
 import { killTree, spawnShell } from "./platform.ts";
 import { judge } from "./start/policy.ts";
@@ -1274,7 +1275,7 @@ export function createCiLessons(deps: CiDeps) {
     const mb = (await git(top, ["merge-base", "HEAD", `origin/${w.base}`])) ?? (await git(top, ["merge-base", "HEAD", w.base]));
     const diff = (await git(top, ["diff", "--name-only", mb ?? "HEAD"])) ?? "";
     const untracked = (await git(top, ["ls-files", "--others", "--exclude-standard"])) ?? "";
-    return [...new Set([...diff.split("\n"), ...untracked.split("\n")].map((s) => s.trim()).filter((f) => f && !f.startsWith(".shrike/")))]; // TRACEON's own files aren't the change
+    return [...new Set([...diff.split("\n"), ...untracked.split("\n")].map((s) => s.trim()).filter((f) => f && !metadataFolders.some(folder => f.startsWith(folder + "/"))))]; // TRACEON's own files aren't the change
   }
 
   async function skillNow(d: SkillDirs) {
@@ -1383,7 +1384,7 @@ export function createCiLessons(deps: CiDeps) {
       if (from.scope) body = withPaths(body, from.scope.job, from.scope.paths);
       if (!skill) {
         await rescanNow().catch(() => {}); // the project's first look is quiet; the new file after it is news
-        const target = join(root, ".shrike", "skills", `${SKILL_ID}.md`);
+        const target = metadataPath(root, "skills", `${SKILL_ID}.md`);
         await mkdir(dirname(target), { recursive: true });
         const tmp = `${target}.${randomBytes(4).toString("hex")}.tmp`;
         await writeFile(tmp, `---\nname: CI lessons for ${project}\nwhen: Before you push ${project}, run the CI jobs your change touches here, the way CI runs them\nversion: 1\n---\n\n${body}\n`);

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import { useActions } from "./actions.ts";
 import { knownPlaces, buildTrip, firstFailure, type Trip } from "../lib/thread-layout.ts";
 import { useProject } from "./project.ts";

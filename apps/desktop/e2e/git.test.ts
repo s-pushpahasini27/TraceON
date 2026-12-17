@@ -7,7 +7,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { GitState, SdlcState } from "@shrike/schema";
+import type { GitState, SdlcState } from "@traceon/schema";
 import { addTodoAction, dismissResult, fixtureCopy, freePort, gitIn, key, launch, listening, mcpClient, openFolder, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
 const PLANTED = "insertTodo({ title, userId: req.body.user });";
@@ -44,14 +44,14 @@ else { process.stderr.write("stub: unsupported " + a.join(" ") + "\\n"); process
   chmodSync(join(dir, "shell"), 0o755);
 }
 
-const sdlc = (win: Page) => win.evaluate(() => window.shrike.getSdlc()) as Promise<SdlcState>;
-const gitState = (win: Page) => win.evaluate(() => window.shrike.gitState()) as Promise<GitState>;
+const sdlc = (win: Page) => win.evaluate(() => window.traceon.getSdlc()) as Promise<SdlcState>;
+const gitState = (win: Page) => win.evaluate(() => window.traceon.gitState()) as Promise<GitState>;
 const rail = (s: SdlcState) => Object.entries(s.stages).map(([k, v]) => `${k}:${v}`).join(" ");
 
 test("git: ship a fix behind approvals, a real conflict, the rail walks spot to ship", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api }, git: true });
-  const stub = mkdtempSync(join(tmpdir(), "shrike-e2e-gh-"));
+  const stub = mkdtempSync(join(tmpdir(), "traceon-e2e-gh-"));
   ghStub(stub);
   const remote = join(stub, "origin.git");
   gitIn(stub, "init", "-q", "--bare", "-b", "main", remote);
@@ -65,7 +65,7 @@ test("git: ship a fix behind approvals, a real conflict, the rail walks spot to 
     return s;
   };
 
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHELL: join(stub, "shell") });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, SHELL: join(stub, "shell") });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -101,7 +101,7 @@ test("git: ship a fix behind approvals, a real conflict, the rail walks spot to 
     await waitFor("prove", async () => (await note(win, "re-ran")).stages.prove === "done");
 
     // L5: skip the review.
-    await win.evaluate(() => window.shrike.waiveReview());
+    await win.evaluate(() => window.traceon.waiveReview());
     await waitFor("review skipped", async () => (await note(win, "review")).stages.review === "skipped");
     await sleep(400);
     await shot(app, "git-01-rail-before-ship", "v5");
@@ -144,7 +144,7 @@ test("git: ship a fix behind approvals, a real conflict, the rail walks spot to 
     writeFileSync(otherFile, readFileSync(otherFile, "utf8").replace(PLANTED, "insertTodo({ title, userId: req.body.user ?? 1 });"));
     gitIn(other, "-c", "user.name=Other", "-c", "user.email=o@e2e.invalid", "commit", "-qam", "Default the owner");
     gitIn(other, "push", "-q", "origin", "main");
-    await win.evaluate(() => window.shrike.syncWithMain({ mode: "merge" }));
+    await win.evaluate(() => window.traceon.syncWithMain({ mode: "merge" }));
     await sheet.getByText("Syncing with main stopped").waitFor({ timeout: 20_000 });
     await sheet.getByText("Yours").first().waitFor();
     assert.deepEqual((await gitState(win)).conflicts, ["server/todos.controller.ts"]);

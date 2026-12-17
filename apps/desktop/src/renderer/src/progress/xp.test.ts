@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { ActionView, Progress, QuestResult } from "@shrike/schema";
+import type { ActionView, Progress, QuestResult } from "@traceon/schema";
 import { midWork, TRIP_QUIET_MS, useProgress, userTrip } from "./store.ts";
 import { CARDS, gradeOf, medalOf, newCards, scoreQuest, TITLES, titleOf, XP_TABLE, type CardTallies, type QuestFacts } from "./xp.ts";
 

@@ -1,4 +1,4 @@
-// Wraps each function body: `return __shrike.run(id, args, () => { body })`.
+// Wraps each function body: `return __traceon.run(id, args, () => { body })`.
 // Runs at Program exit, after TypeScript is stripped, so only original JS functions (with loc) are wrapped.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -100,7 +100,7 @@ function rebuild(t, p) {
 
 const SECRET = /pass(word)?|secret|token|api[-_]?key|authorization|cookie|session/i; // preview.mjs SECRET
 
-export default function shrikePlugin({ types: t }, opts) {
+export default function traceonPlugin({ types: t }, opts) {
   const generated = new WeakSet();
 
   const visitor = {
@@ -129,7 +129,7 @@ export default function shrikePlugin({ types: t }, opts) {
       const innerBody = node.body.type === "BlockStatement" ? t.blockStatement(node.body.body) : node.body;
       const inner = t.arrowFunctionExpression([], innerBody, node.async);
       generated.add(inner);
-      const call = t.callExpression(t.memberExpression(t.identifier("__shrike"), t.identifier("run")), [
+      const call = t.callExpression(t.memberExpression(t.identifier("__traceon"), t.identifier("run")), [
         t.numericLiteral(id),
         args,
         inner,
@@ -141,16 +141,16 @@ export default function shrikePlugin({ types: t }, opts) {
   };
 
   return {
-    name: "shrike",
+    name: "traceon",
     visitor: {
       Program: {
         exit(path, pass) {
           const state = { defs: [] };
           path.traverse(visitor, state);
-          pass.file.metadata.shrikeDefs = state.defs;
+          pass.file.metadata.traceonDefs = state.defs;
           if (!state.defs.length) return;
           const def = t.expressionStatement(
-            t.callExpression(t.memberExpression(t.identifier("__shrike"), t.identifier("def")), [
+            t.callExpression(t.memberExpression(t.identifier("__traceon"), t.identifier("def")), [
               t.numericLiteral(opts.fileIndex),
               t.valueToNode(state.defs),
             ]),
@@ -307,7 +307,7 @@ function options(code, file, rel, fileIndex, { root, script } = {}) {
     // ponytail: onlyRemoveTypeImports true matches Node's own type stripping (keeps value imports and their side effects).
     plugins: [
       ...(isTs ? [[babel.ts, { allowDeclareFields: true, onlyRemoveTypeImports: true }]] : []),
-      [shrikePlugin, { file: rel, fileIndex, idBase: fileIndex * IDS_PER_FILE, locate: located?.locate, nameAt: located?.nameAt }],
+      [traceonPlugin, { file: rel, fileIndex, idBase: fileIndex * IDS_PER_FILE, locate: located?.locate, nameAt: located?.nameAt }],
     ],
   };
 }

@@ -47,7 +47,7 @@ export async function createFixWorkspace(root: string) {
   const path = await mkdtemp(join(tmpdir(), "traceon-fix-"));
   let count = 0;
   let bytes = 0;
-  const excluded = new Set([".git", ".shrike", ".traceon", ".venv", "venv", "dist", "out", "build", "coverage", "__pycache__", ".next", ".tmp"]);
+  const excluded = new Set([".git", ".traceon", ".shrike", ".venv", "venv", "dist", "out", "build", "coverage", "__pycache__", ".next", ".tmp"]);
   async function copy(src: string, dest: string, ancestors: Set<string>, dependencies = false): Promise<void> {
     const info = await lstat(src);
     const actual = await realpath(src);

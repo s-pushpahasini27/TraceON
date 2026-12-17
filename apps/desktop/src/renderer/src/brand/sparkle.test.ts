@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import portrait from "@shrike/design/brand/portrait.json" with { type: "json" };
-import emblem from "@shrike/design/brand/emblem.json" with { type: "json" };
+import portrait from "@traceon/design/brand/portrait.json" with { type: "json" };
+import emblem from "@traceon/design/brand/emblem.json" with { type: "json" };
 import { DRAW_IN_MS, emblemDots, frameAt, LOOP_MS, portraitDots, type EmblemGrid, type PortraitData } from "./sparkle.ts";
 
 test("brand dot data loads with the approved counts and an eye inside the grid", () => {

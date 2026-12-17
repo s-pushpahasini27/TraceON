@@ -1,5 +1,5 @@
 // WS1/WS2 pure helpers, shared with main (workspaces.ts). No runtime imports.
-import type { Workspace, WorkspaceGroup } from "@shrike/schema";
+import type { Workspace, WorkspaceGroup } from "@traceon/schema";
 
 export type Smart =
   | { kind: "pr"; number: number; url?: string; say: string }

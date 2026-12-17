@@ -13,7 +13,7 @@ const emit = (event) => emitEvent(reclassify(event)); // Supabase, Upstash, Neon
 const caller = processCaller();
 let ingest = "";
 
-// Inside a trip: continue it. Outside one, only a SHRIKE_CALLER script (cron, test) starts a new trip per call.
+// Inside a trip: continue it. Outside one, only a TRACEON_CALLER script (cron, test) starts a new trip per call.
 // Callers run this inside quietly(), so a call TRACEON itself makes never gets here.
 function context() {
   const parent = als.getStore();

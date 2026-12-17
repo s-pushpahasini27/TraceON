@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AgentRunInfo, AgentStep, ShrikeHost } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, TraceonHost } from "@traceon/schema";
 import {
   ASIDE_RULE,
   branchFinding,
@@ -32,7 +32,7 @@ test("C1 fork args: resume plus --fork-session, so the parent session is never c
   assert.ok(!resume.includes("--fork-session"));
   assert.ok(!claudeArgs("q", mcp, "sys", undefined, undefined, true).includes("--fork-session")); // nothing to fork
   const ro = claudeArgs("q", mcp, "sys", "sess-1", undefined, true, ["propose_patch", "app_click"]);
-  assert.equal(ro[ro.indexOf("--disallowedTools") + 1], "mcp__shrike__propose_patch,mcp__shrike__app_click");
+  assert.equal(ro[ro.indexOf("--disallowedTools") + 1], "mcp__traceon__propose_patch,mcp__traceon__app_click");
   assert.ok(!claudeArgs("q", mcp, "sys").includes("--disallowedTools"));
 });
 

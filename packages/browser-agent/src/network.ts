@@ -1,4 +1,4 @@
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { beginWork } from "./actions.ts";
 import { dataKind, toData, type DataKind } from "./data.ts";
 import { emitEvent } from "./emit.ts";
@@ -104,8 +104,8 @@ function startEvent(t: Target, method: string, data?: DataKind): { ev: DebugEven
 
 const traceparent = (ev: DebugEvent): string => `00-${ev.traceId}-${ev.id}-01`;
 // #54: main wraps the bundle with this constant; off on live origins unless the project turns it on.
-declare const __shrikeConfig: { traceparent?: boolean } | undefined;
-const sendTraceparent = typeof __shrikeConfig === "undefined" || __shrikeConfig.traceparent !== false;
+declare const __traceonConfig: { traceparent?: boolean } | undefined;
+const sendTraceparent = typeof __traceonConfig === "undefined" || __traceonConfig.traceparent !== false;
 
 async function readResponseBody(res: Response): Promise<string | undefined> {
   const ct = res.headers.get("content-type") ?? "";

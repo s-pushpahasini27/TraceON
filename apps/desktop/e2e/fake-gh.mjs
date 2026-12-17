@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// A fake gh for e2e (SHRIKE_GH_BIN). Nothing it does reaches GitHub unless SHRIKE_FAKE_GH_REAL names the real gh,
+// A fake gh for e2e (TRACEON_GH_BIN). Nothing it does reaches GitHub unless TRACEON_FAKE_GH_REAL names the real gh,
 // and then only reads pass through: every write is refused.
-// State: $SHRIKE_FAKE_GH_DIR/state.json (seeded below). Every call: one JSON line in $SHRIKE_FAKE_GH_DIR/calls.log.
+// State: $TRACEON_FAKE_GH_DIR/state.json (seeded below). Every call: one JSON line in $TRACEON_FAKE_GH_DIR/calls.log.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync, writeSync } from "node:fs";
 import { join } from "node:path";
 
 const a = process.argv.slice(2);
-const dir = process.env.SHRIKE_FAKE_GH_DIR;
-if (!dir) (process.stderr.write("fake-gh: set SHRIKE_FAKE_GH_DIR\n"), process.exit(2));
+const dir = process.env.TRACEON_FAKE_GH_DIR;
+if (!dir) (process.stderr.write("fake-gh: set TRACEON_FAKE_GH_DIR\n"), process.exit(2));
 appendFileSync(join(dir, "calls.log"), JSON.stringify(a) + "\n");
 const out = (o) => process.stdout.write(typeof o === "string" ? o : JSON.stringify(o));
 const fail = (msg, code = 1) => (process.stderr.write(msg + "\n"), process.exit(code));
@@ -18,7 +18,7 @@ const val = (flag, name) => {
 };
 const query = val("-f", "query") ?? "";
 
-const real = process.env.SHRIKE_FAKE_GH_REAL;
+const real = process.env.TRACEON_FAKE_GH_REAL;
 if (real) {
   const k = a.slice(0, 2).join(" ");
   const read = a[0] === "--version" || ["auth status", "pr view", "pr checks", "pr list", "pr diff", "run view", "run list", "repo view"].includes(k) || (k === "api graphql" && /^\s*query\b/.test(query));

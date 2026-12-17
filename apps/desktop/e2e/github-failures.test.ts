@@ -22,15 +22,15 @@ process.exit(1);
 
 function project(): string {
   const proj = fixtureCopy("todo-app", { git: true });
-  gitIn(proj, "remote", "add", "origin", "https://github.com/shrike-e2e/todo-app.git");
+  gitIn(proj, "remote", "add", "origin", "https://github.com/traceon-e2e/todo-app.git");
   return proj;
 }
 
 test("github: offline and rate limit end in plain words, never a spinner", { timeout: 240_000 }, async () => {
-  const bin = join(mkdtempSync(join(tmpdir(), "shrike-e2e-gh-")), "gh");
+  const bin = join(mkdtempSync(join(tmpdir(), "traceon-e2e-gh-")), "gh");
   writeFileSync(bin, FAKE, { mode: 0o755 });
 
-  const off = await launch({ SHRIKE_OPEN_FOLDER: project(), SHRIKE_GH_BIN: bin, FAKE_GH_MODE: "offline" });
+  const off = await launch({ TRACEON_OPEN_FOLDER: project(), TRACEON_GH_BIN: bin, FAKE_GH_MODE: "offline" });
   try {
     await openFolder(off.win);
     await key(off.win, "s");
@@ -45,7 +45,7 @@ test("github: offline and rate limit end in plain words, never a spinner", { tim
     await off.cleanup();
   }
 
-  const lim = await launch({ SHRIKE_OPEN_FOLDER: project(), SHRIKE_GH_BIN: bin, FAKE_GH_MODE: "ratelimit" });
+  const lim = await launch({ TRACEON_OPEN_FOLDER: project(), TRACEON_GH_BIN: bin, FAKE_GH_MODE: "ratelimit" });
   try {
     await openFolder(lim.win);
     await key(lim.win, "s");

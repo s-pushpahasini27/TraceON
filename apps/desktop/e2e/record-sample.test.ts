@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { actions, flatten, launch, waitFor } from "./helpers.ts";
 
 test("record a sample checkbox click through Express and SQLite without an AI provider", async () => {
-  const { app, win, cleanup } = await launch({ SHRIKE_CLAUDE_BIN: "missing-claude-for-test", ANTHROPIC_API_KEY: "", GEMINI_API_KEY: "" });
+  const { app, win, cleanup } = await launch({ TRACEON_CLAUDE_BIN: "missing-claude-for-test", ANTHROPIC_API_KEY: "", GEMINI_API_KEY: "" });
   try {
     await win.getByRole("button", { name: "Open the sample project" }).click();
     await win.getByRole("region", { name: "Your app" }).getByRole("button", { name: "Run", exact: true }).click();
@@ -47,10 +47,10 @@ test("record a sample checkbox click through Express and SQLite without an AI pr
     await inspector.locator("#answer").getByText(/Set GEMINI_API_KEY/).waitFor();
     // Capture the browser handoff without opening the user's default browser.
     await app.evaluate(({ shell }) => {
-      shell.openExternal = async url => { process.env.SHRIKE_TEST_WEB_HANDOFF = url; };
+      shell.openExternal = async url => { process.env.TRACEON_TEST_WEB_HANDOFF = url; };
     });
     await win.getByRole("button", { name: "Open in web", exact: true }).click();
-    const handoff = await waitFor("browser handoff", () => app.evaluate(() => process.env.SHRIKE_TEST_WEB_HANDOFF));
+    const handoff = await waitFor("browser handoff", () => app.evaluate(() => process.env.TRACEON_TEST_WEB_HANDOFF));
     const site = new URL(handoff);
     const browserReady = app.waitForEvent("window");
     await app.evaluate(({BrowserWindow}) => {
@@ -66,10 +66,10 @@ test("record a sample checkbox click through Express and SQLite without an AI pr
     await browser.getByRole("button", {name: trip.label, exact: true}).first().click();
     await browser.locator("#events").getByText("setTodoDone()", {exact:true}).first().waitFor();
     await browser.close();
-    if (process.env.SHRIKE_TRACE_EVIDENCE) {
+    if (process.env.TRACEON_TRACE_EVIDENCE) {
       const evidence = chain.map(({id, parentId, traceId, startMs, durationMs, kind, origin, name, status, args, returned, source}) =>
         ({id, parentId, traceId, startMs, durationMs, kind, origin, name, status, args, returned, source}));
-      await writeFile(process.env.SHRIKE_TRACE_EVIDENCE, JSON.stringify(evidence, null, 2));
+      await writeFile(process.env.TRACEON_TRACE_EVIDENCE, JSON.stringify(evidence, null, 2));
     }
   } finally {
     await cleanup();

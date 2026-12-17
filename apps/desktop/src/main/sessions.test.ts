@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import { lastSession, loadSession, MAX_ACTIONS, saveSession, sessionFile, SessionSync } from "./sessions.ts";
 import { Store } from "./store.ts";
 
@@ -21,7 +21,7 @@ function trip(store: Store, c: string, label: string, failed = false) {
 const shape = (views: ActionView[]) => views.map((v) => ({ id: v.id, label: v.label, status: v.status, tree: v.tree.map((n) => [n.event.name, n.event.source?.line]) }));
 
 test("sessions: trips survive a restart, the newest project is offered, damaged lines are skipped", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-sessions-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-sessions-"));
   const a = new Store({ projectRoot: () => "/proj", onUpdate: () => {} });
   trip(a, "a", 'Clicked "Add Todo"', true);
   trip(a, "b", "GET /api/todos");
@@ -53,7 +53,7 @@ test("sessions: trips survive a restart, the newest project is offered, damaged 
 });
 
 test("sessions: capped at the newest MAX_ACTIONS complete trips", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-sessions-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-sessions-"));
   const view = (i: number) => ({ id: i.toString(16).padStart(16, "0"), complete: i !== MAX_ACTIONS + 9, root: { id: String(i), kind: "user_action" }, tree: [] }) as unknown as ActionView;
   await saveSession(dir, "/big", "big", Array.from({ length: MAX_ACTIONS + 10 }, (_, i) => view(i + 1)));
   const meta = (await lastSession(dir))!;

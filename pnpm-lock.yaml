@@ -20,31 +20,31 @@ importers:
       '@aws-sdk/client-dynamodb':
         specifier: ^3.1149.0
         version: 3.1149.0
-      '@shrike/agent':
+      '@traceon/agent':
         specifier: workspace:*
         version: link:../../packages/agent
-      '@shrike/browser-agent':
+      '@traceon/browser-agent':
         specifier: workspace:*
         version: link:../../packages/browser-agent
-      '@shrike/correlator':
+      '@traceon/correlator':
         specifier: workspace:*
         version: link:../../packages/correlator
-      '@shrike/design':
+      '@traceon/design':
         specifier: workspace:*
         version: link:../../design-system
-      '@shrike/mcp-server':
+      '@traceon/mcp-server':
         specifier: workspace:*
         version: link:../../packages/mcp-server
-      '@shrike/node-agent':
+      '@traceon/node-agent':
         specifier: workspace:*
         version: link:../../packages/node-agent
-      '@shrike/redact':
+      '@traceon/redact':
         specifier: workspace:*
         version: link:../../packages/redact
-      '@shrike/scanner':
+      '@traceon/scanner':
         specifier: workspace:*
         version: link:../../packages/scanner
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../../packages/schema
       mongodb:
@@ -333,13 +333,13 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.20.0
         version: 1.32.1(supports-color@7.2.0)(zod@3.25.76)
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/browser-agent:
     dependencies:
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:
@@ -352,7 +352,7 @@ importers:
       '@jridgewell/trace-mapping':
         specifier: ^0.3.30
         version: 0.3.31
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
 
@@ -361,13 +361,13 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.20.0
         version: 1.32.1(supports-color@7.2.0)(zod@3.25.76)
-      '@shrike/correlator':
+      '@traceon/correlator':
         specifier: workspace:*
         version: link:../correlator
-      '@shrike/redact':
+      '@traceon/redact':
         specifier: workspace:*
         version: link:../redact
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
       zod:
@@ -452,13 +452,13 @@ importers:
 
   packages/redact:
     dependencies:
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
 
   packages/scanner:
     dependencies:
-      '@shrike/schema':
+      '@traceon/schema':
         specifier: workspace:*
         version: link:../schema
 

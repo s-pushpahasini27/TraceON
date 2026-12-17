@@ -1,5 +1,5 @@
 {
-  "name": "@shrike/scanner",
+  "name": "@traceon/scanner",
   "version": "0.0.0",
   "license": "MIT",
   "maintainers": ["TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>"],
@@ -14,6 +14,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@shrike/schema": "workspace:*"
+    "@traceon/schema": "workspace:*"
   }
 }

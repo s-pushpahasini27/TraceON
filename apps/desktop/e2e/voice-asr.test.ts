@@ -1,6 +1,6 @@
 // Voice end to end with real audio (docs/16, "Hearing"): the real TraceonVoice helper plays fixture WAVs into its pipeline
-// instead of the mic (SHRIKE_VOICE_ARGS --wav), through pre-roll, Silero, Nemotron and the token-checked socket, into the
-// real renderer. No mic, no stand-in at the IPC boundary. Needs the helper built and the models (SHRIKE_E2E_MODELS, else
+// instead of the mic (TRACEON_VOICE_ARGS --wav), through pre-roll, Silero, Nemotron and the token-checked socket, into the
+// real renderer. No mic, no stand-in at the IPC boundary. Needs the helper built and the models (TRACEON_E2E_MODELS, else
 // the dev app's userData/models); they are hard-linked into the test's userData, so nothing is downloaded or copied.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import { fixtureCopy, launch, openFolder, shot, sleep } from "./helpers.ts";
 
 const repo = join(import.meta.dirname, "../../..");
 const voice = join(repo, "fixtures/voice");
-const models = process.env.SHRIKE_E2E_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
+const models = process.env.TRACEON_E2E_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models");
 const helper = join(import.meta.dirname, "../native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const skip = process.platform !== "darwin" ? "macOS only" : !existsSync(helper) ? "helper not built" : !existsSync(join(models, "asr/ready")) ? `no speech model in ${models}` : false;
 
@@ -49,26 +49,26 @@ async function say(win: Page, seconds: number, echo: RegExp | null): Promise<num
 }
 
 test("voice with real audio: Nemotron in the helper, push-to-talk to an action, a Hinglish card that waits, hands-free turns", { skip, timeout: 300_000 }, async () => {
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   linkModels(userData);
   const clip = (f: string) => join(voice, f);
   const wavs = ["audio/en02.wav", "audio/en01.wav", "audio/hx11.wav", "audio/hx02.wav", "handsfree/pause-en5.wav"].map(clip);
   const proj = fixtureCopy("todo-app", { git: true });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_VOICE_ARGS: JSON.stringify(["--wav", wavs.join("|")]) }, userData);
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_VOICE_ARGS: JSON.stringify(["--wav", wavs.join("|")]) }, userData);
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
     await win.locator('section[aria-label="TRACEON"]').waitFor({ timeout: 60_000 });
     await app.evaluate(({ ipcMain }) => {
       (globalThis as Main).__pushes = 0;
-      ipcMain.removeHandler("shrike:scmSync");
-      ipcMain.handle("shrike:scmSync", () => {
+      ipcMain.removeHandler("traceon:scmSync");
+      ipcMain.handle("traceon:scmSync", () => {
         (globalThis as Main).__pushes++;
         throw new Error("e2e: nothing may push");
       });
     });
     await win.locator("body").click({ position: { x: 5, y: 600 } });
-    await win.evaluate(() => { const w = window as unknown as { __ev: string[]; shrike: { on(c: string, f: (e: { type: string; id?: number; text?: string }) => void): void } }; w.__ev = []; w.shrike.on("voice:event", (e) => e.type !== "level" && w.__ev.push(`${e.type}:${e.id ?? ""}:${e.text ?? ""}`)); });
+    await win.evaluate(() => { const w = window as unknown as { __ev: string[]; traceon: { on(c: string, f: (e: { type: string; id?: number; text?: string }) => void): void } }; w.__ev = []; w.traceon.on("voice:event", (e) => e.type !== "level" && w.__ev.push(`${e.type}:${e.id ?? ""}:${e.text ?? ""}`)); });
 
     // First press starts the helper and loads the models while it listens: "next step" still lands.
     await say(win, 1.05, null);

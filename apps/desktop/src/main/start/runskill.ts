@@ -1,15 +1,16 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { randomBytes } from "node:crypto";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { SkillProposal, StartReward } from "@shrike/schema";
+import type { SkillProposal, StartReward } from "@traceon/schema";
 import { loadSkills, pendingDraft, proposeUpdate, slug, withoutChangelog, type SkillDirs } from "../skills.ts";
 
-// R4/R5: a start ends with a skill. The run skill lives at <project>/.shrike/skills/run-<project>.md (TRACEON's format, kind: run).
+// R4/R5: a start ends with a skill. The run skill lives at <project>/.traceon/skills/run-<project>.md (TRACEON's format, kind: run).
 // New → written (v1, Skill Acquired). Same as before → used. Different → a draft, kept when the start ends verified ready (Level Up).
 // Never written: the project's .claude folder or ~/.claude. A recipe that came from there gets a TRACEON copy instead.
 
 export const runSkillId = (projectName: string) => `run-${slug(projectName.replace(/^@[^/]+\//, "")) || "app"}`;
-export const runSkillPath = (root: string, id: string) => join(root, ".shrike", "skills", `${id}.md`);
+export const runSkillPath = (root: string, id: string) => metadataPath(root, "skills", `${id}.md`);
 
 const norm = (s: string) => s.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -58,7 +59,7 @@ export async function saveRunSkill(
   return { file, proposal, reward: { kind: "proposed", skillId: id, name: existing.name, level: (existing.version ?? 1) + 1, learned: reason, proposalId: proposal.id } };
 }
 
-/** R7: a lesson for every project is a draft for the personal starting-apps skill (kept → ~/.shrike/skills/starting-apps.md). */
+/** R7: a lesson for every project is a draft for the personal starting-apps skill (kept → ~/.traceon/skills/starting-apps.md). */
 export async function proposeLesson(d: SkillDirs, lesson: string, runId?: string): Promise<SaveResult> {
   const text = oneLine(lesson);
   if (text.length < 12) throw new Error("Say the lesson in one full sentence.");

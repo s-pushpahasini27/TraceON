@@ -4,5 +4,5 @@
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "24", "pnpmVersion": "10.34.6" }
   },
-  "postCreateCommand": "pnpm install --frozen-lockfile && pnpm --filter @shrike/browser-agent build"
+  "postCreateCommand": "pnpm install --frozen-lockfile && pnpm --filter @traceon/browser-agent build"
 }

@@ -1,4 +1,4 @@
-import type { SkillEvent } from "@shrike/schema";
+import type { SkillEvent } from "@traceon/schema";
 
 // SL: one System window at a time, never modal. Pure, so it tests without a DOM.
 

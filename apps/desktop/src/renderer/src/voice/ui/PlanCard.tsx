@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ArrowUpRight, Check, CircleDot, FileText, GitBranch, GitCommitHorizontal, GitPullRequest, Layers, PanelTop, Play, RefreshCw, Sparkles, Square, Undo2, Upload, X, type LucideIcon } from "lucide-react";
-import type { VoicePlanStep } from "@shrike/schema";
+import type { VoicePlanStep } from "@traceon/schema";
 import { cx, IconButton } from "../../components/ui.tsx";
 import { Dot } from "../../components/Activity.tsx";
 import { useAgent } from "../../stores/agent.ts";

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import { useActions } from "../stores/actions.ts";
 import { tripFor, useThread } from "../stores/thread.ts";
 import { clockTime, errorText, isBackgroundAction } from "../lib/format.ts";
@@ -88,7 +88,7 @@ export function LogsSheet() {
                 onClick={() => !bg && focusEvent(a.id, e.id)}
                 draggable
                 onDragStart={(ev) => {
-                  ev.dataTransfer.setData("application/x-shrike-log", JSON.stringify({ actionId: a.id, eventId: e.id }));
+                  ev.dataTransfer.setData("application/x-traceon-log", JSON.stringify({ actionId: a.id, eventId: e.id }));
                   ev.dataTransfer.setData("text/plain", e.log?.message ?? errorText(e) ?? e.name);
                   ev.dataTransfer.effectAllowed = "copy";
                 }}

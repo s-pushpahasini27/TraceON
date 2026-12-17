@@ -1,4 +1,4 @@
-import type { CardRarity, Medal, QuestGrade, QuestKind, QuestLine, StartReward } from "@shrike/schema";
+import type { CardRarity, Medal, QuestGrade, QuestKind, QuestLine, StartReward } from "@traceon/schema";
 
 // XP1–XP8 math. Pure: main/progress.ts and the renderer both use it. Every number lives in XP_TABLE (shown in the profile, XP8).
 // Real events only, never tokens or clicks; nothing is ever taken away.

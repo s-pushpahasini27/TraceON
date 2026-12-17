@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { Check, GitBranch, GitPullRequest, Sparkles, X } from "lucide-react";
-import type { BrainId, CreateWorkspace, WorkspaceFrom, WorkspaceSources } from "@shrike/schema";
+import type { BrainId, CreateWorkspace, WorkspaceFrom, WorkspaceSources } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { cx, IconButton, Kbd, Spinner, Tabs } from "../components/ui.tsx";
 import { Dot } from "../components/Activity.tsx";
@@ -120,7 +120,7 @@ function Dialog() {
               <option value={ADD}>Add a folder…</option>
             </select>
             <span className="truncate font-mono text-[10.5px] text-faint" title={src?.location}>
-              Goes in {src ? `${projects.find(([r]) => r === project)?.[1] ?? ""}/.shrike/worktrees/${name || "…"}` : "…"}
+              Goes in {src ? `${projects.find(([r]) => r === project)?.[1] ?? ""}/.traceon/worktrees/${name || "…"}` : "…"}
             </span>
           </label>
 

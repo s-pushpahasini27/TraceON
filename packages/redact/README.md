@@ -1,8 +1,8 @@
-# @shrike/redact
+# @traceon/redact
 
 Removes secrets before anything is stored, shown, sent to an agent or exported. Runs on ingest, on every MCP tool output, and on export.
 
-Rules and order: [docs/07-security-privacy.md](../../docs/07-security-privacy.md#redaction-rules-shrikeredact).
+Rules and order: [docs/07-security-privacy.md](../../docs/07-security-privacy.md#redaction-rules-traceonredact).
 
 ```
 src/

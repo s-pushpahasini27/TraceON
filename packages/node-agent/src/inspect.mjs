@@ -40,7 +40,7 @@ function start() {
 function post(path, body) {
   return new Promise((resolve, reject) => {
     const data = JSON.stringify(body);
-    const req = request(base + path, { method: "POST", agent: false, headers: { "content-type": "application/json", "content-length": Buffer.byteLength(data), "x-shrike-token": token } }, (res) => {
+    const req = request(base + path, { method: "POST", agent: false, headers: { "content-type": "application/json", "content-length": Buffer.byteLength(data), "x-traceon-token": token } }, (res) => {
       let text = "";
       res.setEncoding("utf8");
       res.on("data", (c) => text.length < 1_000_000 && (text += c));

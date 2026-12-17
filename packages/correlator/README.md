@@ -1,4 +1,4 @@
-# @shrike/correlator
+# @traceon/correlator
 
 Turns raw collector output into the timeline.
 

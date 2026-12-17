@@ -8,7 +8,7 @@ A backend with no web page: one Node 24 TypeScript API on `node:http` and SQLite
 | `GET /v1/users` | Lists users. |
 | `GET /health` | Readiness check. |
 
-`src/nightly.ts` is a cron-style job that syncs the CRM export into accounts. Run `npm run nightly`. Under TRACEON, run it with `SHRIKE_CALLER=cron` (for example as an extra process `SHRIKE_CALLER=cron node src/nightly.ts`) so its trips start in a CRON lane instead of "from outside the app". Plain curl calls show up as CURL trips.
+`src/nightly.ts` is a cron-style job that syncs the CRM export into accounts. Run `npm run nightly`. Under TRACEON, run it with `TRACEON_CALLER=cron` (for example as an extra process `TRACEON_CALLER=cron node src/nightly.ts`) so its trips start in a CRON lane instead of "from outside the app". Plain curl calls show up as CURL trips.
 
 ## Planted bug
 

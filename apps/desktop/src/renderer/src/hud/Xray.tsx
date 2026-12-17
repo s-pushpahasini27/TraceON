@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { create } from "zustand";
 import { BookOpen, Brain, ChevronRight, Eye, Flame, PenLine, Search, X } from "lucide-react";
-import type { AgentStep, ContextMap, ContextSegment } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { AgentStep, ContextMap, ContextSegment } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 import { api } from "../lib/api.ts";
 import { useAgent } from "../stores/agent.ts";
 import { useUi } from "../stores/ui.ts";

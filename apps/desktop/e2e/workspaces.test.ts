@@ -8,10 +8,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ProjectInfo, RunStatus, Workspace } from "@shrike/schema";
+import type { ProjectInfo, RunStatus, Workspace } from "@traceon/schema";
 import { dismissResult, fixtureCopy, gitIn, launch, listening, shot, sleep, waitFor } from "./helpers.ts";
 
-const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.shrike as any)[f](...a), [fn, args] as const) as Promise<T>;
+const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.traceon as any)[f](...a), [fn, args] as const) as Promise<T>;
 const spaces = (win: Page) => call<Workspace[]>(win, "listWorkspaces");
 
 function freeBlock(): number[] {
@@ -39,11 +39,11 @@ test("workspaces: rail, create from PR / branch / name, switching keeps other ap
   gitIn(proj, "checkout", "-q", "main");
   gitIn(proj, "branch", "-qD", "feature/coupons");
 
-  const ghDir = mkdtempSync(join(tmpdir(), "shrike-e2e-gh-"));
+  const ghDir = mkdtempSync(join(tmpdir(), "traceon-e2e-gh-"));
   const ghLog = join(ghDir, "calls.log");
   writeFileSync(join(ghDir, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-workspaces.mjs")}" "$@"\n`, { mode: 0o755 });
   writeFileSync(ghLog, "");
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(ghDir, "gh"), FAKE_GH_LOG: ghLog });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(ghDir, "gh"), FAKE_GH_LOG: ghLog });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await win.getByRole("button", { name: "Open a folder" }).click();
@@ -86,7 +86,7 @@ test("workspaces: rail, create from PR / branch / name, switching keeps other ap
     await win.getByRole("status", { name: "Workspace ready" }).waitFor({ timeout: 20_000 });
     await sleep(500);
     await shot(app, "ws-04-ready", "v6");
-    await waitFor("switched to feature-coupons", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.shrike/worktrees/feature-coupons"), 30_000);
+    await waitFor("switched to feature-coupons", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.traceon/worktrees/feature-coupons"), 30_000);
     await waitFor("feature-coupons running", async () => (await call<RunStatus>(win, "getRunStatus")).state === "running", 180_000);
     await dismissResult(win, 3000);
     const both = await waitFor("both apps running", async () => {
@@ -111,7 +111,7 @@ test("workspaces: rail, create from PR / branch / name, switching keeps other ap
     await dlg.getByText("Advanced").click();
     await dlg.getByText("Run the app with its run skill").click();
     await dlg.getByRole("button", { name: /Create workspace/ }).click();
-    await waitFor("switched to try-cents", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.shrike/worktrees/try-cents"), 60_000);
+    await waitFor("switched to try-cents", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.traceon/worktrees/try-cents"), 60_000);
     await waitFor("feature-coupons still running in the background", async () => (await spaces(win)).find((w) => w.name === "feature-coupons")?.running, 60_000);
 
     // Switching back to main keeps the others' apps running.
@@ -177,17 +177,17 @@ test("workspaces: after a rail switch the next Run starts, and an added project'
   const [api, web, todoApi] = [5710, 5720, 5721];
   assert.equal(listening([api, web, todoApi, 4520, 4521]), "", "ports free");
   const a = fixtureCopy("api-only", { ports: { 4300: api }, git: true });
-  const cfg = join(a, ".shrike", "config.json");
+  const cfg = join(a, ".traceon", "config.json");
   writeFileSync(cfg, JSON.stringify({ processes: [...JSON.parse(readFileSync(cfg, "utf8")).processes, { name: "cron", command: "node wait.mjs" }] }));
   writeFileSync(join(a, "wait.mjs"), "setInterval(() => {}, 1000);\n"); // a job still running when you switch away
   gitIn(a, "add", "-A");
   gitIn(a, "commit", "-qm", "a nightly job");
   const b = fixtureCopy("todo-app", { ports: { 5173: web, 3001: todoApi }, git: true });
   const c = fixtureCopy("react-django", { git: true });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: a });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: a });
   const rail = win.getByRole("navigation", { name: "Workspaces" });
   const add = async (root: string) => {
-    await app.evaluate((_e, r) => void (process.env.SHRIKE_OPEN_FOLDER = r), root);
+    await app.evaluate((_e, r) => void (process.env.TRACEON_OPEN_FOLDER = r), root);
     await rail.getByRole("button", { name: "Add a project" }).click();
   };
   try {

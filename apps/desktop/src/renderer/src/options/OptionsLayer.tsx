@@ -1,8 +1,8 @@
 import "./options.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pin, X } from "lucide-react";
-import type { OptionCard, OptionsSession } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
+import type { OptionCard, OptionsSession } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
 import { cx, IconButton, Spinner } from "../components/ui.tsx";
 import { useAgent } from "../stores/agent.ts";
 import { useUi } from "../stores/ui.ts";

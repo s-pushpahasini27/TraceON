@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { RouteDoc } from "@shrike/schema";
+import type { RouteDoc } from "@traceon/schema";
 import { checkBody, docFor, groupRoutes, reqFromDoc, schemaRows, seenIn, skeleton, testFromDoc } from "./routes.ts";
 
 const ORDER_IN = {

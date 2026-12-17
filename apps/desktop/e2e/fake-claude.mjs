@@ -1,4 +1,4 @@
-// A stand-in for the `claude` CLI in e2e (SHRIKE_CLAUDE_BIN): replays recorded stream-json shapes and keeps "session files"
+// A stand-in for the `claude` CLI in e2e (TRACEON_CLAUDE_BIN): replays recorded stream-json shapes and keeps "session files"
 // like Claude Code does, so a test can check that a fork never touches its parent. FAKE_CLAUDE_DIR holds sessions/ and calls.jsonl.
 // Main run: a fresh session. --resume X --fork-session: a branch (or an aside) in a new session. --resume X alone: appends to X.
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -52,7 +52,7 @@ appendFileSync(file, `${JSON.stringify({ type: "user", text: goal.slice(0, 400) 
 if (kind === "main" && process.env.FAKE_CLAUDE_AUTH_FAIL_ONCE && !existsSync(join(dir, "auth-failed"))) {
   writeFileSync(join(dir, "auth-failed"), String(process.pid));
   const out = (o) => process.stdout.write(`${JSON.stringify({ ...o, session_id: session })}\n`);
-  out({ type: "system", subtype: "init", cwd: process.cwd(), tools: [], mcp_servers: [{ name: "shrike", status: "connected" }], model: "claude-opus-5-5[1m]" });
+  out({ type: "system", subtype: "init", cwd: process.cwd(), tools: [], mcp_servers: [{ name: "traceon", status: "connected" }], model: "claude-opus-5-5[1m]" });
   for (const attempt of [1, 2]) {
     await new Promise((r) => setTimeout(r, 400));
     out({ type: "system", subtype: "api_retry", attempt, max_retries: 10, retry_delay_ms: 600, error_status: 401, error: "authentication_failed" });
@@ -64,7 +64,7 @@ const MODEL = "claude-opus-5-5[1m]";
 let msg = 0;
 let prompt = 6000; // each turn adds what the previous tool returned, like a real context window
 const usage = (add, out) => ({ input_tokens: 3, cache_creation_input_tokens: add, cache_read_input_tokens: prompt - 3, output_tokens: out });
-const lines = [{ type: "system", subtype: "init", cwd: process.cwd(), session_id: session, tools: [], mcp_servers: [{ name: "shrike", status: "connected" }], model: MODEL }];
+const lines = [{ type: "system", subtype: "init", cwd: process.cwd(), session_id: session, tools: [], mcp_servers: [{ name: "traceon", status: "connected" }], model: MODEL }];
 let outTotal = 0;
 const turn = (content, add, out) => {
   const id = `msg_${kind}_${++msg}`;
@@ -75,7 +75,7 @@ const turn = (content, add, out) => {
 let tid = 0;
 const tool = (name, input, result, add, out, thinking) => {
   const id = `toolu_${++tid}`;
-  turn([...(thinking ? [{ type: "thinking", thinking, signature: "s" }] : []), { type: "tool_use", id, name: name.startsWith("mcp__") ? name : `mcp__shrike__${name}`, input }], add, out);
+  turn([...(thinking ? [{ type: "thinking", thinking, signature: "s" }] : []), { type: "tool_use", id, name: name.startsWith("mcp__") ? name : `mcp__traceon__${name}`, input }], add, out);
   lines.push({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text: result }] }] }, session_id: session });
 };
 const say = (text, add, out, thinking) => turn([...(thinking ? [{ type: "thinking", thinking, signature: "s" }] : []), { type: "text", text }], add, out);

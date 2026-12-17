@@ -3,7 +3,7 @@ import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { gunzipSync } from "node:zlib";
 import { z } from "zod";
-import type { IngestMessage } from "@shrike/schema";
+import type { IngestMessage } from "@traceon/schema";
 import { decodeTraces, otlpMessages } from "./otlp.ts";
 
 const MAX_BODY = 5 * 1024 * 1024;
@@ -70,7 +70,7 @@ export function startIngest(onMessage: (msg: IngestMessage) => void, inspect?: {
     const inspecting = !!inspect && (req.url === "/inspect/poll" || req.url === "/inspect/reply");
     const otlp = req.url === "/v1/traces";
     if (req.method !== "POST" || (req.url !== "/ingest" && !inspecting && !otlp)) return void res.writeHead(404).end();
-    if (req.headers["x-shrike-token"] !== token) return void res.writeHead(401).end();
+    if (req.headers["x-traceon-token"] !== token) return void res.writeHead(401).end();
     const chunks: Buffer[] = [];
     let size = 0;
     req.on("data", (c: Buffer) => {

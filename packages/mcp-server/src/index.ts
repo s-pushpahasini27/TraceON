@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
-import type { ShrikeHost } from "@shrike/schema";
+import type { TraceonHost } from "@traceon/schema";
 import { registerTools } from "./tools.ts";
 import { registerStartTools, type StartHost } from "./start.ts";
 
@@ -15,7 +15,7 @@ export { frontMatter, listSkills, OUTCOME, outcomeOf, parseSkill, skillSteps, wh
 import type { SkillHost } from "./skills.ts";
 
 // TRACEON's own brains send this header so their reads don't show as "watched by" (A11).
-export const INTERNAL_HEADER = "x-shrike-internal";
+export const INTERNAL_HEADER = "x-traceon-internal";
 
 const MAX_BODY = 4 * 1024 * 1024;
 
@@ -39,7 +39,7 @@ export interface RunningMcpServer {
 
 export const newToken = (): string => randomBytes(32).toString("hex");
 
-export async function startMcpServer(host: ShrikeHost, opts: McpServerOptions = {}): Promise<RunningMcpServer> {
+export async function startMcpServer(host: TraceonHost, opts: McpServerOptions = {}): Promise<RunningMcpServer> {
   let token = opts.token ?? newToken();
   let expected = Buffer.from(`Bearer ${token}`);
   const internalToken = newToken();
@@ -98,7 +98,7 @@ export async function startMcpServer(host: ShrikeHost, opts: McpServerOptions = 
         clientOf.delete(transport.sessionId);
         outside.delete(transport.sessionId);
       };
-      const mcp = new McpServer({ name: "shrike", version: "0.1.0" });
+      const mcp = new McpServer({ name: "traceon", version: "0.1.0" });
       const internal = req.headers[INTERNAL_HEADER] === "1";
       const info = (body as { params?: { clientInfo?: { name?: unknown } } }).params?.clientInfo;
       const client = internal ? undefined : String(info?.name || "An MCP client").replace(/[^\w .@-]/g, "").slice(0, 40) || "An MCP client";

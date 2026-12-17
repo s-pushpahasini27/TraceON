@@ -1,8 +1,8 @@
 import { hasLocalSource, EXTERNAL_SOURCE_MESSAGE } from "../../../../../../packages/schema/src/source-visibility.ts";
 import "./files.css";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
-import type { ActionView, FileNode } from "@shrike/schema";
-import { motion } from "@shrike/design";
+import type { ActionView, FileNode } from "@traceon/schema";
+import { motion } from "@traceon/design";
 import { api } from "../lib/api.ts";
 import { CODE_FG, highlight, type Token } from "../lib/highlight.ts";
 import { PLACE_GLYPH, type Trip } from "../lib/thread-layout.ts";
@@ -18,7 +18,7 @@ import { cardsOf, fileSteps, flatRows, focusKey, layoutStrip, links, moveOf, pla
 // FV: the Thread re-drawn on the project's own folders. Planes (REPO tree pinned left, FILES cards panning in story
 // order, CODE the dive) are 2D translate+scale only: nothing rotates but a folder's chevron, and the plane you read
 // rests at scale 1 on whole pixels. Everything on screen is a function of the focused step, so going back is the same
-// moves undone. Spec: docs/06-design.md "Files view", the prototype in ~/Desktop/shrike-map.
+// moves undone. Spec: docs/06-design.md "Files view", the prototype in ~/Desktop/traceon-map.
 
 const LH = 19; // code line height
 const CH = 24; // the value chip's row under the live line

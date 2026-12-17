@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Worktree } from "@shrike/schema";
+import type { Worktree } from "@traceon/schema";
 import { withBranch } from "./worktrees.ts";
 
 test("the open tab's branch follows a checkout made outside TRACEON", () => {

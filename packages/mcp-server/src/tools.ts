@@ -4,9 +4,9 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ShapeOutput } from "@modelcontextprotocol/sdk/server/zod-compat.js";
-import type { ActionView, ApiAssertion, ApiAssertionResult, AppElement, DebugEvent, HttpResponseSpec, Quest, ShrikeHost, SourceLocation, TimelineNode } from "@shrike/schema";
-import { compareActions, formatActionTree } from "@shrike/correlator";
-import { maskAction, maskText, maskValues, type MaskOptions, redactPii, redactText } from "@shrike/redact";
+import type { ActionView, ApiAssertion, ApiAssertionResult, AppElement, DebugEvent, HttpResponseSpec, Quest, TraceonHost, SourceLocation, TimelineNode } from "@traceon/schema";
+import { compareActions, formatActionTree } from "@traceon/correlator";
+import { maskAction, maskText, maskValues, type MaskOptions, redactPii, redactText } from "@traceon/redact";
 import { registerDriveTools } from "./drive.ts";
 import { OUTCOME, outcomeOf, readSkills, type SkillHost } from "./skills.ts";
 import { optionsReplyText } from "./options.ts";
@@ -25,7 +25,7 @@ export interface ToolContext {
 
 type ToolExtra = { _meta?: { progressToken?: string | number }; sendNotification(n: { method: "notifications/progress"; params: { progressToken: string | number; progress: number } }): Promise<void> };
 
-export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext = {}) {
+export function registerTools(mcp: McpServer, base: TraceonHost, ctx: ToolContext = {}) {
   const seen = new Map<string, number>(); // #52: [text#n] stays the same value for this whole session
   const maskOpts = () => ({ keep: base.redactKeep?.(), seen });
   const host = maskedHost(base, maskOpts);
@@ -469,7 +469,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
 
   tool(
     "save_request",
-    "Save a request into the project's own API collection (.shrike/api, Bruno format) so the user can open and send it. Doesn't send it. Requests to addresses outside the app ask the user first.",
+    "Save a request into the project's own API collection (.traceon/api, Bruno format) so the user can open and send it. Doesn't send it. Requests to addresses outside the app ask the user first.",
     {
       name: z.string().min(1).max(200).describe("Short name, e.g. Create todo with empty title"),
       method: z.string().regex(/^[A-Za-z]+$/).describe("GET, POST, PUT, PATCH, DELETE, ..."),
@@ -829,7 +829,7 @@ export function registerTools(mcp: McpServer, base: ShrikeHost, ctx: ToolContext
 const TEXT_ROLES = ["textbox", "searchbox", "combobox", "spinbutton"];
 const LOCKFILES = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock"]);
 
-function mustAction(host: ShrikeHost, id: string) {
+function mustAction(host: TraceonHost, id: string) {
   const view = host.getAction(id);
   if (!view) throw new ToolError(`No Action with id "${id}". Use list_actions to see recent ones.`);
   return view;
@@ -893,7 +893,7 @@ function inProject(url: string, live: string[]): boolean {
 }
 
 // #53: loopback, or one of a live project's origins (exact, so www. and the apex are separate). A relative path is live in a live project.
-// ponytail: custom dev hostnames aren't local; list them as origins in .shrike/config.json.
+// ponytail: custom dev hostnames aren't local; list them as origins in .traceon/config.json.
 function originOf(url: string, live: string[]): "local" | "live" {
   if (url.startsWith("/") && !url.startsWith("//")) return live.length ? "live" : "local";
   let u: URL;
@@ -934,10 +934,10 @@ function stepLine(s: { action: string; ref?: string; name?: string; text?: strin
 
 // #52: live trips reach the agent with values masked; local trips keep theirs. Object.create keeps every other host method.
 // ponytail: search_events still matches the real values, so a hit can say a value exists. Upgrade: search the masked text.
-function maskedHost(h: ShrikeHost, o: () => MaskOptions): ShrikeHost {
+function maskedHost(h: TraceonHost, o: () => MaskOptions): TraceonHost {
   const view = (v: ActionView | undefined) => (v?.root?.live ? maskAction(v, o()) : v);
   const event = (e: DebugEvent | undefined) => (e?.live ? maskValues(e, o()) : e);
-  return Object.assign(Object.create(h) as ShrikeHost, {
+  return Object.assign(Object.create(h) as TraceonHost, {
     listActions: () => h.listActions().map((v) => view(v)!),
     getAction: (id: string) => view(h.getAction(id)),
     getEvent: (id: string) => event(h.getEvent(id)),

@@ -33,12 +33,12 @@ def _settle(cursor, params, many):
 
 
 def _run(cursor, sql, params, call, settle, frame):
-    return db.run("sqlite", lambda: getattr(cursor.connection, "_shrike_place", None) or _place(None), sql, params, call, settle, frame)
+    return db.run("sqlite", lambda: getattr(cursor.connection, "_traceon_place", None) or _place(None), sql, params, call, settle, frame)
 
 
 # ponytail: connections made with the app's own factory= class, or through a driver that wraps _sqlite3 directly, are left to OpenTelemetry.
 def patch(sqlite3):
-    if getattr(sqlite3, "_shrike", False):
+    if getattr(sqlite3, "_traceon", False):
         return
 
     # Signatures stay open: a cursor class the app passes as factory= (Django's) has its own.
@@ -84,7 +84,7 @@ def patch(sqlite3):
             return connect(*args, **kwargs)
         conn = connect(*args, factory=Connection, **kwargs)
         try:
-            conn._shrike_place = _place(args[0] if args else kwargs.get("database"))
+            conn._traceon_place = _place(args[0] if args else kwargs.get("database"))
         except Exception:
             pass
         return conn
@@ -92,4 +92,4 @@ def patch(sqlite3):
     sqlite3.connect = connect_
     if getattr(sqlite3, "dbapi2", None) is not None:
         sqlite3.dbapi2.connect = connect_
-    sqlite3._shrike = True
+    sqlite3._traceon = True

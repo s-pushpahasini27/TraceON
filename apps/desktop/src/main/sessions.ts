@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { ActionView, DebugEvent, IngestMessage, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, IngestMessage, TimelineNode } from "@traceon/schema";
 
 // "Pick up where you left off": each project's trips in <userData>/sessions/<hash>.ndjson.
 // Line 1 is {root, name, at, actionIds}; then one {"events": [...]} line per trip, root event first.

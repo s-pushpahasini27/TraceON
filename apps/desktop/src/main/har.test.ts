@@ -1,7 +1,7 @@
 // #66: a HAR file becomes trips, through the store, with secrets and foreign pii redacted.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DebugEvent, TimelineNode } from "@shrike/schema";
+import type { DebugEvent, TimelineNode } from "@traceon/schema";
 import { harMessages, IMPORTED_LABEL, MAX_HAR_BYTES, parseHar } from "./har.ts";
 import { Store } from "./store.ts";
 

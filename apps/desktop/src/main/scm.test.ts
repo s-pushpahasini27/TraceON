@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { ScmState } from "@shrike/schema";
+import type { ScmState } from "@traceon/schema";
 import type { Exec } from "./github.ts";
 import { resolveRecipe } from "./recipes.ts";
 import { cleanMessage, createScm, githubWeb, parseNameStatus, parseNumstat, parsePorcelainV2, parseUnifiedDiff, type ScmDeps } from "./scm.ts";
@@ -57,7 +57,7 @@ test("numstat and name-status: renames, binary, diff hunks keep line numbers", (
 
 /** A bare "GitHub" remote, main pushed, and a feature branch with one commit of its own. */
 function repo(): { dir: string; remote: string } {
-  const tmp = mkdtempSync(join(tmpdir(), "shrike-scm-"));
+  const tmp = mkdtempSync(join(tmpdir(), "traceon-scm-"));
   const remote = join(tmp, "remote.git");
   const dir = join(tmp, "work");
   sh(tmp, "init", "--quiet", "--bare", "--initial-branch=main", remote);
@@ -163,7 +163,7 @@ test("a scratch repo: sections with counts, committed on this branch, stage, uns
 });
 
 test("the Commit message recipe renders its skill and variables", async () => {
-  const base = mkdtempSync(join(tmpdir(), "shrike-scm-recipe-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-scm-recipe-"));
   const dirs = { builtin: join(import.meta.dirname, "../../../../prompts/skills"), personal: join(base, "p"), claude: join(base, "c"), state: join(base, "s") };
   const r = await resolveRecipe("commit-message", { branch: "fix/a", stagedFiles: "M app.ts", stagedPatch: "+x" }, dirs);
   assert.equal(r.skillId, "commit-message");

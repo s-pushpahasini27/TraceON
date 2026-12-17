@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { blockEnd, codeRange, codeTarget, inlineChips, isGuess, offsets, plannedLanes, resendDiff, resendOrder, resendSpec, testStep, tripText, visibleRange } from "./logic.ts";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import { buildTrip, lanesFor } from "../lib/thread-layout.ts";
 import { ordersLoad, payNow } from "./fixtures.ts";
 

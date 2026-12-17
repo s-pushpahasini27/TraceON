@@ -1,6 +1,6 @@
 import "./progress.css";
 import type { CSSProperties } from "react";
-import type { Medal as MedalKind, ProgressCard, QuestGrade } from "@shrike/schema";
+import type { Medal as MedalKind, ProgressCard, QuestGrade } from "@traceon/schema";
 import { cx } from "../components/ui.tsx";
 
 // Shared XP visuals: metal rank letter, medal disc, collectible card. Metals: S/gold, A/silver, B/bronze, C and D steel.

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 const Saved = z.object({
   mcpServers: z.object({
-    shrike: z.object({
+    traceon: z.object({
       url: z.string().regex(/^http:\/\/127\.0\.0\.1:\d{2,5}\/mcp$/),
       headers: z.object({ Authorization: z.string().regex(/^Bearer [0-9a-f]{64}$/) }),
     }),
@@ -24,13 +24,13 @@ export async function readSaved(file: string): Promise<{ port: number; token: st
   }
   const got = Saved.safeParse(json);
   if (!got.success) return undefined;
-  const { url, headers } = got.data.mcpServers.shrike;
+  const { url, headers } = got.data.mcpServers.traceon;
   const port = Number(new URL(url).port);
   return port > 0 && port < 65536 ? { port, token: headers.Authorization.slice("Bearer ".length) } : undefined;
 }
 
 export async function saveConfig(file: string, url: string, token: string): Promise<void> {
-  const config = { mcpServers: { shrike: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } };
+  const config = { mcpServers: { traceon: { type: "http", url, headers: { Authorization: `Bearer ${token}` } } } };
   const tmp = `${file}.${process.pid}.tmp`;
   await writeFile(tmp, JSON.stringify(config, null, 2), { mode: 0o600 });
   await rename(tmp, file); // a fresh 0600 file every time, even if an older one was looser
@@ -38,7 +38,7 @@ export async function saveConfig(file: string, url: string, token: string): Prom
 
 const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
-export const addCommand = (url: string, token: string): string => `claude mcp add --transport http --scope user shrike ${url} --header "Authorization: Bearer ${token}"`;
+export const addCommand = (url: string, token: string): string => `claude mcp add --transport http --scope user traceon ${url} --header "Authorization: Bearer ${token}"`;
 
 export const configCommand = (file: string): string => `claude --mcp-config ${shellQuote(file)}`;
 

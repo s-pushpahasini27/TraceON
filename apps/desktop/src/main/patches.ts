@@ -1,4 +1,4 @@
-import type { ApprovalRequest, Checkpoint, Patch } from "@shrike/schema";
+import type { ApprovalRequest, Checkpoint, Patch } from "@traceon/schema";
 import { randomBytes } from "node:crypto";
 import { syncCheckpoint } from "./checkpoints.ts";
 import { readFile, writeFile } from "./files.ts";

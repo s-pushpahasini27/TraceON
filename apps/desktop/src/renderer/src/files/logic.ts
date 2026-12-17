@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, FileNode, Place } from "@shrike/schema";
+import type { ActionView, DebugEvent, FileNode, Place } from "@traceon/schema";
 import { firstFailure, type Station, type Trip } from "../lib/thread-layout.ts";
 import { statusWords, toSteps } from "../lib/steps.ts";
 import { blockEnd, codeTarget, stationEvents } from "../thread/logic.ts";

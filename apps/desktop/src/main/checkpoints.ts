@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
-import type { Checkpoint, Patch } from "@shrike/schema";
+import type { Checkpoint, Patch } from "@traceon/schema";
 
 // A6: one checkpoint per applied patch, oldest first. `current` follows the patch: applied = current.
-// ponytail: in memory for the session, like patches. Upgrade: persist both under .shrike/.
+// ponytail: in memory for the session, like patches. Upgrade: persist both under .traceon/.
 
 const list: Checkpoint[] = [];
 

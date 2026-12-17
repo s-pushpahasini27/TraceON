@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
-import type { ActionView, Race } from "@shrike/schema";
+import type { ActionView, Race } from "@traceon/schema";
 import { useWorktrees } from "../stores/worktrees.ts";
 import { useAgent } from "../stores/agent.ts";
 import { cx, IconButton, Spinner } from "../components/ui.tsx";

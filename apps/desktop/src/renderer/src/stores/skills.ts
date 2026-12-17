@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { AgentRunInfo, AgentStep, Skill, SkillProposal } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, Skill, SkillProposal } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { skillReady } from "../mcp/store.ts"; // mcp: MCP7
 import { useAgent } from "./agent.ts";
@@ -142,7 +142,7 @@ export const useSkills = create<SkillsState>((set, get) => ({
     if (!s) return undefined;
     toast(`Saved the skill "${s.name}". Check its steps.`, "ok");
     const root = useProject.getState().project?.root;
-    const rel = s.path && root && s.path.startsWith(root) && /^[\\/]/.test(s.path.slice(root.length)) ? s.path.slice(root.length + 1).replace(/\\/g, "/") : `.shrike/skills/${s.id}.md`;
+    const rel = s.path && root && s.path.startsWith(root) && /^[\\/]/.test(s.path.slice(root.length)) ? s.path.slice(root.length + 1).replace(/\\/g, "/") : `.traceon/skills/${s.id}.md`;
     useUi.getState().openFile({ path: rel, line: 1 });
     return s;
   },
@@ -175,7 +175,7 @@ export function useSkillsBridge(): void {
     const a = api();
     const offs = [
       a.on("skills:update", (list) => Array.isArray(list) && setList(list)),
-      a.on("file:changed", (f) => void (f?.path?.startsWith(".shrike/skills/") && useSkills.getState().load())),
+      a.on("file:changed", (f) => void (f?.path?.startsWith(".traceon/skills/") && useSkills.getState().load())),
       useProject.subscribe((st, prev) => void (st.project?.root !== prev.project?.root && useSkills.getState().load())),
     ];
     void useSkills.getState().load();

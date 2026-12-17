@@ -1,10 +1,10 @@
 // FV in the built app on a todo-app copy (random ports): the failing Add Todo trip, the Thread | Files toggle, stepping
 // forward through the folders to the failing line (todos.controller.ts:18), back again, a dive, and V back to the Thread
-// on the same step. Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>).
+// on the same step. Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { themes, type ThemeId } from "@shrike/design";
+import { themes, type ThemeId } from "@traceon/design";
 import { setSize, setTheme } from "./layout.ts";
 import { addTodoAction, dismissResult, fixtureCopy, freePort, key, launch, openFolder, shot, sleep, typeTodo, waitFor } from "./helpers.ts";
 
@@ -15,7 +15,7 @@ const focusCard = (win: Page) => win.locator(".fm-card.focus").getAttribute("dat
 test("files view: toggle, step forward to todos.controller.ts:18 and back, V returns to the Thread on the same step", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api }, git: true });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await openFolder(win);

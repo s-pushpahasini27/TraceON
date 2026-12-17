@@ -1,5 +1,5 @@
 // C1–C7 conversation branches: the pure parts (names, colours, fork prompts, built-in slicing, worktree routing).
-import type { AgentRunInfo, AgentStep } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep } from "@traceon/schema";
 
 export type BrainMessage = { role: "user" | "assistant"; content: string | { type: string; [key: string]: unknown }[] }; // the built-in brain's history, for callers without the SDK
 

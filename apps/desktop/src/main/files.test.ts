@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { FileNode } from "@shrike/schema";
+import type { FileNode } from "@traceon/schema";
 import { listing, mapTree, sliceTree } from "./files.ts";
 
 const find = (nodes: FileNode[], path: string): FileNode | undefined => {
@@ -16,7 +16,7 @@ const find = (nodes: FileNode[], path: string): FileNode | undefined => {
 };
 
 test("mapTree reads git's list: dotfiles in, .gitignore respected, ignored folders one dimmed row, .git never", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-map-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-map-"));
   for (const d of ["server", "src", "node_modules/x", "dist"]) mkdirSync(join(root, d), { recursive: true });
   for (const [f, t] of Object.entries({ ".gitignore": "node_modules\ndist\n*.log\n", ".env.example": "A=1", "server/db.ts": "", "server/todos.controller.ts": "", "src/api.ts": "", "src/App.tsx": "", "node_modules/x/i.js": "", "dist/a.js": "", "debug.log": "" })) writeFileSync(join(root, f), t);
   execFileSync("git", ["init", "-q"], { cwd: root });
@@ -54,7 +54,7 @@ test("sliceTree: no cap, wide folders fold round each touched file, touched path
 });
 test("internal metadata stays hidden in git, fallback, and trace-touched tree paths", async () => {
   const root = mkdtempSync(join(tmpdir(), "traceon-source-"));
-  const internal = [".shrike", ".traceon", ".git", ".claude", ".claude-plugin", ".codex", ".agents"];
+  const internal = [".traceon", ".traceon", ".git", ".claude", ".claude-plugin", ".codex", ".agents"];
   for (const folder of internal) {
     mkdirSync(join(root, folder), { recursive: true });
     writeFileSync(join(root, folder, "config.json"), "{}");
@@ -77,6 +77,6 @@ test("external websites have no local source, while local projects with a live U
   const { hasLocalSource, isInternalSourcePath } = await import("../../../../packages/schema/src/source-visibility.ts");
   assert.equal(hasLocalSource({ liveUrl: "https://example.com", devCommand: "", processes: [] }), false);
   assert.equal(hasLocalSource({ liveUrl: "https://example.com", devCommand: "npm run dev", processes: [] }), true);
-  assert.equal(isInternalSourcePath("nested\\.SHRIKE\\config.json"), true);
+  assert.equal(isInternalSourcePath("nested\\.TRACEON\\config.json"), true);
   assert.equal(isInternalSourcePath("src/traceon.ts"), false);
 });

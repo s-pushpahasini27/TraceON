@@ -1,9 +1,10 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { execFile } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import type { Place, PlaceKind, ProcessSpec, ProjectInfo, RedactRules, Route } from "@shrike/schema";
+import type { Place, PlaceKind, ProcessSpec, ProjectInfo, RedactRules, Route } from "@traceon/schema";
 
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "build", ".next", ".turbo", ".vercel", "coverage", "out", "venv", "__pycache__", "site-packages"]);
 const CODE_EXT = /\.(ts|tsx|js|mjs|py)$/;
@@ -59,7 +60,7 @@ const isWeb = (p: Pkg, body: string) => WEB_SCRIPT.test(body) || (WEB_DEPS.some(
 export async function detectProject(root: string, opts: { java?: () => Promise<Java> } = {}): Promise<ProjectInfo> {
   const abs = resolve(root);
   const pkg = (await readJson(join(abs, "package.json"))) ?? {};
-  const config = (await readJson(join(abs, ".shrike", "config.json"))) ?? {};
+  const config = (await readJson(metadataPath(abs, "config.json"))) ?? {};
   const rootApp = await loadApp(abs, "", pkg);
   const workspaces = await Promise.all((await workspaceDirs(abs, pkg)).map((d) => loadApp(abs, d)));
   const rootScript = appScript(pkg, ["dev", "start:dev", "develop"]);
@@ -154,7 +155,7 @@ export async function detectProject(root: string, opts: { java?: () => Promise<J
   };
 }
 
-/** An http(s) URL from .shrike/config.json, or undefined. */
+/** An http(s) URL from .traceon/config.json, or undefined. */
 function webUrl(v: unknown): string | undefined {
   try {
     return typeof v === "string" && /^https?:$/.test(new URL(v).protocol) ? v.trim() : undefined;
@@ -452,7 +453,7 @@ function configProcesses(v: unknown): ProcessSpec[] | undefined {
   return nonEmpty(out);
 }
 
-/** Validated `places` from .shrike/config.json (D8). */
+/** Validated `places` from .traceon/config.json (D8). */
 export function configPlaces(v: unknown): ProjectInfo["declaredPlaces"] {
   if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
   const out: NonNullable<ProjectInfo["declaredPlaces"]> = {};
@@ -464,10 +465,10 @@ export function configPlaces(v: unknown): ProjectInfo["declaredPlaces"] {
   return Object.keys(out).length ? out : undefined;
 }
 
-/** #52: `redact` from .shrike/config.json. All or nothing: a broken block is ignored with a warning, never half applied. */
+/** #52: `redact` from .traceon/config.json. All or nothing: a broken block is ignored with a warning, never half applied. */
 export function configRedact(v: unknown): { rules?: RedactRules; warning?: string } {
   if (v === undefined) return {};
-  const warning = 'TRACEON ignored "redact" in .shrike/config.json. It should look like { "keys": ["address"], "headers": ["x-tenant"], "keep": ["status"] }.';
+  const warning = 'TRACEON ignored "redact" in .traceon/config.json. It should look like { "keys": ["address"], "headers": ["x-tenant"], "keep": ["status"] }.';
   if (!v || typeof v !== "object" || Array.isArray(v)) return { warning };
   const o = v as Record<string, unknown>;
   const rules: RedactRules = {};

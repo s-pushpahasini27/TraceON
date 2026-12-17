@@ -1,4 +1,4 @@
-import type { PrView } from "@shrike/schema";
+import type { PrView } from "@traceon/schema";
 
 // PR13: the big moments the panel can see happen between two reads. Pure (moments.test.ts).
 

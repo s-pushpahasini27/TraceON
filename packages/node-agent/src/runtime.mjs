@@ -178,7 +178,7 @@ function run(id, args, fn) {
 }
 
 export function installRuntime() {
-  Object.defineProperty(globalThis, "__shrike", {
+  Object.defineProperty(globalThis, "__traceon", {
     value: Object.freeze({ def, run }),
     enumerable: false,
     configurable: true,

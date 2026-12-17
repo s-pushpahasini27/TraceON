@@ -55,3 +55,7 @@ The test follows an actual browser interaction through Express and SQLite, check
 ## Source explorer
 
 External websites show an empty source state. Open the website's local project folder to inspect source. TRACEON configuration, agent metadata and version-control directories are hidden from the default source explorer. A local project with a configured live URL retains its local source view.
+
+### Existing projects
+
+New projects use `.traceon/` for local settings. If an existing project has only the previous metadata folder, TRACEON continues to use it in place so that saved flows and Git worktrees stay accessible. Regenerate any external instrumentation or MCP setup commands from the app to pick up the new identifiers.

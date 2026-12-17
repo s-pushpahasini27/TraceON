@@ -17,7 +17,7 @@ export const files: Record<string, string> = {
   }
 }
 `,
-  ".shrike/config.json": `{
+  ".traceon/config.json": `{
   "appUrl": "http://localhost:5173"
 }
 `,

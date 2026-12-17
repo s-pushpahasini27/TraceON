@@ -3,13 +3,13 @@ import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Checkpoint } from "@shrike/schema";
+import type { Checkpoint } from "@traceon/schema";
 import { clearCheckpoints, getCheckpoints, rewindTo } from "./checkpoints.ts";
 import { proposePatch, reapplyPatch, revertPatch, settle, type PatchDeps } from "./patches.ts";
 
 test("every applied patch is a checkpoint; rewind undoes it and later ones newest first, then goes forward again", async () => {
   clearCheckpoints();
-  const root = mkdtempSync(join(tmpdir(), "shrike-cp-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-cp-"));
   mkdirSync(join(root, "server"));
   const file = join(root, "server/a.ts");
   writeFileSync(file, "a = 1\nb = 1\nc = 1\n");

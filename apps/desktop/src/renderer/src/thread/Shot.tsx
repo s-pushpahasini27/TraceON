@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import type { Trip, TripCaller } from "../lib/thread-layout.ts";
 
 // T10 screen shots in the SCREEN lane: BEFORE is the real capture with a reticle on what was clicked; AFTER is words.
@@ -11,7 +11,7 @@ const shots = new Map<string, Promise<string | null>>();
 const shotFor = (id: string) => {
   let p = shots.get(id);
   if (!p) {
-    p = window.shrike.getActionShot(id).catch(() => null);
+    p = window.traceon.getActionShot(id).catch(() => null);
     shots.set(id, p);
   }
   return p;

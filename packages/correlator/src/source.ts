@@ -1,7 +1,7 @@
 import { FlattenMap, GREATEST_LOWER_BOUND, LEAST_UPPER_BOUND, type TraceMap, originalPositionFor } from "@jridgewell/trace-mapping";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import type { SourceLocation } from "@shrike/schema";
+import type { SourceLocation } from "@traceon/schema";
 import { relativize } from "./relativize.ts";
 
 interface Frame {

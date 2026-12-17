@@ -8,17 +8,17 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { AgentRunInfo } from "@shrike/schema";
+import type { AgentRunInfo } from "@traceon/schema";
 import { addTodoAction, fakeClaude, fixtureCopy, freePort, launch, listening, openSampleAndRun, shot, sleep, todoAskAgent, typeTodo, waitFor } from "./helpers.ts";
 
-const runs = (win: Page) => win.evaluate(() => window.shrike.listRuns()) as Promise<AgentRunInfo[]>;
+const runs = (win: Page) => win.evaluate(() => window.traceon.listRuns()) as Promise<AgentRunInfo[]>;
 const sha = (s: string) => createHash("sha1").update(s).digest("hex");
 
 test("branches: fork from FOUND IT and from a step, map, compare, aside, bring it back; main's session untouched", { timeout: 600_000 }, async () => {
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const cc = fakeClaude(250);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env });
   const pill = win.locator('aside[aria-label="Agent"]');
   const map = win.getByRole("navigation", { name: "Branches" });
   try {
@@ -40,7 +40,7 @@ test("branches: fork from FOUND IT and from a step, map, compare, aside, bring i
     assert.equal(b1.resume, main.session, "the branch forks main's session");
     assert.equal(b1.fork, true, "with --fork-session");
     assert.notEqual(b1.session, main.session);
-    assert.match(b1.disallowed ?? "", /mcp__shrike__propose_patch/, "no worktree (not a git repo): the branch can't patch main's code");
+    assert.match(b1.disallowed ?? "", /mcp__traceon__propose_patch/, "no worktree (not a git repo): the branch can't patch main's code");
     assert.doesNotMatch(b1.goal, /Set aside everything/, "FOUND IT followed only by Done counts as the latest point");
     // C2 + C7: the map shows the branch thinking; its probe walks the Thread in its colour.
     await map.getByRole("button", { name: /^Branch frontend, thinking/ }).waitFor({ timeout: 10_000 });
@@ -131,10 +131,10 @@ test("branches: fork from FOUND IT and from a step, map, compare, aside, bring i
   await waitFor("todo ports to close", () => listening([web, api]) === "", 20_000);
 });
 
-// One real Claude Code run (SHRIKE_E2E_AGENT=1): main finds the bug, one branch from FOUND IT; main's own session file stays byte for byte.
-test("branches, real Claude Code: fork from FOUND IT leaves main's session file unchanged; X-ray live", { skip: process.env.SHRIKE_E2E_AGENT !== "1", timeout: 1_200_000 }, async () => {
+// One real Claude Code run (TRACEON_E2E_AGENT=1): main finds the bug, one branch from FOUND IT; main's own session file stays byte for byte.
+test("branches, real Claude Code: fork from FOUND IT leaves main's session file unchanged; X-ray live", { skip: process.env.TRACEON_E2E_AGENT !== "1", timeout: 1_200_000 }, async () => {
   const fixture = join(import.meta.dirname, "../../../fixtures/todo-app");
-  const keep = [join(fixture, "server/todos.controller.ts"), join(fixture, ".shrike/memory.md")].map((f) => [f, existsSync(f) ? readFileSync(f) : null] as const);
+  const keep = [join(fixture, "server/todos.controller.ts"), join(fixture, ".traceon/memory.md")].map((f) => [f, existsSync(f) ? readFileSync(f) : null] as const);
   const { app, win, userData, cleanup } = await launch();
   const pill = win.locator('aside[aria-label="Agent"]');
   const sessionOf = async (runId: string) =>
@@ -190,7 +190,7 @@ test("branches, real Claude Code: fork from FOUND IT leaves main's session file 
     assert.match(await pill.locator("p.xr-tokens").innerText(), /This run/);
     await shot(app, "real-xray-done", "v6");
     await win.locator(".fuel-ring").click();
-    const map = (await win.evaluate((id) => window.shrike.getContextMap(id), mainRun.id))!;
+    const map = (await win.evaluate((id) => window.traceon.getContextMap(id), mainRun.id))!;
     console.log("context map:", map.segments.map((s) => `${s.label}=${s.tokens}`).join(" | "), "total", map.totalTokens);
     assert.equal(map.segments.reduce((a, s) => a + s.tokens, 0), map.totalTokens);
     await win.getByRole("region", { name: "What fills your agent's context" }).waitFor();
@@ -215,7 +215,7 @@ test("branches, real Claude Code: fork from FOUND IT leaves main's session file 
     assert.ok(existsSync(sessionFile(branchSession)), "Claude Code wrote the fork's session");
     const after = readFileSync(mainFile, "utf8");
     assert.equal(after, before, "main's session file (and its turns) are unchanged by the branch");
-    const bSteps = await win.evaluate((id) => window.shrike.getRunSteps(id), branch.id);
+    const bSteps = await win.evaluate((id) => window.traceon.getRunSteps(id), branch.id);
     console.log(`branch "${ended.name}": ${bSteps.map((s) => `${s.kind}${s.tool ? `:${s.tool}` : ""}`).join(" ")}`);
     assert.ok(!bSteps.some((s) => s.kind === "tool_call" && s.tool === "propose_patch"), "no worktree here: the branch never calls propose_patch");
     await pill.hover();

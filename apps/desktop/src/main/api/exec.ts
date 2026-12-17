@@ -4,7 +4,7 @@ import { request as httpsRequest } from "node:https";
 import { readFile } from "node:fs/promises";
 import { basename, isAbsolute, resolve } from "node:path";
 import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
-import type { ApiAuth, ApiKv, ApiRequest, ApiResponse, ApiSendResult, DebugEvent } from "@shrike/schema";
+import type { ApiAuth, ApiKv, ApiRequest, ApiResponse, ApiSendResult, DebugEvent } from "@traceon/schema";
 import { randomHex, type Store } from "../store.ts";
 import { runAssertions } from "./assert.ts";
 import { runScript, type ScriptReq } from "./script.ts";

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { PrAction, PrAgentTask, PrCheckJob, PrView } from "@shrike/schema";
+import type { PrAction, PrAgentTask, PrCheckJob, PrView } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { parseReplies, type Who } from "./logic.ts";
 

@@ -17,7 +17,7 @@ A free 3D camera (orbit, pan, dolly) is the native interface of 3D modelling sof
 ## The layout
 
 ```
-┌─ ◢ SHRIKE  todo-app ● LIVE ─────────────────────────────── REC  ⌘K ─┐
+┌─ ◢ TRACEON  todo-app ● LIVE ─────────────────────────────── REC  ⌘K ─┐
 │ YOUR APP  │  SCREEN      PAGE         SERVER        DATABASE     │ ▮ │
 │ (live)    │    ┊           ┊             ┊              ┊        │ ▯ │
 │           │  [before]━━━━━━●             ┊              ┊        │ ▮ │  ← minimap:
@@ -114,7 +114,7 @@ The Thread, redrawn on the project's own folder tree. Same trip, same focused st
 - **Motion.** Forward: folders open, then the camera pans (`clamp(hop × √slots, 360, 1100)` ms), then the line lights and the thread draws with one white-hot comet; at the snap the place card sparks. Back: the same in reverse. Calm and reduced motion: no motion, every step is a cut.
 - **Narrow and short stages.** Under 640px wide the tree folds away and the card takes the stage; the path bar names the file, and Esc brings the tree back. The code window shows as many lines as fit (5 to 16), so the card's facts always sit above the caption.
 - **Copy.** "Used here" (a clicked element's line), "Roughly here" (no function found round the line), "Hidden: this file holds secrets" (`.env`: never shown), "This file is gone".
-- Spec and prototype: `~/Desktop/shrike-map/project-map-spec.md` and `prototype-map.html`. ponytail: sections come from brace counting, not a parser; compact folders, `.vscode` sort orders, the Tour, REC clips of this view and the browser frame chain (TodoForm.tsx L15 before api.ts L12) are the spec's later phases.
+- Spec and prototype: `~/Desktop/traceon-map/project-map-spec.md` and `prototype-map.html`. ponytail: sections come from brace counting, not a parser; compact folders, `.vscode` sort orders, the Tour, REC clips of this view and the browser frame chain (TodoForm.tsx L15 before api.ts L12) are the spec's later phases.
 
 ## Rotation: only where it means something
 

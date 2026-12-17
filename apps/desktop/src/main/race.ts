@@ -1,12 +1,13 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 // W1–W5 orchestration: per-worktree runs (W2), switching (W1), fix race (W3), sandbox fix (W4), clean up (W5).
 // No Electron imports: index wiring passes the Electron bits in through init().
 import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { ActionView, AgentRunInfo, ApprovalRequest, BrainId, DebugEvent, IngestMessage, Patch, ProjectInfo, Race, RunStatus, ShrikeEvents, ShrikeHost, TimelineNode, Worktree } from "@shrike/schema";
-import { detectBrains, startAgentRun } from "@shrike/agent";
-import { formatActionTree } from "@shrike/correlator";
-import { startMcpServer } from "@shrike/mcp-server";
-import { detectProject } from "@shrike/scanner";
+import type { ActionView, AgentRunInfo, ApprovalRequest, BrainId, DebugEvent, IngestMessage, Patch, ProjectInfo, Race, RunStatus, TraceonEvents, TraceonHost, TimelineNode, Worktree } from "@traceon/schema";
+import { detectBrains, startAgentRun } from "@traceon/agent";
+import { formatActionTree } from "@traceon/correlator";
+import { startMcpServer } from "@traceon/mcp-server";
+import { detectProject } from "@traceon/scanner";
 import * as files from "./files.ts";
 import { sendRequest as sendHttp } from "./http-send.ts";
 import { startIngest, type Ingest } from "./ingest.ts";
@@ -15,11 +16,11 @@ import { responds, Runner, shiftUrl } from "./runner.ts";
 import { randomHex, SERVER_OUTPUT_ID, Store } from "./store.ts";
 import * as wt from "./worktrees.ts";
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 
 export interface PageView {
   load(url?: string): Promise<void>;
-  snapshot(): ReturnType<ShrikeHost["appSnapshot"]>;
+  snapshot(): ReturnType<TraceonHost["appSnapshot"]>;
   click(ref: string): Promise<string | null>;
   type(ref: string, text: string, submit?: boolean): Promise<string | null>;
   currentUrl(): string | undefined;
@@ -256,7 +257,7 @@ export function killAllSessions(): void {
 
 function readConfig(root: string): Record<string, unknown> {
   try {
-    return JSON.parse(readFileSync(`${root}/.shrike/config.json`, "utf8")) as Record<string, unknown>;
+    return JSON.parse(readFileSync(metadataPath(root, "config.json"), "utf8")) as Record<string, unknown>;
   } catch {
     return {};
   }
@@ -266,7 +267,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---- the worktree's own MCP host: tools act on that copy only ----
 
-function worktreeHost(s: Session, failing: ActionView | undefined, onPatched: (patchId: string, paths: string[]) => void): ShrikeHost {
+function worktreeHost(s: Session, failing: ActionView | undefined, onPatched: (patchId: string, paths: string[]) => void): TraceonHost {
   const page = () => {
     if (!s.page) throw new Error("This worktree's app has no page.");
     return s.page.view;

@@ -13,7 +13,7 @@ import time
 from . import trace
 from .trace import SECRET, cur, quietly
 
-_inside = contextvars.ContextVar("shrike_db", default=False)  # a call being recorded: the driver calls it makes aren't
+_inside = contextvars.ContextVar("traceon_db", default=False)  # a call being recorded: the driver calls it makes aren't
 LOOPBACK = {"127.0.0.1", "::1", "[::1]", "0.0.0.0", "::", "localhost"}
 LABEL = {"postgres": "POSTGRES", "mysql": "MYSQL", "sqlite": "SQLITE"}
 
@@ -444,7 +444,7 @@ def _wrap_pg3(cls, is_async, plain):
 
     cls.execute = functools.wraps(execute)(execute_)
     cls.executemany = functools.wraps(executemany)(executemany_)
-    cls._shrike = True
+    cls._traceon = True
 
 
 def patch_psycopg(psycopg):
@@ -452,7 +452,7 @@ def patch_psycopg(psycopg):
     plain = {getattr(rows_mod, n, None) for n in ("tuple_row", "dict_row", "namedtuple_row")} - {None}
     for name, is_async in (("Cursor", False), ("AsyncCursor", True)):
         cls = getattr(psycopg, name, None)
-        if cls is not None and not cls.__dict__.get("_shrike"):
+        if cls is not None and not cls.__dict__.get("_traceon"):
             _wrap_pg3(cls, is_async, plain)
 
 
@@ -460,7 +460,7 @@ def patch_psycopg(psycopg):
 
 
 def patch_psycopg2(psycopg2):
-    if getattr(psycopg2, "_shrike", False):
+    if getattr(psycopg2, "_traceon", False):
         return
     ext = psycopg2.extensions
     base = ext.cursor
@@ -486,14 +486,14 @@ def patch_psycopg2(psycopg2):
         def executemany(self, query, vars_list):
             return run("postgres", lambda: place(self), quietly(_text, self, query) or query, vars_list, lambda: factory.executemany(self, query, vars_list), _settler(self, vars_list, True, fetch), sys._getframe(1))
 
-        return type(factory.__name__, (factory,), {"execute": execute, "executemany": executemany, "_shrike": True, "__module__": factory.__module__})
+        return type(factory.__name__, (factory,), {"execute": execute, "executemany": executemany, "_traceon": True, "__module__": factory.__module__})
 
     @functools.cache
     def recording_connection(factory):
         def cursor(self, *args, **kwargs):
             if len(args) < 2:
                 f = kwargs.get("cursor_factory") or self.cursor_factory or base
-                if isinstance(f, type) and issubclass(f, base) and not f.__dict__.get("_shrike"):
+                if isinstance(f, type) and issubclass(f, base) and not f.__dict__.get("_traceon"):
                     kwargs["cursor_factory"] = quietly(recording_cursor, f) or f
             return factory.cursor(self, *args, **kwargs)
 
@@ -509,7 +509,7 @@ def patch_psycopg2(psycopg2):
         return connect(*args, **kwargs)
 
     psycopg2.connect = connect_
-    psycopg2._shrike = True
+    psycopg2._traceon = True
 
 
 # ---- asyncpg: Connection's query methods (a Pool hands them on) and PreparedStatement's (SQLAlchemy's asyncpg dialect)
@@ -564,7 +564,7 @@ def _apg_settle(method, args, status=None):
 
 def patch_asyncpg(asyncpg):
     conn_cls = getattr(asyncpg, "Connection", None)
-    if conn_cls is not None and not conn_cls.__dict__.get("_shrike"):
+    if conn_cls is not None and not conn_cls.__dict__.get("_traceon"):
         for name in ("execute", "fetch", "fetchrow", "fetchval", "executemany", "fetchmany"):
             orig = getattr(conn_cls, name, None)
             if orig is None:
@@ -578,9 +578,9 @@ def patch_asyncpg(asyncpg):
                 return functools.wraps(orig)(method)
 
             setattr(conn_cls, name, make())
-        conn_cls._shrike = True
+        conn_cls._traceon = True
     ps = getattr(getattr(asyncpg, "prepared_stmt", None), "PreparedStatement", None)
-    if ps is not None and not ps.__dict__.get("_shrike"):
+    if ps is not None and not ps.__dict__.get("_traceon"):
         for name in ("fetch", "fetchrow", "fetchval", "executemany", "fetchmany"):
             orig = getattr(ps, name, None)
             if orig is None:
@@ -596,7 +596,7 @@ def patch_asyncpg(asyncpg):
                 return functools.wraps(orig)(method)
 
             setattr(ps, name, make())
-        ps._shrike = True
+        ps._traceon = True
 
 
 # ---- PyMySQL and mysqlclient (MySQLdb): their cursor classes are plain Python
@@ -611,7 +611,7 @@ def _mysql_settle(c, params, many):
 
 
 def _patch_cursor(cls, place):
-    if cls is None or cls.__dict__.get("_shrike"):
+    if cls is None or cls.__dict__.get("_traceon"):
         return
     execute, executemany = cls.execute, cls.executemany
 
@@ -623,7 +623,7 @@ def _patch_cursor(cls, place):
 
     cls.execute = functools.wraps(execute)(execute_)
     cls.executemany = functools.wraps(executemany)(executemany_)
-    cls._shrike = True
+    cls._traceon = True
 
 
 def patch_pymysql(pymysql):
@@ -636,7 +636,7 @@ def patch_pymysql(pymysql):
 
 def patch_mysqldb_cursors(cursors):
     def place(c):
-        return getattr(c.connection, "_shrike_place", None) or server_place("mysql", "localhost", 3306, None)
+        return getattr(c.connection, "_traceon_place", None) or server_place("mysql", "localhost", 3306, None)
 
     _patch_cursor(getattr(cursors, "BaseCursor", None), place)
 
@@ -644,7 +644,7 @@ def patch_mysqldb_cursors(cursors):
 # mysqlclient's connection keeps no host, port or database: note them as it's made.
 def patch_mysqldb_connections(connections):
     cls = getattr(connections, "Connection", None)
-    if cls is None or cls.__dict__.get("_shrike"):
+    if cls is None or cls.__dict__.get("_traceon"):
         return
     init = cls.__init__
 
@@ -653,12 +653,12 @@ def patch_mysqldb_connections(connections):
         init(self, *args, **kwargs)
         try:
             kw = dict(zip(("host", "user", "passwd", "db", "port", "unix_socket"), args), **kwargs)
-            self._shrike_place = server_place("mysql", "localhost" if kw.get("unix_socket") else kw.get("host"), kw.get("port") or 3306, kw.get("db") or kw.get("database"))
+            self._traceon_place = server_place("mysql", "localhost" if kw.get("unix_socket") else kw.get("host"), kw.get("port") or 3306, kw.get("db") or kw.get("database"))
         except Exception:
             pass
 
     cls.__init__ = init_
-    cls._shrike = True
+    cls._traceon = True
 
 
 PATCHES = {

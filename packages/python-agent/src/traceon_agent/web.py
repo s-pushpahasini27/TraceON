@@ -44,9 +44,9 @@ def caller_from(headers, method, url, body):
         return {"kind": "curl", "label": "curl", "command": command}
     if re.search(r"PostmanRuntime", ua, re.I):
         return {"kind": "postman", "label": "Postman"}
-    if re.search(r"shrike-explorer", ua, re.I):
+    if re.search(r"traceon-explorer", ua, re.I):
         return {"kind": "explorer", "label": "API explorer"}
-    if re.search(r"shrike-agent", ua, re.I):
+    if re.search(r"traceon-agent", ua, re.I):
         return {"kind": "agent", "label": "agent"}
     if ua.startswith("Mozilla/"):
         return {"kind": "browser", "label": "browser"}

@@ -8,11 +8,11 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, dismissResult, launch, listening, questReady, shot, sleep, waitFor } from "./helpers.ts";
 
 const FIX = join(import.meta.dirname, "../../../fixtures");
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const files = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)])) : []);
 
 async function openRoutes(win: Page) {
@@ -29,10 +29,10 @@ const pyReady = existsSync(join(py, ".venv/bin/python")) && spawnSync(join(py, "
 test("py-api-only: the Routes page fills from FastAPI's /openapi.json; Try it, the body check and Save as test", { skip: !pyReady && "needs fixtures/py-api-only/.venv (see its README)", timeout: 300_000 }, async () => {
   const PORT = 4821;
   assert.equal(listening([PORT]), "", `${PORT} must be free`);
-  const config = join(py, ".shrike/config.json");
+  const config = join(py, ".traceon/config.json");
   const original = readFileSync(config, "utf8");
   writeFileSync(config, JSON.stringify({ processes: [{ name: "api", command: `.venv/bin/uvicorn main:app --port ${PORT}`, url: `http://localhost:${PORT}/health` }] }));
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: py });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: py });
   try {
     await win.getByRole("button", { name: "Open a folder" }).click();
     await win.getByRole("dialog", { name: "Set up py-api-only" }).getByRole("button", { name: "Run", exact: true }).click();
@@ -97,7 +97,7 @@ test("py-api-only: the Routes page fills from FastAPI's /openapi.json; Try it, t
     await sheet.locator('.ap-rrow[data-key="POST /orders"]').click();
     await doc.getByRole("button", { name: "Save as test" }).click();
     await win.getByText(/as a test in/).waitFor();
-    const saved = files(join(py, ".shrike/api")).filter((f) => f.endsWith(".bru") && !/(collection|folder)\.bru$/.test(f));
+    const saved = files(join(py, ".traceon/api")).filter((f) => f.endsWith(".bru") && !/(collection|folder)\.bru$/.test(f));
     assert.equal(saved.length, 1, saved.join());
     const bru = readFileSync(saved[0]!, "utf8");
     assert.match(bru, /res\.status: eq 200/);
@@ -108,7 +108,7 @@ test("py-api-only: the Routes page fills from FastAPI's /openapi.json; Try it, t
     throw err;
   } finally {
     writeFileSync(config, original);
-    rmSync(join(py, ".shrike/api"), { recursive: true, force: true });
+    rmSync(join(py, ".traceon/api"), { recursive: true, force: true });
     await cleanup();
   }
   await waitFor(`${PORT} to close`, () => listening([PORT]) === "", 20_000);
@@ -118,11 +118,11 @@ test("api-only: no spec, so Fill in examples asks the agent (read-only); each gu
   const PORT = 4822;
   const root = join(FIX, "api-only");
   assert.equal(listening([PORT]), "", `${PORT} must be free`);
-  const config = join(root, ".shrike/config.json");
+  const config = join(root, ".traceon/config.json");
   const original = readFileSync(config, "utf8");
   writeFileSync(config, JSON.stringify({ processes: [{ name: "api", command: `API_PORT=${PORT} npm run dev`, url: `http://localhost:${PORT}/health` }] }));
-  const brain = mkdtempSync(join(tmpdir(), "shrike-e2e-routes-brain-"));
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: root, FAKE_CLAUDE_DIR: brain, FAKE_CLAUDE_DELAY: "60" });
+  const brain = mkdtempSync(join(tmpdir(), "traceon-e2e-routes-brain-"));
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: root, FAKE_CLAUDE_DIR: brain, FAKE_CLAUDE_DELAY: "60" });
   try {
     await win.getByRole("button", { name: "Open a folder" }).click();
     await win.getByRole("dialog", { name: "Set up api-only" }).getByRole("button", { name: "Run", exact: true }).click();
@@ -160,15 +160,15 @@ test("api-only: no spec, so Fill in examples asks the agent (read-only); each gu
 
     const call = readFileSync(join(brain, "calls.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((c) => /^Fill in examples/.test(c.goal));
     assert.ok(call, "the guess ran through the agent");
-    for (const t of ["send_request", "save_request", "propose_patch"]) assert.match(call.disallowed ?? "", new RegExp(`mcp__shrike__${t}\\b`), `${t} is denied to the guess run`);
+    for (const t of ["send_request", "save_request", "propose_patch"]) assert.match(call.disallowed ?? "", new RegExp(`mcp__traceon__${t}\\b`), `${t} is denied to the guess run`);
 
     await review.getByRole("article", { name: "Guess for GET /health" }).getByRole("button", { name: "Skip" }).click();
     await post.getByRole("button", { name: "Accept" }).click();
     await review.getByRole("article", { name: "Guess for GET /v1/users" }).getByRole("button", { name: "Accept" }).click();
     await review.waitFor({ state: "detached" });
-    const guessed = JSON.parse(readFileSync(join(root, ".shrike/api/guessed-routes.json"), "utf8")) as { method: string; path: string }[];
+    const guessed = JSON.parse(readFileSync(join(root, ".traceon/api/guessed-routes.json"), "utf8")) as { method: string; path: string }[];
     assert.deepEqual(guessed.map((g) => `${g.method} ${g.path}`).sort(), ["GET /v1/users", "POST /v1/users"]);
-    const reqs = files(join(root, ".shrike/api")).filter((f) => f.endsWith(".bru") && !/(collection|folder)\.bru$/.test(f));
+    const reqs = files(join(root, ".traceon/api")).filter((f) => f.endsWith(".bru") && !/(collection|folder)\.bru$/.test(f));
     assert.equal(reqs.length, 2, reqs.join());
     assert.match(readFileSync(reqs.find((f) => f.includes("POST"))!, "utf8"), /Guessed from code/);
 
@@ -192,7 +192,7 @@ test("api-only: no spec, so Fill in examples asks the agent (read-only); each gu
     throw err;
   } finally {
     writeFileSync(config, original);
-    rmSync(join(root, ".shrike/api"), { recursive: true, force: true });
+    rmSync(join(root, ".traceon/api"), { recursive: true, force: true });
     rmSync(brain, { recursive: true, force: true });
     await cleanup();
   }

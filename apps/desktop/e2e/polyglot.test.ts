@@ -6,21 +6,21 @@ import { spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Page } from "playwright";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, fixtureCopy, launch, listening, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const ROOT = join(import.meta.dirname, "../../../fixtures/polyglot");
 const PORTS = [4610, 4611, 4612];
 const python = join(ROOT, "pricing/.venv/bin/python");
 const ready = existsSync(join(ROOT, "node_modules/express")) && existsSync(python) && spawnSync(python, ["-c", "import sys, fastapi, uvicorn; assert sys.version_info >= (3, 12)"]).status === 0;
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
 
 test("polyglot: one trip from the click through Express into the Python service, snapped at the Python line", { timeout: 300_000, skip: !ready && "needs fixtures/polyglot node_modules and pricing/.venv (see its README)" }, async () => {
   assert.equal(listening(PORTS), "", "polyglot ports must be free");
   // A copy under the temp dir: TRACEON refuses to run anything under a .claude folder, and worktrees live in one.
   const dir = fixtureCopy("polyglot");
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: dir });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: dir });
   try {
     await win.getByRole("button", { name: "Open a folder" }).click();
     const setup = win.getByRole("dialog", { name: "Set up polyglot" });

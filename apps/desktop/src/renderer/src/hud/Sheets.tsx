@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, Minimize2, X } from "lucide-react";
-import type { DebugEvent } from "@shrike/schema";
+import type { DebugEvent } from "@traceon/schema";
 import { useUi, type Sheet as SheetId } from "../stores/ui.ts";
 import { useActions } from "../stores/actions.ts";
 import { tripFor, useThread } from "../stores/thread.ts";
@@ -27,7 +27,7 @@ export function Sheet() {
   const overlay = useUi((s) => s.sheet);
   const [wide, setWide] = useState(() => {
     try {
-      return localStorage.getItem("shrike.api.wide") === "1";
+      return localStorage.getItem("traceon.api.wide") === "1";
     } catch {
       return false;
     }
@@ -38,7 +38,7 @@ export function Sheet() {
   const toggle = () => {
     setWide(!wide);
     try {
-      localStorage.setItem("shrike.api.wide", wide ? "0" : "1");
+      localStorage.setItem("traceon.api.wide", wide ? "0" : "1");
     } catch {}
   };
   const el = (

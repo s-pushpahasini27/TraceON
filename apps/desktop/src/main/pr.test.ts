@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { PrAction } from "@shrike/schema";
+import type { PrAction } from "@traceon/schema";
 import { createPrPanel, isBot, parseChecks, parseGraph, parseJob, parseRuns, runState, type RawGraph } from "./pr.ts";
 import type { ExecResult } from "./github.ts";
 

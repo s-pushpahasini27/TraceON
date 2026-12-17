@@ -1,4 +1,4 @@
-import type { ApiKv, ApiRequest, Route } from "@shrike/schema";
+import type { ApiKv, ApiRequest, Route } from "@traceon/schema";
 
 // AP: the editor's request model (rows carry ids for React) and its pure helpers. Main builds and sends (main/api).
 
@@ -259,7 +259,7 @@ export function stepMatch(current: number, total: number, direction: "next" | "p
 
 // ---------- From what the app already did ----------
 
-const DROP = new Set(["host", "content-length", "connection", "traceparent", "tracestate", "accept-encoding", "keep-alive", "transfer-encoding", "upgrade", "x-shrike-trace"]);
+const DROP = new Set(["host", "content-length", "connection", "traceparent", "tracestate", "accept-encoding", "keep-alive", "transfer-encoding", "upgrade", "x-traceon-trace"]);
 
 export interface Captured {
   method: string;

@@ -1,5 +1,5 @@
-import type { FileNode } from "@shrike/schema";
-import { redactText } from "@shrike/redact";
+import type { FileNode } from "@traceon/schema";
+import { redactText } from "@traceon/redact";
 import { api } from "../lib/api.ts";
 import { ask, openFocusedFile, openIssue, run, runEntry, runMove, runSlash, togglePoint, viewTrip } from "../hud/commands.ts";
 import { sentence } from "../hud/logic.ts";

@@ -1,6 +1,6 @@
 import "./review.css";
 import { GraduationCap } from "lucide-react";
-import type { PrComment } from "@shrike/schema";
+import type { PrComment } from "@traceon/schema";
 import { cx, Spinner } from "../../components/ui.tsx";
 import { useDock } from "../../dock/store.ts";
 import { chipText, nth } from "./logic.ts";

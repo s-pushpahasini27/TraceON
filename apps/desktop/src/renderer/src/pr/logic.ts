@@ -1,4 +1,4 @@
-import type { PrCheck, PrComment, PrReaction, PrReview, PrThread, PrView } from "@shrike/schema";
+import type { PrCheck, PrComment, PrReaction, PrReview, PrThread, PrView } from "@traceon/schema";
 
 // PR1–PR8 view logic, pure (node:test in logic.test.ts).
 

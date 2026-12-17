@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { ProjectInfo, StartPlan } from "@shrike/schema";
-import { plannedPlaces } from "@shrike/scanner";
+import type { ProjectInfo, StartPlan } from "@traceon/schema";
+import { plannedPlaces } from "@traceon/scanner";
 import { settle } from "../skills.ts";
 import type { StartRunner } from "./session.ts";
 import { StartSession } from "./session.ts";
@@ -13,10 +13,10 @@ import { StartSession } from "./session.ts";
 // Lanes-from-plan: expected lanes come from Claude's start plan / the run skill. Evolve-on-outcome: a start's drafts apply only when it ends verified ready.
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const tmp = mkdtempSync(join(tmpdir(), "shrike-lanes-"));
+const tmp = mkdtempSync(join(tmpdir(), "traceon-lanes-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
-const XYNE = "/projects/xyne-spaces/.shrike/skills/run-xyne-spaces.md";
+const XYNE = "/projects/xyne-spaces/.traceon/skills/run-xyne-spaces.md";
 // A trimmed copy of the real xyne-spaces run skill's wording.
 const XYNE_LIKE = `# Run xyne-spaces (TRACEON)
 
@@ -85,7 +85,7 @@ function session(o: { recipeBody?: string } = {}) {
     runEnv: async () => ({ nodeAgentRegister: "", ingestUrl: "", token: "" }),
     skillDirs: () => dirs,
     emit: (ch, p) => void (ch === "start:plan" && plans.push(p as StartPlan)),
-    recipes: o.recipeBody ? [{ id: "shrike:run-xyne-spaces", name: "Run xyne-spaces", source: "shrike-skill", path: XYNE, when: "Start it", body: o.recipeBody }] : [],
+    recipes: o.recipeBody ? [{ id: "traceon:run-xyne-spaces", name: "Run xyne-spaces", source: "traceon-skill", path: XYNE, when: "Start it", body: o.recipeBody }] : [],
     lessons: [],
     always: new Set(),
     outcome: async (x) => {
@@ -101,7 +101,7 @@ function session(o: { recipeBody?: string } = {}) {
 test("a plan replaces the package.json guess (ALL :3001) with its services and the stores its recipe names", async () => {
   const { s, project, plans } = session({ recipeBody: skillText });
   assert.equal(project.placesFrom, undefined, "before a plan the lanes are the scanner's guess");
-  await s.plan({ source: "shrike-skill", services: [{ name: "infra" }, { name: "backend", port: 3001 }, { name: "dashboard", port: 5173 }], steps: [{ title: "Start infra", kind: "service", command: "just services" }] });
+  await s.plan({ source: "traceon-skill", services: [{ name: "infra" }, { name: "backend", port: 3001 }, { name: "dashboard", port: 5173 }], steps: [{ title: "Start infra", kind: "service", command: "just services" }] });
   assert.deepEqual(lanes(project.expectedPlaces), WANT);
   assert.equal(project.placesFrom, "plan");
   assert.deepEqual(lanes(plans.at(-1)!.places ?? []), WANT, "start:plan carries the lanes to the Thread");
@@ -113,7 +113,7 @@ test("a start's improvement is a draft until it ends verified ready; then it lev
   const { s, root } = session();
   s.appUp = true;
   await s.saveRunSkill({ body: BODY() });
-  const file = join(root, ".shrike/skills/run-xyne-spaces.md");
+  const file = join(root, ".traceon/skills/run-xyne-spaces.md");
   const v1 = readFileSync(file);
   await s.saveRunSkill({ body: BODY("\n- process-compose needs PC_DISABLE_TUI=true"), learned: "process-compose needs PC_DISABLE_TUI=true" });
   assert.equal(s.quest.plan.rewards!.find((x) => x.kind === "proposed")?.skillId, "run-xyne-spaces");
@@ -123,14 +123,14 @@ test("a start's improvement is a draft until it ends verified ready; then it lev
   assert.deepEqual(s.quest.plan.rewards!.map((r) => [r.kind, r.skillId, r.level]), [["acquired", "run-xyne-spaces", 1], ["leveled", "run-xyne-spaces", 2]]);
   const v2 = readFileSync(file, "utf8");
   assert.match(v2, /version: 2[\s\S]*PC_DISABLE_TUI[\s\S]*## Changelog\n\n- v2: process-compose needs PC_DISABLE_TUI=true, learned on run of \d{1,2} \w{3}/);
-  assert.deepEqual(readFileSync(join(root, ".shrike/skills/versions/run-xyne-spaces.v1.md")), v1);
+  assert.deepEqual(readFileSync(join(root, ".traceon/skills/versions/run-xyne-spaces.v1.md")), v1);
 });
 
 test("a start that never comes up learns nothing: the skill stays byte-identical and the draft waits", async () => {
   const { s, root, outcomes } = session();
   s.appUp = true;
   await s.saveRunSkill({ body: BODY() });
-  const file = join(root, ".shrike/skills/run-xyne-spaces.md");
+  const file = join(root, ".traceon/skills/run-xyne-spaces.md");
   const v1 = readFileSync(file);
   await s.saveRunSkill({ body: BODY("\n- wait for MySQL login before seeding"), learned: "wait for MySQL login before seeding" });
   s.appUp = false; // the app went down before the end

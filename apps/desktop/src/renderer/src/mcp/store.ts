@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { McpAddRequest, McpHubState, ShrikeEvents, Skill } from "@shrike/schema";
+import type { McpAddRequest, McpHubState, TraceonEvents, Skill } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useDock } from "../dock/store.ts";
 
 // MCP: the tools hub in the renderer. Main pushes "mcp:update" (health checks land there) and "mcp:unlocked" (MCP8).
 
-type Unlocked = ShrikeEvents["mcp:unlocked"];
+type Unlocked = TraceonEvents["mcp:unlocked"];
 export interface Wanted {
   skill: Skill;
   missing: string[];

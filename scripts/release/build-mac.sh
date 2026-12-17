@@ -13,7 +13,7 @@ rm -rf "$stage" "$out/dist"
 mkdir -p "$stage/extra/packages/node-agent" "$stage/extra/packages/browser-agent/dist" "$stage/extra/prompts" "$stage/extra/fixtures" "$stage/extra/apps/desktop/native/voice/build"
 
 # 1. The app: renderer, main, preload (bundled), plus the drivers electron-vite leaves external.
-(cd "$repo" && pnpm --filter @shrike/browser-agent build)
+(cd "$repo" && pnpm --filter @traceon/browser-agent build)
 (cd "$desktop" && pnpm exec electron-vite build --outDir "$stage/out")
 cp -R "$desktop/resources" "$stage/resources"
 cp "$repo/docs/licenses/tracing-foundation.txt" "$stage/extra/tracing-foundation-license.txt"
@@ -43,9 +43,9 @@ cp -R "$repo/packages/node-agent/src" "$repo/packages/node-agent/package.json" "
 mkdir -p "$stage/extra/packages/python-agent"
 rsync -a --exclude __pycache__ "$repo/packages/python-agent/src" "$stage/extra/packages/python-agent/"
 # A file named __pycache__ where Python would make that folder: it never writes bytecode into the signed bundle.
-touch "$stage/extra/packages/python-agent/src/__pycache__" "$stage/extra/packages/python-agent/src/shrike_agent/__pycache__"
+touch "$stage/extra/packages/python-agent/src/__pycache__" "$stage/extra/packages/python-agent/src/traceon_agent/__pycache__"
 cp -R "$repo/prompts/agent" "$repo/prompts/skills" "$repo/prompts/connect" "$stage/extra/prompts/"
-rsync -a --exclude node_modules --exclude .data --exclude .shrike/issues --exclude '.shrike/skills' --exclude '.shrike/flows' --exclude '.shrike/worktrees' "$repo/fixtures/todo-app" "$stage/extra/fixtures/"
+rsync -a --exclude node_modules --exclude .data --exclude .traceon/issues --exclude '.traceon/skills' --exclude '.traceon/flows' --exclude '.traceon/worktrees' "$repo/fixtures/todo-app" "$stage/extra/fixtures/"
 (cd "$stage/extra/fixtures/todo-app" && npm install --no-package-lock --no-audit --no-fund --loglevel=error)
 
 # 3. TraceonVoice.app: built here, then signed with the Developer ID, hardened runtime and the microphone entitlement.
@@ -65,8 +65,8 @@ electron=$(node -p "require('$desktop/node_modules/electron/package.json').versi
   -c.electronVersion="$electron" -c.electronDist="$desktop/node_modules/electron/dist" -c.directories.output="$out/dist" --publish never)
 
 dmg=$(ls "$out"/dist/*.dmg)
-if [ "${SHRIKE_SKIP_NOTARY:-}" != 1 ]; then
-  xcrun notarytool submit "$dmg" --keychain-profile shrike --wait
+if [ "${TRACEON_SKIP_NOTARY:-}" != 1 ]; then
+  xcrun notarytool submit "$dmg" --keychain-profile traceon --wait
   xcrun stapler staple "$dmg"
 fi
 echo "built $dmg"

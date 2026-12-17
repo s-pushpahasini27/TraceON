@@ -1,19 +1,19 @@
 // W1–W5 in the built app on a throwaway git copy of shop-app (its ports moved to a random free block):
 // two worktrees run side by side on offset ports, tabs switch trips, a proposed fix is tried in a sandbox and brought
-// over. With SHRIKE_E2E_AGENT=1 a real two-way fix race runs with Claude Code.
+// over. With TRACEON_E2E_AGENT=1 a real two-way fix race runs with Claude Code.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ActionView, ProjectInfo, Race, RunStatus, Worktree } from "@shrike/schema";
+import type { ActionView, ProjectInfo, Race, RunStatus, Worktree } from "@traceon/schema";
 import { fixtureCopy, gitIn, launch, listening, mcpClient, shot, sleep, waitFor } from "./helpers.ts";
 
 const BUG = "chargeCard({ amount: cart.total, currency";
 const FIX = "chargeCard({ amount: Math.round(cart.total * 100), currency";
 const PAY = 'Clicked "Pay now"';
 
-const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.shrike as any)[f](...a), [fn, args] as const) as Promise<T>;
+const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.traceon as any)[f](...a), [fn, args] as const) as Promise<T>;
 const trees = (win: Page) => call<Worktree[]>(win, "listWorktrees");
 const acts = (win: Page) => call<ActionView[]>(win, "getActions");
 const firstError = (v: ActionView): string => JSON.stringify(JSON.stringify(v.tree).match(/"status":(4|5)\d\d[^}]{0,200}/)?.[0] ?? "");
@@ -33,7 +33,7 @@ test("worktrees: two side by side on offset ports, tabs switch trips, sandbox fi
   const proj = fixtureCopy("shop-app", { ports: { 5180: web!, 4100: api!, 4101: auth!, 4199: pay! }, git: true });
   const head = gitIn(proj, "rev-parse", "HEAD");
   const ports = (o: number) => [web!, api!, auth!, pay!].map((p) => p + o);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await win.getByRole("button", { name: "Open a folder" }).click();
@@ -54,7 +54,7 @@ test("worktrees: two side by side on offset ports, tabs switch trips, sandbox fi
     await dlg.getByText("Advanced").click();
     await dlg.getByText("Run the app with its run skill").click();
     await dlg.getByRole("button", { name: /Create workspace/ }).click();
-    await waitFor("switched to try-a", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.shrike/worktrees/try-a"), 30_000);
+    await waitFor("switched to try-a", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.traceon/worktrees/try-a"), 30_000);
     await win.getByRole("banner").getByRole("button", { name: "Run", exact: true }).click();
     const both = await waitFor("both running", async () => {
       const l = await trees(win);
@@ -119,7 +119,7 @@ test("worktrees: two side by side on offset ports, tabs switch trips, sandbox fi
     await waitFor("sandbox worktree gone", async () => (await trees(win)).length === 1, 60_000);
 
     // W3: a real race with Claude Code, two approaches on the broken trip.
-    if (process.env.SHRIKE_E2E_AGENT === "1") {
+    if (process.env.TRACEON_E2E_AGENT === "1") {
       gitIn(proj, "checkout", "--", "services/api/index.ts"); // the bug back
       await sleep(2500);
       await waitFor("Pay now clicked on main's page", async () => {
@@ -127,7 +127,7 @@ test("worktrees: two side by side on offset ports, tabs switch trips, sandbox fi
         return page && (await page.getByRole("button", { name: "Pay now" }).click({ timeout: 3000 }).then(() => true));
       }, 30_000);
       const broken = await waitFor("a fresh broken Pay now", async () => (await acts(win)).filter((a) => a.label === PAY && a.complete && a.status === "error").at(-1), 20_000);
-      await win.evaluate(() => window.shrike.on("race:update", (r) => ((window as any).__race = r)));
+      await win.evaluate(() => window.traceon.on("race:update", (r) => ((window as any).__race = r)));
       const raced = call<Race>(win, "startRace", broken.id, 2);
       await ask.click({ timeout: 20_000 });
       const race = win.getByRole("region", { name: "Fix race" });
@@ -160,6 +160,6 @@ test("worktrees: two side by side on offset ports, tabs switch trips, sandbox fi
     await cleanup();
   }
   assert.equal(gitIn(proj, "worktree", "list").split("\n").length, 1, "no worktrees left");
-  assert.equal(gitIn(proj, "branch", "--list", "shrike/*"), "", "no worktree branches left");
+  assert.equal(gitIn(proj, "branch", "--list", "traceon/*"), "", "no worktree branches left");
   assert.equal(listening([0, 100, 200, 300, 400].flatMap(ports)), "", "every port free");
 });

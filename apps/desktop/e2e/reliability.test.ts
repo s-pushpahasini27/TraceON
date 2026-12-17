@@ -1,5 +1,5 @@
 // Reliability (docs/09): quit paths, a force-killed TRACEON, a second launch, main-process errors, a renderer crash, a flooding dev command.
-// Run `pnpm build` first (or SHRIKE_E2E_APP). Uses ports 5173/3001.
+// Run `pnpm build` first (or TRACEON_E2E_APP). Uses ports 5173/3001.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -22,12 +22,12 @@ const exited = (app: ElectronApplication) => new Promise<void>((r) => (app.proce
 
 test("a force-killed TRACEON leaves the app running; the next launch ends it", { timeout: 300_000 }, async () => {
   assert.equal(listening([5173, 3001]), "", "todo ports must be free");
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   const first = await launch({}, userData);
   let pids: number[] = [];
   try {
     await openSampleAndRun(first.app, first.win);
-    pids = ((await first.win.evaluate(() => window.shrike.getRunStatus())).processes ?? []).map((p) => p.pid!).filter(Boolean);
+    pids = ((await first.win.evaluate(() => window.traceon.getRunStatus())).processes ?? []).map((p) => p.pid!).filter(Boolean);
     assert.ok(pids.length, "the run has processes");
     process.kill(first.app.process().pid!, "SIGKILL");
     await exited(first.app);
@@ -51,7 +51,7 @@ test("closing the window stops the app and every process under it", { timeout: 3
   let pids: number[] = [];
   try {
     await openSampleAndRun(app, win);
-    pids = ((await win.evaluate(() => window.shrike.getRunStatus())).processes ?? []).map((p) => p.pid!).filter(Boolean);
+    pids = ((await win.evaluate(() => window.traceon.getRunStatus())).processes ?? []).map((p) => p.pid!).filter(Boolean);
     const gone = exited(app);
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow())!.close());
     await gone;
@@ -67,7 +67,7 @@ test("a second TRACEON on the same data hands over to the first one", { timeout:
   try {
     const t = Date.now();
     // It quits before it opens a window, so Playwright's launch gives up on it.
-    const second = await _electron.launch({ executablePath: electronPath as unknown as string, args: [".", `--user-data-dir=${userData}`], cwd: process.env.SHRIKE_E2E_APP ?? join(import.meta.dirname, ".."), env: process.env as Record<string, string> }).catch(() => undefined);
+    const second = await _electron.launch({ executablePath: electronPath as unknown as string, args: [".", `--user-data-dir=${userData}`], cwd: process.env.TRACEON_E2E_APP ?? join(import.meta.dirname, ".."), env: process.env as Record<string, string> }).catch(() => undefined);
     if (second) await Promise.race([exited(second), sleep(15_000).then(() => assert.fail("the second launch kept running"))]);
     assert.ok(Date.now() - t < 15_000);
     assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1, "the first one still has its window");
@@ -78,10 +78,10 @@ test("a second TRACEON on the same data hands over to the first one", { timeout:
 
 test("an error thrown in main is logged and TRACEON keeps running, with no error dialog", { timeout: 60_000 }, async () => {
   // Playwright's own session trips over a main-process exception, so this launch is plain: a --require'd file throws once main is up.
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   const probe = join(userData, "probe.cjs");
   writeFileSync(probe, `if (process.type === "browser") setTimeout(() => { Promise.reject(new Error("probe rejection")); throw new Error("probe uncaught"); }, 2000);`);
-  const child = spawn(electronPath as unknown as string, [".", `--user-data-dir=${userData}`], { cwd: process.env.SHRIKE_E2E_APP ?? join(import.meta.dirname, ".."), env: { ...process.env, SHRIKE_HEADLESS: "1", NODE_OPTIONS: `--require ${probe}` }, stdio: "ignore" });
+  const child = spawn(electronPath as unknown as string, [".", `--user-data-dir=${userData}`], { cwd: process.env.TRACEON_E2E_APP ?? join(import.meta.dirname, ".."), env: { ...process.env, TRACEON_HEADLESS: "1", NODE_OPTIONS: `--require ${probe}` }, stdio: "ignore" });
   try {
     const log = join(userData, "logs", "main.log");
     const text = () => (existsSync(log) ? readFileSync(log, "utf8") : "");
@@ -97,7 +97,7 @@ test("an error thrown in main is logged and TRACEON keeps running, with no error
 
 test("a crashed window loads again", { timeout: 60_000 }, async () => {
   // Playwright loses its page when the renderer dies, so a --require'd file crashes the window after its first load and records each load.
-  const userData = mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
+  const userData = mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
   const probe = join(userData, "probe.cjs");
   const loads = join(userData, "loads.txt");
   const png = join(SHOTS, "reliability-after-renderer-crash.png");
@@ -114,7 +114,7 @@ test("a crashed window loads again", { timeout: 60_000 }, async () => {
       });
     }));`, // electron is requirable only once main has started
   );
-  const child = spawn(electronPath as unknown as string, [".", `--user-data-dir=${userData}`], { cwd: process.env.SHRIKE_E2E_APP ?? join(import.meta.dirname, ".."), env: { ...process.env, SHRIKE_HEADLESS: "1", NODE_OPTIONS: `--require ${probe}` }, stdio: "ignore" });
+  const child = spawn(electronPath as unknown as string, [".", `--user-data-dir=${userData}`], { cwd: process.env.TRACEON_E2E_APP ?? join(import.meta.dirname, ".."), env: { ...process.env, TRACEON_HEADLESS: "1", NODE_OPTIONS: `--require ${probe}` }, stdio: "ignore" });
   try {
     await waitFor("the window to load a second time", () => existsSync(loads) && readFileSync(loads, "utf8").includes("load 2"), 20_000);
     assert.match(readFileSync(join(userData, "logs", "main.log"), "utf8"), /window crashed/);
@@ -127,20 +127,20 @@ test("a crashed window loads again", { timeout: 60_000 }, async () => {
 });
 
 test("a dev command that floods its output keeps the window responsive", { timeout: 120_000 }, async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-e2e-flood-"));
-  mkdirSync(join(root, ".shrike"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-e2e-flood-"));
+  mkdirSync(join(root, ".traceon"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ name: "flood", scripts: { dev: "yes 'a long line of output a flooding dev command prints over and over'" } }));
-  writeFileSync(join(root, ".shrike", "config.json"), JSON.stringify({ processes: [{ name: "app", command: "yes 'a long line of output a flooding dev command prints over and over'" }] }));
+  writeFileSync(join(root, ".traceon", "config.json"), JSON.stringify({ processes: [{ name: "app", command: "yes 'a long line of output a flooding dev command prints over and over'" }] }));
   const { app, win, cleanup } = await launch();
   try {
-    await win.evaluate((r) => window.shrike.openProject(r), root);
-    await win.evaluate(() => window.shrike.run());
-    await waitFor("the flood to run", async () => (await win.evaluate(() => window.shrike.getRunStatus())).state === "running", 15_000);
+    await win.evaluate((r) => window.traceon.openProject(r), root);
+    await win.evaluate(() => window.traceon.run());
+    await waitFor("the flood to run", async () => (await win.evaluate(() => window.traceon.getRunStatus())).state === "running", 15_000);
     // While it floods: how late the renderer's timers fire, how many output messages arrive, and how long a round trip to main takes.
     const { lag, chunks, skipped } = await win.evaluate(() => new Promise<{ lag: number; chunks: number; skipped: boolean }>((done) => {
       let chunks = 0;
       let skipped = false;
-      const off = window.shrike.on("run:output", (c) => ((chunks += 1), (skipped ||= String(c).includes("[traceon] Skipped"))));
+      const off = window.traceon.on("run:output", (c) => ((chunks += 1), (skipped ||= String(c).includes("[traceon] Skipped"))));
       let max = 0;
       let last = performance.now();
       const t0 = last;
@@ -152,7 +152,7 @@ test("a dev command that floods its output keeps the window responsive", { timeo
       }, 50);
     }));
     const t = Date.now();
-    await win.evaluate(() => window.shrike.getRunStatus());
+    await win.evaluate(() => window.traceon.getRunStatus());
     const ipc = Date.now() - t;
     console.log(`flood: renderer timer lag ${Math.round(lag)} ms, ${chunks} output messages in 3 s, ipc round trip ${ipc} ms`);
     await shot(app, "flood", "reliability");
@@ -160,7 +160,7 @@ test("a dev command that floods its output keeps the window responsive", { timeo
     assert.ok(ipc < 500, `a round trip to main took ${ipc} ms`);
     assert.ok(chunks <= 80, `${chunks} output messages in 3 s`);
     assert.ok(skipped, "the terminal says output was skipped");
-    await win.evaluate(() => window.shrike.stop());
+    await win.evaluate(() => window.traceon.stop());
   } finally {
     await cleanup();
     rmSync(root, { recursive: true, force: true });

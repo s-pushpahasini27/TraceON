@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { ProjectInfo, ShrikeHost, StartPlan, StartStep } from "@shrike/schema";
-import { startMcpServer } from "@shrike/mcp-server";
+import type { ProjectInfo, TraceonHost, StartPlan, StartStep } from "@traceon/schema";
+import { startMcpServer } from "@traceon/mcp-server";
 import { Runner } from "../runner.ts";
 import { listDrafts, settle, type SkillDirs } from "../skills.ts";
 import { runStartBrain, NUDGE } from "./brain.ts";
@@ -31,7 +31,7 @@ async function groupGone(pid: number): Promise<boolean> {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../../../../..");
-const tmp = mkdtempSync(join(tmpdir(), "shrike-start-"));
+const tmp = mkdtempSync(join(tmpdir(), "traceon-start-"));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 function snapshot(dir: string): string {
@@ -50,13 +50,13 @@ function dirsFor(root: string, name: string): SkillDirs & { project: string } {
 test("R1: recipes in order: TRACEON run skill, personal, the project's .claude run skill, ~/.claude by name, README; lessons from the seed", async () => {
   const root = join(tmp, "xyne-spaces");
   const home = join(tmp, "home-r1");
-  mkdirSync(join(root, ".shrike/skills"), { recursive: true });
+  mkdirSync(join(root, ".traceon/skills"), { recursive: true });
   mkdirSync(join(root, ".claude/skills/run-xyne-spaces"), { recursive: true });
   mkdirSync(join(root, ".claude/skills/xyne-pr-review"), { recursive: true });
   mkdirSync(join(home, "claude/navigate-xyne-spaces"), { recursive: true });
   mkdirSync(join(home, "claude/run-other-thing"), { recursive: true });
   mkdirSync(join(home, "personal"), { recursive: true });
-  writeFileSync(join(root, ".shrike/skills/run-xyne-spaces.md"), "---\nname: Run xyne-spaces\nwhen: Start it\nkind: run\nversion: 2\n---\n\n## Run\n\n1. `just services`\n");
+  writeFileSync(join(root, ".traceon/skills/run-xyne-spaces.md"), "---\nname: Run xyne-spaces\nwhen: Start it\nkind: run\nversion: 2\n---\n\n## Run\n\n1. `just services`\n");
   writeFileSync(join(root, ".claude/skills/run-xyne-spaces/SKILL.md"), "---\nname: run-xyne-spaces\ndescription: Build, run, and drive the Xyne Spaces local dev environment. Use when asked to start Xyne Spaces.\n---\n\nNix infra via `PC_DISABLE_TUI=true just services`.\n");
   writeFileSync(join(root, ".claude/skills/run-xyne-spaces/smoke.mjs"), "console.log('ok')\n");
   writeFileSync(join(root, ".claude/skills/xyne-pr-review/SKILL.md"), "---\nname: xyne-pr-review\ndescription: Review a PR before the reviewer.\n---\n\nChecks.\n");
@@ -65,8 +65,8 @@ test("R1: recipes in order: TRACEON run skill, personal, the project's .claude r
   writeFileSync(join(root, "README.md"), "# Xyne\n\nIntro.\n\n## Getting started\n\n```bash\npnpm install\n```\n\n### Run it\n\n`pnpm dev`\n\n## License\n\nMIT\n");
   const before = snapshot(join(root, ".claude"));
   const { recipes, lessons } = await discoverRecipes({ root, name: "xyne-spaces", personal: join(home, "personal"), claude: join(home, "claude"), builtin: join(repo, "prompts/skills") });
-  assert.deepEqual(recipes.map((r) => r.id), ["shrike:run-xyne-spaces", "project:run-xyne-spaces", "readme:README.md"]);
-  assert.deepEqual(recipes.map((r) => r.source), ["shrike-skill", "project-skill", "readme"]);
+  assert.deepEqual(recipes.map((r) => r.id), ["traceon:run-xyne-spaces", "project:run-xyne-spaces", "readme:README.md"]);
+  assert.deepEqual(recipes.map((r) => r.source), ["traceon-skill", "project-skill", "readme"]);
   assert.equal(recipes[0]!.skillId, "run-xyne-spaces");
   assert.deepEqual(recipes[1]!.files?.map((f) => f.split("/").pop()), ["smoke.mjs"]);
   assert.match(recipes[2]!.body, /Getting started[\s\S]*pnpm install[\s\S]*pnpm dev/);
@@ -75,7 +75,7 @@ test("R1: recipes in order: TRACEON run skill, personal, the project's .claude r
   assert.equal(snapshot(join(root, ".claude")), before, "discovery never writes to the project's .claude");
 
   // Without TRACEON's own skill, the project's .claude run skill leads; a ~/.claude skill naming the project but not about starting stays out.
-  rmSync(join(root, ".shrike"), { recursive: true });
+  rmSync(join(root, ".traceon"), { recursive: true });
   const again = await discoverRecipes({ root, name: "@xyne/root", personal: join(home, "personal"), claude: join(home, "claude"), builtin: join(repo, "prompts/skills") });
   assert.equal(again.recipes[0]!.id, "project:run-xyne-spaces");
   assert.ok(!again.recipes.some((r) => r.id === "claude:navigate-xyne-spaces" || r.id === "claude:run-other-thing"));
@@ -148,16 +148,16 @@ test("save_run_skill writes v1 in TRACEON's format, then counts a same save as u
   const first = await saveRunSkill(d, { projectName: "@acme/save-app", body, from: join(root, ".claude/skills/run-save-app/SKILL.md") });
   assert.equal(first.reward.kind, "acquired");
   assert.equal(first.reward.skillId, "run-save-app");
-  const text = readFileSync(join(root, ".shrike/skills/run-save-app.md"), "utf8");
+  const text = readFileSync(join(root, ".traceon/skills/run-save-app.md"), "utf8");
   assert.match(text, /^---\nname: Run save-app\nwhen: .+\nkind: run\nversion: 1\nimproved: \d+\nfrom-recipe: .+SKILL\.md\n---\n\n## Prerequisites/);
   const same = await saveRunSkill(d, { projectName: "@acme/save-app", body });
   assert.equal(same.reward.kind, "used");
   const changed = await saveRunSkill(d, { projectName: "@acme/save-app", body: `${body}\n- Port 5173 is often taken.`, learned: "port 5173 is often taken" });
   assert.equal(changed.reward.kind, "proposed");
   assert.equal(changed.reward.level, 2);
-  assert.equal(readFileSync(join(root, ".shrike/skills/run-save-app.md"), "utf8"), text, "a draft changes nothing until its outcome is verified");
+  assert.equal(readFileSync(join(root, ".traceon/skills/run-save-app.md"), "utf8"), text, "a draft changes nothing until its outcome is verified");
   await settle(d, { expect: "run", ok: true, skillIds: ["run-save-app"] });
-  assert.match(readFileSync(join(root, ".shrike/skills/run-save-app.md"), "utf8"), /version: 2[\s\S]*often taken/);
+  assert.match(readFileSync(join(root, ".traceon/skills/run-save-app.md"), "utf8"), /version: 2[\s\S]*often taken/);
   const again = await saveRunSkill(d, { projectName: "@acme/save-app", body: `${body}\n- Port 5173 is often taken.` });
   assert.equal(again.reward.kind, "used", "its own changelog doesn't make the same recipe look new");
   assert.equal(snapshot(join(root, ".claude")), before, "the project's .claude is never written");
@@ -203,7 +203,7 @@ async function runStart(scenario: string, f: Awaited<ReturnType<typeof fixture>>
   copyFileSync(join(here, "fake-brain.mjs"), bin);
   chmodSync(bin, 0o755);
   const log = join(tmp, `calls-${scenario}.jsonl`);
-  Object.assign(process.env, { SHRIKE_CLAUDE_BIN: bin, FAKE_START: scenario, FAKE_PORT: String(f.port), FAKE_LOG: log });
+  Object.assign(process.env, { TRACEON_CLAUDE_BIN: bin, FAKE_START: scenario, FAKE_PORT: String(f.port), FAKE_LOG: log });
   const plans: StartPlan[] = [];
   const { recipes, lessons } = await discoverRecipes({ root: f.root, name: f.project.name, personal: d.personal, claude: d.claude, builtin: d.builtin });
   const register = join(tmp, "register.mjs");
@@ -221,7 +221,7 @@ async function runStart(scenario: string, f: Awaited<ReturnType<typeof fixture>>
     always: new Set(),
     pageCheck: async () => ({ title: "Fixture", text: "hello" }),
   });
-  const mcp = await startMcpServer({ projectRoot: () => f.root } as unknown as ShrikeHost, { start: session });
+  const mcp = await startMcpServer({ projectRoot: () => f.root } as unknown as TraceonHost, { start: session });
   const ended = new Promise<void>((r) => {
     const t = setInterval(() => session.quest.done && (clearInterval(t), r()), 50);
   });
@@ -251,7 +251,7 @@ test("a whole start: plan, refused push, a failed service fixed, ready, Skill Ac
     assert.equal(plan.steps.find((s) => s.id === "web")!.fix, "Started server.mjs, the file that exists");
     assert.deepEqual(plan.rewards?.map((r) => [r.kind, r.skillId]), [["acquired", "run-fixture-app"], ["proposed", "starting-apps"]]);
     assert.equal(plan.skillId, "run-fixture-app");
-    assert.match(readFileSync(join(f.root, ".shrike/skills/run-fixture-app.md"), "utf8"), /kind: run[\s\S]*node server\.mjs/);
+    assert.match(readFileSync(join(f.root, ".traceon/skills/run-fixture-app.md"), "utf8"), /kind: run[\s\S]*node server\.mjs/);
     assert.deepEqual((await listDrafts(d)).filter((x) => x.status === "pending").map((x) => [x.skillId, x.expect]), [["starting-apps", "run"]]);
     assert.equal(runner.status.state, "running");
     assert.equal(runner.status.url, `http://127.0.0.1:${f.port}/`);
@@ -265,7 +265,7 @@ test("a whole start: plan, refused push, a failed service fixed, ready, Skill Ac
     assert.ok(await groupGone(web.pid!), "stop kills the service's whole process group");
     const again = await runStart("again", f, d, runner);
     assert.equal(again.session.quest.plan.state, "ready");
-    assert.equal(again.session.quest.plan.recipes![0]!.id, "shrike:run-fixture-app");
+    assert.equal(again.session.quest.plan.recipes![0]!.id, "traceon:run-fixture-app");
     assert.match(again.calls[0]!.system, /Your playbook[\s\S]*Run fixture-app[\s\S]*node server\.mjs/);
     assert.deepEqual(again.session.quest.plan.rewards?.map((r) => r.kind), ["used"]);
     await runner.stop();
@@ -296,7 +296,7 @@ test("no skill at the end: nudged once in the same session; a start that can't g
     const failed = await runStart("fail", bad, dirsFor(bad.root, "bad"), runner);
     assert.equal(failed.session.quest.plan.state, "failed");
     assert.match(failed.session.quest.plan.error ?? "", /missing\.mjs|Cannot find|code 1/);
-    assert.ok(!existsSync(join(bad.root, ".shrike/skills/run-fixture-app.md")), "no run skill from a start that didn't work");
+    assert.ok(!existsSync(join(bad.root, ".traceon/skills/run-fixture-app.md")), "no run skill from a start that didn't work");
     assert.equal(failed.calls.length, 2, "a failed start is nudged once to end with a lesson");
     assert.ok(failed.session.lessoned);
     assert.equal(runner.status.state, "error");

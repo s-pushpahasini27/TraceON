@@ -1,4 +1,4 @@
-import type { VoiceChip } from "@shrike/schema";
+import type { VoiceChip } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { sentence } from "../hud/logic.ts";
 import { useAgent } from "../stores/agent.ts";

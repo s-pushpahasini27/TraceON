@@ -1,6 +1,6 @@
 ---
 name: CI lessons (recipe)
-purpose: How Claude writes and rewrites a project's .shrike/skills/ci-lessons.md. Not on the skill shelf itself (no "when"); the project's own file is the skill that evolves.
+purpose: How Claude writes and rewrites a project's .traceon/skills/ci-lessons.md. Not on the skill shelf itself (no "when"); the project's own file is the skill that evolves.
 ---
 
 # Writing a project's CI lessons

@@ -87,7 +87,7 @@ const routes = {
     const { MongoClient } = await import("mongodb");
     const c = new MongoClient(env.MONGO_URL);
     try {
-      const users = c.db("shrike").collection("users");
+      const users = c.db("traceon").collection("users");
       await users.deleteMany({});
       await users.insertOne({ email: "ada@example.com", password: "hunter2" });
       await users.updateOne({ email: "ada@example.com" }, { $set: { name: "Ada" } });
@@ -99,7 +99,7 @@ const routes = {
   },
   async "/mongoose"() {
     const mongoose = require("mongoose");
-    const conn = await mongoose.createConnection(env.MONGO_URL.replace(/\/[^/?]*(\?|$)/, "/shrike$1")).asPromise();
+    const conn = await mongoose.createConnection(env.MONGO_URL.replace(/\/[^/?]*(\?|$)/, "/traceon$1")).asPromise();
     try {
       const Token = conn.model("Token", new mongoose.Schema({ token: String, user: String }));
       await Token.deleteMany({});
@@ -117,7 +117,7 @@ const routes = {
     for (const [name, useUnifiedTopology] of [["unified", true], ["legacy", false]]) {
       const c = await MongoClient.connect(env.MONGO_URL, { useUnifiedTopology, useNewUrlParser: true });
       try {
-        const col = c.db("shrike").collection(name);
+        const col = c.db("traceon").collection(name);
         await col.deleteMany({});
         await col.insertOne({ n: 1 });
         out[name] = strip(await col.find({ n: 1 }).toArray());

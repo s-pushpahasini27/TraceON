@@ -12,7 +12,7 @@ test("reads the newest trip from list_trips", () => {
   assert.equal(resultText({ content: [{ type: "text", text: "a" }, { type: "image" }, { type: "text", text: "b" }] }), "a\nb");
 });
 
-test("band and /shrike say the same thing; nothing is drawn while TRACEON is away", () => {
+test("band and /traceon say the same thing; nothing is drawn while TRACEON is away", () => {
   const view = { up: true, trip: broke };
   assert.deepEqual(bandParts(view), [{ text: "TRACEON", dimColor: true }, { text: '  Clicked "Add Todo"  ' }, { text: "broke", color: "error" }, { text: " at server/todos.ts:18", dimColor: true }]);
   assert.equal(summaryText(view), 'Latest trip: Clicked "Add Todo" broke at server/todos.ts:18 (12ms).');
@@ -36,5 +36,5 @@ test("the opt-in guard only turns back edits to project files while TRACEON is c
 test("the plugin's skill is prompts/connect/SKILL.md apart from its name", async () => {
   const source = await readFile(new URL("../../../prompts/connect/SKILL.md", import.meta.url), "utf8");
   const copy = await readFile(new URL("../skills/debug/SKILL.md", import.meta.url), "utf8");
-  assert.equal(copy, source.replace(/^name: shrike$/m, "name: debug"), "copy prompts/connect/SKILL.md over skills/debug/SKILL.md and keep name: debug");
+  assert.equal(copy, source.replace(/^name: traceon$/m, "name: debug"), "copy prompts/connect/SKILL.md over skills/debug/SKILL.md and keep name: debug");
 });

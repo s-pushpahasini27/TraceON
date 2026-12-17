@@ -9,12 +9,12 @@ import { listRecipes, recipeFiles, resetRecipe, resolveRecipe, saveRecipe } from
 import type { SkillDirs } from "./skills.ts";
 
 function fixture(): SkillDirs {
-  const base = mkdtempSync(join(tmpdir(), "shrike-recipes-"));
-  const d: SkillDirs = { builtin: join(base, "builtin"), project: join(base, "proj"), personal: join(base, "home/.shrike/skills"), claude: join(base, "claude"), state: join(base, "state") };
-  for (const p of [d.builtin, join(d.project!, ".shrike/skills"), d.personal, d.state]) mkdirSync(p, { recursive: true });
+  const base = mkdtempSync(join(tmpdir(), "traceon-recipes-"));
+  const d: SkillDirs = { builtin: join(base, "builtin"), project: join(base, "proj"), personal: join(base, "home/.traceon/skills"), claude: join(base, "claude"), state: join(base, "state") };
+  for (const p of [d.builtin, join(d.project!, ".traceon/skills"), d.personal, d.state]) mkdirSync(p, { recursive: true });
   writeFileSync(join(d.builtin, "review-pr.md"), "---\nname: Review a pull request\nwhen: Review it\n---\n\n1. Read the diff.\n");
   writeFileSync(join(d.builtin, "starting-apps.md"), "---\nname: Starting apps\nwhen: Run\n---\n\nGeneric lessons.\n");
-  writeFileSync(join(d.project!, ".shrike/skills/run-todo.md"), "---\nname: Run todo\nwhen: Start todo\nkind: run\n---\n\n1. pnpm dev\n");
+  writeFileSync(join(d.project!, ".traceon/skills/run-todo.md"), "---\nname: Run todo\nwhen: Start todo\nkind: run\n---\n\n1. pnpm dev\n");
   return d;
 }
 
@@ -40,7 +40,7 @@ test("project overrides personal overrides built-in; reset goes back to built-in
   assert.equal(r.template, r.defaultTemplate);
 
   await saveRecipe(d, "review-pr", { template: "Mine: {basePrompt}", agent: "builtin", args: "--model opus" }, "personal");
-  assert.ok(f.personal.endsWith(join("home", ".shrike", "recipes.json")));
+  assert.ok(f.personal.endsWith(join("home", ".traceon", "recipes.json")));
   r = (await listRecipes(d)).find((x) => x.id === "review-pr")!;
   assert.deepEqual([r.from, r.template, r.agent, r.args], ["personal", "Mine: {basePrompt}", "builtin", "--model opus"]);
 

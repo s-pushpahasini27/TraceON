@@ -7,11 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import type { AgentRunInfo, ChainsState } from "@shrike/schema";
+import type { AgentRunInfo, ChainsState } from "@traceon/schema";
 import { fakeClaude, fixtureCopy, launch, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
-const runs = (win: Page) => win.evaluate(() => window.shrike.listRuns()) as Promise<AgentRunInfo[]>;
-const chains = (win: Page) => win.evaluate(() => window.shrike.getChains()) as Promise<ChainsState>;
+const runs = (win: Page) => win.evaluate(() => window.traceon.listRuns()) as Promise<AgentRunInfo[]>;
+const chains = (win: Page) => win.evaluate(() => window.traceon.getChains()) as Promise<ChainsState>;
 const P = "p-chains";
 
 async function askPill(win: Page): Promise<ReturnType<Page["getByRole"]>> {
@@ -21,14 +21,14 @@ async function askPill(win: Page): Promise<ReturnType<Page["getByRole"]>> {
   await ask.waitFor();
   const brain = ask.getByRole("combobox", { name: "Which agent to use" });
   if (await brain.count()) await brain.selectOption("claude-code");
-  await waitFor("an agent to ask", async () => (await win.evaluate(() => window.shrike.detectBrains())).some((b) => b.available), 10_000);
+  await waitFor("an agent to ask", async () => (await win.evaluate(() => window.traceon.detectBrains())).some((b) => b.available), 10_000);
   return ask;
 }
 
 test("chains: up next fires in order, critique branches, round limit, failure branch, schedule", { timeout: 600_000 }, async () => {
   const proj = fixtureCopy("todo-app");
   const cc = fakeClaude(350);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env, FAKE_CRITIQUE_SCORES: "5,9,5,5", FAKE_CLAUDE_FAIL: "^Deploy it" });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env, FAKE_CRITIQUE_SCORES: "5,9,5,5", FAKE_CLAUDE_FAIL: "^Deploy it" });
   const panel = win.getByRole("region", { name: "Prompt chain" });
   const upNext = win.getByRole("region", { name: "Up next" });
   try {
@@ -103,7 +103,7 @@ test("chains: up next fires in order, critique branches, round limit, failure br
     assert.deepEqual(c1.steps.map((s) => [s.node, s.score, s.took]), [["prompt", 5, "below"], ["below", 9, "stop"]]);
     const critiques = cc.calls().filter((c) => c.kind === "critique").slice(critiquesBefore);
     assert.equal(critiques.length, 2, "one critique per round");
-    assert.match(critiques[0]!.disallowed ?? "", /mcp__shrike__propose_patch/, "the critic only reads");
+    assert.match(critiques[0]!.disallowed ?? "", /mcp__traceon__propose_patch/, "the critic only reads");
     assert.match(critiques[0]!.goal, /^Score this run from 0 to 10/);
     const polish = cc.calls().find((c) => c.kind === "resume" && /scored the last attempt 5 \/ 10/.test(c.goal));
     assert.ok(polish, "the polish prompt carries the critique");
@@ -152,11 +152,11 @@ test("chains: up next fires in order, critique branches, round limit, failure br
     await panel.getByRole("button", { name: "Edit" }).click();
     await panel.getByRole("textbox", { name: "Chain name" }).fill("Deploy or explain");
     await panel.getByRole("button", { name: "Save as chain" }).click();
-    await waitFor("the saved chain", async () => (await win.evaluate(() => window.shrike.listChains())).some((d) => d.id === "deploy-or-explain"), 10_000);
+    await waitFor("the saved chain", async () => (await win.evaluate(() => window.traceon.listChains())).some((d) => d.id === "deploy-or-explain"), 10_000);
     await panel.getByRole("button", { name: "Close the chain panel" }).click();
 
     // ---- P2: a scheduled prompt fires when its time comes ----
-    await win.evaluate(() => window.shrike.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 7000 }));
+    await win.evaluate(() => window.traceon.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 7000 }));
     await upNext.getByRole("listitem", { name: /Check the logs for warnings/ }).waitFor({ timeout: 5000 });
     await win.locator('aside[aria-label="Agent"]').hover();
     await sleep(300);
@@ -175,9 +175,9 @@ test("chains: up next fires in order, critique branches, round limit, failure br
 test("chains: up next survives a relaunch; a passed time and a run-gated item ask first", { timeout: 300_000 }, async () => {
   const proj = fixtureCopy("todo-app");
   const cc = fakeClaude(200);
-  const data = mkdtempSync(join(tmpdir(), "shrike-e2e-chains-"));
+  const data = mkdtempSync(join(tmpdir(), "traceon-e2e-chains-"));
   const boot = async () => {
-    const l = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env }, data);
+    const l = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env }, data);
     await l.win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(l.win);
     const closeSetup = l.win.getByRole("button", { name: "Close setup" });
@@ -187,9 +187,9 @@ test("chains: up next survives a relaunch; a passed time and a run-gated item as
   let l = await boot();
   try {
     await l.win.evaluate(async () => {
-      await window.shrike.pauseUpNext(true); // nothing fires before the quit
-      await window.shrike.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 3_600_000 });
-      await window.shrike.queuePrompt("Write the release notes", { on: "finished" });
+      await window.traceon.pauseUpNext(true); // nothing fires before the quit
+      await window.traceon.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 3_600_000 });
+      await window.traceon.queuePrompt("Write the release notes", { on: "finished" });
     });
     await waitFor("up next saved", () => readdirSync(join(data, "chains")).some((f) => /Write the release notes/.test(readFileSync(join(data, "chains", f), "utf8"))), 10_000);
     await l.app.close();
@@ -202,7 +202,7 @@ test("chains: up next survives a relaunch; a passed time and a run-gated item as
     const upNext = l.win.getByRole("region", { name: "Up next" });
     await upNext.getByRole("listitem", { name: "Missed: Check the logs for warnings" }).waitFor({ timeout: 20_000 });
     await upNext.getByRole("listitem", { name: "Missed: Write the release notes" }).waitFor();
-    await l.win.evaluate(() => window.shrike.pauseUpNext(false));
+    await l.win.evaluate(() => window.traceon.pauseUpNext(false));
     await sleep(6000); // a timer tick and more
     assert.ok(!cc.calls().some((c) => c.goal === "Check the logs for warnings" || c.goal === "Write the release notes"), "nothing ran by itself after the relaunch");
     await l.win.locator('aside[aria-label="Agent"], [aria-label="Up next"]').first().hover().catch(() => {});

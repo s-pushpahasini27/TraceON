@@ -1,6 +1,6 @@
 # 04 · Data model
 
-All types live in `@shrike/schema` as plain TypeScript types; zod validates them where they cross a process boundary (`apps/desktop/src/main/ipc.ts`, `ingest.ts`, `otlp.ts`). Every collector emits `DebugEvent`; the UI and the agent read nothing else.
+All types live in `@traceon/schema` as plain TypeScript types; zod validates them where they cross a process boundary (`apps/desktop/src/main/ipc.ts`, `ingest.ts`, `otlp.ts`). Every collector emits `DebugEvent`; the UI and the agent read nothing else.
 
 ## Core types
 
@@ -78,7 +78,7 @@ type Session = {
   instrumentation: "full" | "basic";       // basic = OTel-only
 };
 
-type Scenario = {           // a replayable list of user steps; stored in .shrike/scenarios
+type Scenario = {           // a replayable list of user steps; stored in .traceon/scenarios
   id: string;
   name: string;            // "Add a todo"
   startUrl: string;
@@ -146,9 +146,9 @@ type Patch = {
 
 ## SQLite schema (local)
 
-Planned, not built (`@shrike/store`). Today live trips are in memory (`apps/desktop/src/main/store.ts`) and each project's newest 2000 completed trips are kept in `<userData>/sessions/<hash>.ndjson` (`apps/desktop/src/main/sessions.ts`).
+Planned, not built (`@traceon/store`). Today live trips are in memory (`apps/desktop/src/main/store.ts`) and each project's newest 2000 completed trips are kept in `<userData>/sessions/<hash>.ndjson` (`apps/desktop/src/main/sessions.ts`).
 
-The plan: one database per user in the app data dir: `~/Library/Application Support/Shrike/shrike.db` on macOS. Large payloads (bodies, args, rrweb chunks) live in NDJSON blobs; rows hold a `blob_ref`.
+The plan: one database per user in the app data dir: `~/Library/Application Support/Traceon/traceon.db` on macOS. Large payloads (bodies, args, rrweb chunks) live in NDJSON blobs; rows hold a `blob_ref`.
 
 ```sql
 CREATE TABLE projects (
@@ -203,10 +203,10 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
 
 Retention: keep the last 20 sessions per project by default; older ones are deleted with their blobs. Configurable.
 
-## Project folder: `.shrike/` (committed to the user's repo)
+## Project folder: `.traceon/` (committed to the user's repo)
 
 ```
-.shrike/
+.traceon/
 ├── config.json          # dev command, app URL, processes, declared places
 ├── api/                 # API collections (Bruno format)
 ├── flows/               # saved flows the agent and the user can re-run
@@ -232,7 +232,7 @@ Retention: keep the last 20 sessions per project by default; older ones are dele
 }
 ```
 
-## Export format: `.shriketrace`
+## Export format: `.traceontrace`
 
 A zip:
 
@@ -253,5 +253,5 @@ Opening a trace never touches the live repo. Sources come from the snapshot.
 - **Any OpenTelemetry SDK:** OTLP/HTTP traces on `POST /v1/traces`, protobuf (the SDKs' default) or JSON, gzip allowed; the answer is an empty `ExportTraceServiceResponse` in the same encoding. `apps/desktop/src/main/otlp.ts` decodes the subset TRACEON uses (no logs, metrics, links or gRPC), maps spans to `DebugEvent`s (SERVER with an HTTP method to `http_request`, `db.*` to `db_query`, CLIENT or PRODUCER to `external_call`, the rest to `function`; ids as lowercase hex, nanoseconds to ms, `code.*` attributes or a Python traceback to `source`), sends a `hello` per `service.name` (place `service:<name>`) and hands them to the store like any agent's events. A service node-agent or python-agent already records (it said `hello`) is skipped.
 - **Browser agent:** WebSocket messages `{ type: "events", events: DebugEvent[] }` and `{ type: "rrweb", actionId, chunk }`.
 - **HAR import (#66):** a `.har` file (Chrome DevTools → Network → Export HAR, or the thread's Import HAR button) becomes trips without a live run. `apps/desktop/src/main/har.ts` zod-validates the file, refuses files over 50 MB, groups entries into trips by gaps of 1s or more under an "Imported, no clicks" root, and runs Supabase/Firestore entries through the same `data.ts` mapping as live traffic so they land on the database lane. Events enter through the store, so cookies, Authorization and tokens are redacted; entries from a non-localhost host are marked live, which switches on pii redaction (#51) for a HAR from someone else's browser. Invalid or huge files show a plain message, never a crash.
-- Every request carries `x-shrike-token`. Wrong or missing token gets a 401, and the payload is dropped.
+- Every request carries `x-traceon-token`. Wrong or missing token gets a 401, and the payload is dropped.
 - Main validates with zod, redacts, then stores. Invalid payloads are logged and dropped, never crash the ingest.

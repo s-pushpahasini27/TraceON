@@ -24,12 +24,12 @@ const inside = (root, file) => {
 };
 
 export function projectRoot(env = process.env, argv1 = process.argv[1], cwd = process.cwd()) {
-  const { SHRIKE_INGEST_URL, SHRIKE_PROJECT_ROOT, NODE_ENV } = env;
-  if (!SHRIKE_INGEST_URL || !SHRIKE_PROJECT_ROOT || NODE_ENV === "production") return undefined;
+  const { TRACEON_INGEST_URL, TRACEON_PROJECT_ROOT, NODE_ENV } = env;
+  if (!TRACEON_INGEST_URL || !TRACEON_PROJECT_ROOT || NODE_ENV === "production") return undefined;
   // ponytail: worker threads stay uninstrumented (hooks are not inherited by workers).
-  if (!isMainThread || !argv1 || "__shrike" in globalThis) return undefined;
+  if (!isMainThread || !argv1 || "__traceon" in globalThis) return undefined;
   try {
-    const root = realpathSync(SHRIKE_PROJECT_ROOT);
+    const root = realpathSync(TRACEON_PROJECT_ROOT);
     const file = entryFile(argv1);
     const parts = file.split(path.sep);
     const nm = parts.lastIndexOf("node_modules");
@@ -75,7 +75,7 @@ export function keepAgentInChildren(ChildProcess, flag = FLAG) {
   };
 }
 
-if (process.env.SHRIKE_INGEST_URL && isMainThread && process.env.NODE_OPTIONS?.includes(FLAG)) {
+if (process.env.TRACEON_INGEST_URL && isMainThread && process.env.NODE_OPTIONS?.includes(FLAG)) {
   try {
     keepAgentInChildren((await import("node:child_process")).ChildProcess);
   } catch {}
@@ -98,17 +98,17 @@ if (root) {
       import("./inspect.mjs"),
     ]);
     // The exporter keeps the unpatched fetch, so the ingest's own calls are never recorded.
-    const out = exporter.createExporter(process.env.SHRIKE_INGEST_URL, process.env.SHRIKE_TOKEN);
+    const out = exporter.createExporter(process.env.TRACEON_INGEST_URL, process.env.TRACEON_TOKEN);
     const hello = (url) =>
       out.post({ type: "hello", source: "server", pid: process.pid, at: Date.now(), place: { ...servicePlace }, ...(url ? { url } : {}) });
     stack.setRoot(root);
     runtime.setSink(out.push);
     runtime.installRuntime();
     http.patchHttp(hello);
-    outgoing.patchOutgoing(process.env.SHRIKE_INGEST_URL);
+    outgoing.patchOutgoing(process.env.TRACEON_INGEST_URL);
     consolePatch.patchConsole();
     libs.hookLibraries();
-    inspect.configureInspector(process.env.SHRIKE_INGEST_URL, process.env.SHRIKE_TOKEN);
+    inspect.configureInspector(process.env.TRACEON_INGEST_URL, process.env.TRACEON_TOKEN);
     register(new URL("./loader.mjs", import.meta.url), { data: { root } });
     cjs.hookCommonJs(root);
     hello();

@@ -3,8 +3,8 @@ import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "nod
 import { connect } from "node:net";
 import { delimiter, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ProcessSpec, ProjectInfo, RunStatus } from "@shrike/schema";
-import { readEnv } from "@shrike/scanner";
+import type { ProcessSpec, ProjectInfo, RunStatus } from "@traceon/schema";
+import { readEnv } from "@traceon/scanner";
 import { isWin, killTree, spawnShell, startTimeOf } from "./platform.ts";
 import { nodeAgentOk } from "./start/tools.ts";
 
@@ -89,9 +89,9 @@ export function shiftUrl(url: string | undefined, offset: number): string | unde
 
 const portOf = (url: string | undefined) => (url ? LOOPBACK_PORT.exec(url)?.[2] : undefined);
 
-/** W2: every known port, shifted, as env vars: APP_PORT (appUrl), SERVER_PORT (serverUrl), <NAME>_PORT per process, SHRIKE_PORT_OFFSET. */
+/** W2: every known port, shifted, as env vars: APP_PORT (appUrl), SERVER_PORT (serverUrl), <NAME>_PORT per process, TRACEON_PORT_OFFSET. */
 export function portEnv(project: Pick<ProjectInfo, "appUrl" | "processes">, serverUrl: string | undefined, offset: number): Record<string, string> {
-  const env: Record<string, string> = { SHRIKE_PORT_OFFSET: String(offset) };
+  const env: Record<string, string> = { TRACEON_PORT_OFFSET: String(offset) };
   const put = (key: string, url: string | undefined) => {
     const port = portOf(shiftUrl(url, offset));
     if (port) env[key] = port;
@@ -108,15 +108,15 @@ export function addOtelEnv(env: NodeJS.ProcessEnv, service: string, ingestUrl: s
   const ours: Record<string, string> = {
     OTEL_EXPORTER_OTLP_ENDPOINT: ingestUrl,
     OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf",
-    OTEL_EXPORTER_OTLP_HEADERS: `x-shrike-token=${token}`,
+    OTEL_EXPORTER_OTLP_HEADERS: `x-traceon-token=${token}`,
     OTEL_SERVICE_NAME: service,
     OTEL_TRACES_EXPORTER: "otlp",
     OTEL_METRICS_EXPORTER: "none",
     OTEL_LOGS_EXPORTER: "none",
     OTEL_BSP_SCHEDULE_DELAY: "200", // steps show up while the user still looks, not 5 s later
-    // TRACEON's readiness checks carry x-shrike-internal; recording the header lets the store drop them (Python, Java names).
-    OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST: "x-shrike-internal",
-    OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS: "x-shrike-internal",
+    // TRACEON's readiness checks carry x-traceon-internal; recording the header lets the store drop them (Python, Java names).
+    OTEL_INSTRUMENTATION_HTTP_CAPTURE_HEADERS_SERVER_REQUEST: "x-traceon-internal",
+    OTEL_INSTRUMENTATION_HTTP_SERVER_CAPTURE_REQUEST_HEADERS: "x-traceon-internal",
   };
   for (const [k, v] of Object.entries(ours)) env[k] ??= v;
 }
@@ -271,14 +271,14 @@ export class Runner {
     delete base.ELECTRON_RENDERER_URL;
     delete base.ELECTRON_RUN_AS_NODE;
     const ours = `--import=${pathToFileURL(env.nodeAgentRegister).href} --enable-source-maps`;
-    Object.assign(base, { SHRIKE_INGEST_URL: env.ingestUrl, SHRIKE_TOKEN: env.token, SHRIKE_PROJECT_ROOT: project.root, FORCE_COLOR: "1", ...NO_TTY_ENV, ...portEnv(project, env.serverUrl, off) });
+    Object.assign(base, { TRACEON_INGEST_URL: env.ingestUrl, TRACEON_TOKEN: env.token, TRACEON_PROJECT_ROOT: project.root, FORCE_COLOR: "1", ...NO_TTY_ENV, ...portEnv(project, env.serverUrl, off) });
 
     for (const spec of specs) {
       // ponytail: a process whose URL is declared "outside" (a test double for a real API) runs without the recorder, so its lane stays outside.
       // Firebase emulators too: the CLI is Node, but the database lane comes from the page.
       const plain = project.declaredPlaces?.[hostOf(spec.url) ?? ""]?.kind === "outside" || /\bemulators:start\b/.test(spec.command);
       const url = shiftUrl(spec.url, off);
-      const childEnv: NodeJS.ProcessEnv = { ...dotenvs[specs.indexOf(spec)], ...base, SHRIKE_SERVICE: spec.name, ...(portOf(url) ? { PORT: portOf(url) } : {}) };
+      const childEnv: NodeJS.ProcessEnv = { ...dotenvs[specs.indexOf(spec)], ...base, TRACEON_SERVICE: spec.name, ...(portOf(url) ? { PORT: portOf(url) } : {}) };
       if (!plain) {
         if (agentOk) childEnv.NODE_OPTIONS = base.NODE_OPTIONS ? `${base.NODE_OPTIONS} ${ours}` : ours;
         addOtelEnv(childEnv, spec.name, env.ingestUrl, env.token);
@@ -449,7 +449,7 @@ export class Runner {
     delete base.ELECTRON_RUN_AS_NODE;
     const port = portOf(spec.url);
     // Same port vars as start() (W2), so a project's declared ports and worktree shifts hold for Claude-started services too.
-    const childEnv: NodeJS.ProcessEnv = { ...dotenv, ...base, ...portEnv(project, env.serverUrl, this.offsetFor(project.root)), SHRIKE_INGEST_URL: env.ingestUrl, SHRIKE_TOKEN: env.token, SHRIKE_PROJECT_ROOT: project.root, SHRIKE_SERVICE: spec.name, FORCE_COLOR: "1", ...NO_TTY_ENV, ...(port ? { PORT: port } : {}) };
+    const childEnv: NodeJS.ProcessEnv = { ...dotenv, ...base, ...portEnv(project, env.serverUrl, this.offsetFor(project.root)), TRACEON_INGEST_URL: env.ingestUrl, TRACEON_TOKEN: env.token, TRACEON_PROJECT_ROOT: project.root, TRACEON_SERVICE: spec.name, FORCE_COLOR: "1", ...NO_TTY_ENV, ...(port ? { PORT: port } : {}) };
     // Same as start(): a service at a host declared "outside" (a test double for a real API) runs without the recorder.
     const outside = Object.entries(project.declaredPlaces ?? {}).some(([k, d]) => d.kind === "outside" && hostOf(shiftUrl(`http://${k}`, this.offsetFor(project.root))) === hostOf(spec.url));
     if (spec.instrument !== false && !outside) {
@@ -605,7 +605,7 @@ export function lastProblem(lines: string[]): string | undefined {
 
 export async function responds(url: string): Promise<boolean> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(2000), redirect: "manual", headers: { "x-shrike-internal": "1" } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(2000), redirect: "manual", headers: { "x-traceon-internal": "1" } });
     await res.body?.cancel();
     return true;
   } catch {

@@ -1,7 +1,7 @@
 import "./chains.css";
 import { useState } from "react";
 import { GitBranch, Link2, Pause, Play, X } from "lucide-react";
-import type { UpNextItem, UpNextWhen } from "@shrike/schema";
+import type { UpNextItem, UpNextWhen } from "@traceon/schema";
 import { cx } from "../components/ui.tsx";
 import { useAgent } from "../stores/agent.ts";
 import { atClock, blankChain, inMinutes, isOpenItem, missedWhy, whenLabel, WHEN_CHOICES } from "./logic.ts";
@@ -10,7 +10,7 @@ import { keys } from "../lib/platform.ts";
 
 // P-chain1 up next stack, P-chain2 the "when" chip. The stack sits under the agent pill's header; the chip is a native select.
 
-const DRAG = "application/x-shrike-upnext";
+const DRAG = "application/x-traceon-upnext";
 
 /** P-chain2: when a queued prompt fires. A native select; "At a time" opens a native clock field. */
 export function WhenChip({ value, onChange, label = "When it runs" }: { value: UpNextWhen; onChange(w: UpNextWhen): void; label?: string }) {

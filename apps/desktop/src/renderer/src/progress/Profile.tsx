@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Medal, Progress, SkillRank } from "@shrike/schema";
+import type { Medal, Progress, SkillRank } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { cx } from "../components/ui.tsx";
 import { toast } from "../stores/ui.ts";
@@ -97,7 +97,7 @@ export function Profile({ p, onClose }: { p: Progress; onClose(): void }) {
         toast("Copied your profile card. Paste it anywhere.", "ok");
       } else {
         const bytes = new Uint8Array(await blob.arrayBuffer());
-        const path = await call((a) => a.saveImage(bytes, `shrike-${p.title.toLowerCase().replace(/\s+/g, "-")}`), "Couldn't save the image");
+        const path = await call((a) => a.saveImage(bytes, `traceon-${p.title.toLowerCase().replace(/\s+/g, "-")}`), "Couldn't save the image");
         if (path) toast(`Saved to ${path}`, "ok");
       }
     } catch (e) {

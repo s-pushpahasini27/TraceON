@@ -1,4 +1,4 @@
-import type { DebugEvent, FlowStep, IngestMessage, PointPick } from "@shrike/schema";
+import type { DebugEvent, FlowStep, IngestMessage, PointPick } from "@traceon/schema";
 
 // O1: the page answers point mode on the same binding; main handles it before ingest parsing.
 export type PointMessage = { type: "point"; pick?: PointPick; cancelled?: boolean };
@@ -14,10 +14,10 @@ const setT = window.setTimeout.bind(window);
 
 // #54: taken once at document start, then removed before any page script runs (this script runs in every frame, so iframes too).
 // A page that loaded before the binding existed records nothing rather than trusting whatever sits there later.
-const w = window as unknown as { __shrikeEmit?: unknown };
-const bound = typeof w.__shrikeEmit === "function" ? (w.__shrikeEmit as Binding) : undefined;
+const w = window as unknown as { __traceonEmit?: unknown };
+const bound = typeof w.__traceonEmit === "function" ? (w.__traceonEmit as Binding) : undefined;
 try {
-  delete w.__shrikeEmit;
+  delete w.__traceonEmit;
 } catch {}
 
 function flush(): boolean {

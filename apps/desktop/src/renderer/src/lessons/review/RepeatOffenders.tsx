@@ -1,7 +1,7 @@
 import "./review.css";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { GraduationCap, RefreshCw } from "lucide-react";
-import type { ReviewLesson, ReviewerProfile, ReviewLessonsView } from "@shrike/schema";
+import type { ReviewLesson, ReviewerProfile, ReviewLessonsView } from "@traceon/schema";
 import { api } from "../../lib/api.ts";
 import { cx, IconButton, Spinner } from "../../components/ui.tsx";
 import { RankBadge } from "../../system/System.tsx";

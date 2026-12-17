@@ -8,23 +8,23 @@ A lane is **a place where code runs or data lives**. TRACEON sees places at runt
 
 | ID | Place kind | How it's discovered | Lane name example | Status |
 |---|---|---|---|---|
-| D1 | **Caller** | Who started the trip: a browser click (SCREEN shot), or the request's `user-agent` (curl, Postman, node-fetch, TRACEON's API explorer, a cron or test runner via `SHRIKE_CALLER`) | `YOU`, `CURL`, `CRON` | Build |
+| D1 | **Caller** | Who started the trip: a browser click (SCREEN shot), or the request's `user-agent` (curl, Postman, node-fetch, TRACEON's API explorer, a cron or test runner via `TRACEON_CALLER`) | `YOU`, `CURL`, `CRON` | Build |
 | D2 | **Client** | Each web origin the browser-agent runs in | `WEB · shop-web` | Build |
-| D3 | **Service** | Each instrumented server process: `SHRIKE_SERVICE` (set per process by the runner), else the nearest `package.json` name | `API`, `AUTH`, `WORKER` | Build |
+| D3 | **Service** | Each instrumented server process: `TRACEON_SERVICE` (set per process by the runner), else the nearest `package.json` name | `API`, `AUTH`, `WORKER` | Build |
 | D4 | **Queue** | Messaging libraries (BullMQ, SQS, Kafka) | `JOBS · bullmq` | Design |
 | D5 | **Cache** | Cache clients: `ioredis`, `redis`, `lru-cache` | `REDIS · cache`, `LRU · sessions` | Build |
 | D6 | **Data** | Database clients: `node:sqlite` (file name), PGlite, `pg`, `mysql2`, `mongodb` (target database) | `SQLITE · events.db`, `POSTGRES · orders` | Build (sqlite, PGlite); Design (pg, mysql2, mongodb) |
 | D7 | **Outside** | Outgoing HTTP to a host that isn't an instrumented service | `STRIPE · api.stripe.com` | Build |
-| D8 | **Declared places** | `.shrike/config.json` `places` can name or re-kind any target (`"localhost:4199": { "kind": "outside", "name": "Stripe (test double)" }`) | anything | Build |
+| D8 | **Declared places** | `.traceon/config.json` `places` can name or re-kind any target (`"localhost:4199": { "kind": "outside", "name": "Stripe (test double)" }`) | anything | Build |
 | D9 | **Not visible from your browser** | A live project (#50): the deployed server the page calls (its own origin from `liveUrl`, plus hosts in `origins`), which TRACEON can't see inside. Drawn as a grey station (T22) with status and timing when no recorder answered; "Rendered on the server" for the page load and Next.js page data; filled from `Server-Timing` when sent; the full path comes from local vs live | `SERVER · shop.example.com` | Build (#58, #59, #62 first cut); Design (#65) |
 
 **Ordering (D9):** caller → client → service (by first-hop distance from the caller) → queue → cache → data → outside. Stable for the session, so shapes stay comparable between trips. New places slot in by kind.
 
 **Accordion (D10):** lanes the focused trip touches are full width; the rest shrink to 26px slivers with a vertical label. A group of more than 6 touched lanes of the same kind collapses into a group header ("3 services") that expands on click.
 
-**Expected lanes (D11):** before anything runs, the scanner proposes places from the project (workspace packages, `dev:*` scripts, Procfile, docker-compose services, `DATABASE_URL`/`REDIS_URL`, dependencies like `pg`, `ioredis`, `stripe`). They show as ghosted lane headers until seen. This is also the setup screen's "We think your app has: web, api, Postgres, Redis, Stripe". That is only a guess, and the lane header says "guess". Once the project has a run skill, or Claude posts its start plan, the page and service lanes come from that skill or plan (its services, and the databases, caches and queues its recipe names). The scanner's stores, outside APIs and places declared in `.shrike/config.json` stay.
+**Expected lanes (D11):** before anything runs, the scanner proposes places from the project (workspace packages, `dev:*` scripts, Procfile, docker-compose services, `DATABASE_URL`/`REDIS_URL`, dependencies like `pg`, `ioredis`, `stripe`). They show as ghosted lane headers until seen. This is also the setup screen's "We think your app has: web, api, Postgres, Redis, Stripe". That is only a guess, and the lane header says "guess". Once the project has a run skill, or Claude posts its start plan, the page and service lanes come from that skill or plan (its services, and the databases, caches and queues its recipe names). The scanner's stores, outside APIs and places declared in `.traceon/config.json` stay.
 
-**Multi-process projects (D12):** `.shrike/config.json` `processes: [{ name, command, cwd?, url? }]`. The scanner detects them (pnpm/npm workspaces with `dev` scripts, `dev:web` / `dev:api` scripts, Procfile). The runner starts each process with node-agent and `SHRIKE_SERVICE=<name>`. Terminal output is per process.
+**Multi-process projects (D12):** `.traceon/config.json` `processes: [{ name, command, cwd?, url? }]`. The scanner detects them (pnpm/npm workspaces with `dev` scripts, `dev:web` / `dev:api` scripts, Procfile). The runner starts each process with node-agent and `TRACEON_SERVICE=<name>`. Terminal output is per process.
 
 **Cross-service traces (D13):** node-agent injects `traceparent` into outgoing `fetch`/`http.request`, so a call from `api` to `auth` continues the same trip in the AUTH lane.
 
@@ -49,7 +49,7 @@ Verdicts extend the shape table: "Stripe refused: amount must be at least 50 cen
 | Todo list | Progress through the plan | Probe ticks (T13) plus a 3-dot progress in the agent column | A2 | Build (exists) |
 | Subagents / parallel agents | Several hypotheses at once | **Twin probes**: up to 3 probes in different colours walking different trips, each with its own verdict chip | A3 | Design |
 | Skills | Reusable debugging playbooks | **Skill chips** on the agent column ("N+1 hunter", "Auth", "Slow page", "Bad value"), files in `prompts/skills/*.md`; the brain loads the matching one and the chip lights | A4 | Build |
-| Memory (CLAUDE.md / memory) | Facts the agent learns about this project | **Pinned notes**: small violet pins on stations and lines ("userId must be a number"), stored in `.shrike/memory.md`; the agent adds them through an MCP tool | A5 | Build |
+| Memory (CLAUDE.md / memory) | Facts the agent learns about this project | **Pinned notes**: small violet pins on stations and lines ("userId must be a number"), stored in `.traceon/memory.md`; the agent adds them through an MCP tool | A5 | Build |
 | Checkpoints / rewind | Every applied fix is a restorable point | **Checkpoint rail**: diamonds on the minimap edge, one per applied patch; click to see the diff, Rewind restores | A6 | Build |
 | Context and usage | How much of the agent's budget is used | **Fuel ring** around the ASK button (tokens used / context window), cost on hover | A7 | Build |
 | Permissions / approvals | Risky actions ask first | Approval card (exists) | A8 | Build (exists) |
@@ -89,7 +89,7 @@ Queues (D4/T18), twin probes (A3), watchers (A9), mobile (O10), remote (O11), lo
 
 ## Built since: skills, git, worktrees, flows and the SDLC rail (docs/13)
 
-Built on 2026-10-08: S1–S6 (skill shelf on K, Claude Code skills imported read-only, run checklist, "Learned something" card, Save as a skill, Save as command), G1–G6 (Ship sheet on S; push, PR, merge and updating main always ask first; never force-push), W1–W5 (worktree tabs, a run per worktree on +100/+200 ports, Try both, Try in a sandbox first, Clean up), B1–B5 (flows shelf on W, recording bar, Keep watching, your own MCP servers behind the "My tools" toggle, TRACEON's own actions as MCP tools for outside clients), L1–L7 (the SDLC rail under the top bar) and Pick up where you left off on the welcome screen. Skills live in `prompts/skills`, `.shrike/skills`, `~/.shrike/skills` and (read only) `~/.claude/skills`; flows in `.shrike/flows/<id>.json`; worktrees in `<repo>/.shrike/worktrees/<name>` on `traceon/<name>` branches. S7 (marketplace) stays Design.
+Built on 2026-10-08: S1–S6 (skill shelf on K, Claude Code skills imported read-only, run checklist, "Learned something" card, Save as a skill, Save as command), G1–G6 (Ship sheet on S; push, PR, merge and updating main always ask first; never force-push), W1–W5 (worktree tabs, a run per worktree on +100/+200 ports, Try both, Try in a sandbox first, Clean up), B1–B5 (flows shelf on W, recording bar, Keep watching, your own MCP servers behind the "My tools" toggle, TRACEON's own actions as MCP tools for outside clients), L1–L7 (the SDLC rail under the top bar) and Pick up where you left off on the welcome screen. Skills live in `prompts/skills`, `.traceon/skills`, `~/.traceon/skills` and (read only) `~/.claude/skills`; flows in `.traceon/flows/<id>.json`; worktrees in `<repo>/.traceon/worktrees/<name>` on `traceon/<name>` branches. S7 (marketplace) stays Design.
 
 ### Review fixes (decisions taken while the owner was away)
 
@@ -98,6 +98,6 @@ Built on 2026-10-08: S1–S6 (skill shelf on K, Claude Code skills imported read
 - Worktree port offsets skip any offset that would land a shifted port on one of the project's own ports (3000 and 3100 rule out +100), and a run refuses to start on a port another TRACEON run holds.
 - Worktrees of a project in a monorepo subfolder open that subfolder. Background runs are keyed by folder, and stop when a project from another repo opens.
 - A worktree whose copy fails part-way is rolled back; dangling symlinks are copied as links; nested git repos are left out. A half-made worktree can be removed.
-- Bringing a fix over takes only the files the fix's patch changed, never .shrike state or files the app wrote while it ran.
+- Bringing a fix over takes only the files the fix's patch changed, never .traceon state or files the app wrote while it ran.
 - Commit subject, PR title and branch read as the fix: `Fix: "Add Todo" works again`, `fix/add-todo-works-again`.
 - Skill shelf: source filters (All, This project, TRACEON, From Claude Code), your own and Claude Code skills before built-in ones, names shown as the folder id in mono.

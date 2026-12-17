@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { IngestMessage } from "@shrike/schema";
+import type { IngestMessage } from "@traceon/schema";
 import { startIngest } from "./ingest.ts";
 
 test("ingest checks the token, validates and forwards messages", async () => {
   const got: IngestMessage[] = [];
   const ing = await startIngest((m) => got.push(m));
   const post = (body: string, token = ing.token) =>
-    fetch(`${ing.url}/ingest`, { method: "POST", headers: { "x-shrike-token": token }, body }).then((r) => r.status);
+    fetch(`${ing.url}/ingest`, { method: "POST", headers: { "x-traceon-token": token }, body }).then((r) => r.status);
   const ev = { id: "a".repeat(16), traceId: "b".repeat(32), kind: "log", name: "hi", startMs: 1, status: "ok", origin: "server", log: { level: "info", message: "hi" } };
 
   assert.equal(await post(JSON.stringify({ type: "hello", source: "server", at: 1 }), "nope"), 401);

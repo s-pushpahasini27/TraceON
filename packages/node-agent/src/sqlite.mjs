@@ -18,8 +18,8 @@ function dbPlace(db) {
 export function patchSqlite({ DatabaseSync, StatementSync }) {
   const dbProto = DatabaseSync?.prototype;
   const proto = StatementSync?.prototype;
-  if (!proto || !dbProto || proto.__shrike) return;
-  Object.defineProperty(proto, "__shrike", { value: true });
+  if (!proto || !dbProto || proto.__traceon) return;
+  Object.defineProperty(proto, "__traceon", { value: true });
 
   const prepare = dbProto.prepare;
   if (typeof prepare === "function") {

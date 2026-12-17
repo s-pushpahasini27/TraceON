@@ -2,13 +2,13 @@ import { randomBytes } from "node:crypto";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { readJson } from "./state-file.ts";
-import type { AgentRunInfo, AgentStep, AgentUsage, ChainDef, ChainEvent, ChainRun, ChainStep, ChainsState, GitState, RunStatus, ShrikeEvents, UpNextItem, UpNextWhen } from "@shrike/schema";
+import type { AgentRunInfo, AgentStep, AgentUsage, ChainDef, ChainEvent, ChainRun, ChainStep, ChainsState, GitState, RunStatus, TraceonEvents, UpNextItem, UpNextWhen } from "@traceon/schema";
 import { afterRun, afterScore, missedWhy, nextUp, onRelaunch, overBudget, pauseOnStop, moveItem, tidy, whenLabel, withCritique, type LastRun, type Next } from "../renderer/src/chains/logic.ts";
 
 // P: prompt chains. Up next (P1), schedules (P2) and conditional chains (P3) as one state machine that follows the agent's own
 // events (ipc.ts feeds observe()) and starts runs the way the UI does. Electron-free so it tests with node:test; ipc.ts wires deps.
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 
 export interface ChainDeps {
   emit: Emit;
@@ -305,7 +305,7 @@ export function createChains(deps: ChainDeps) {
 
   return {
     state: async (): Promise<ChainsState> => (await ensure(), state()),
-    observe<K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]): void {
+    observe<K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]): void {
       if (channel === "agent:status") return onStatus(payload as AgentRunInfo);
       if (channel === "agent:step") {
         const s = payload as AgentStep;

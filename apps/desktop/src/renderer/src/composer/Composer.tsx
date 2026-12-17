@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ChevronUp, CornerDownLeft, FileText, GitBranch, MessagesSquare, X } from "lucide-react";
-import type { FileNode } from "@shrike/schema";
+import type { FileNode } from "@traceon/schema";
 import { useActions } from "../stores/actions.ts";
 import { useAgent } from "../stores/agent.ts";
 import { useProject } from "../stores/project.ts";

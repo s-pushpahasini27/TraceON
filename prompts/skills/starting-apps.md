@@ -6,7 +6,7 @@ kind: run
 
 # Starting apps
 
-Every Run starts here. Lessons that hold across projects; each project's own run skill (`.shrike/skills/run-<project>.md`) says how *that* one starts. When you learn something that would help start any project, propose it with `propose_lesson`.
+Every Run starts here. Lessons that hold across projects; each project's own run skill (`.traceon/skills/run-<project>.md`) says how *that* one starts. When you learn something that would help start any project, propose it with `propose_lesson`.
 
 ## Find the recipe before you run anything
 

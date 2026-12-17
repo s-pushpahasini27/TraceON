@@ -3,7 +3,7 @@ import { access, constants } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { AgentUsage } from "@shrike/schema";
+import type { AgentUsage } from "@traceon/schema";
 import { forkFlags } from "./branches.ts";
 import { addUsage, thinkingText, toolResultStep, toolUseStep, turnUsage, usageDelta, type StepInput, type TurnUsage } from "./steps.ts";
 
@@ -25,7 +25,7 @@ export async function resolveClaude(): Promise<ClaudeBinary | undefined> {
   const home = os.homedir();
   const { found, loginPath } = await fromLoginShell();
   const candidates = [
-    process.env.SHRIKE_CLAUDE_BIN, // e2e: a recorded stream stands in for the CLI
+    process.env.TRACEON_CLAUDE_BIN, // e2e: a recorded stream stands in for the CLI
     found,
     path.join(home, ".npm-global/bin/claude"),
     path.join(home, ".claude/local/claude"),
@@ -56,8 +56,8 @@ async function fromLoginShell(): Promise<{ found?: string; loginPath?: string }>
   if (process.platform === "win32") return exec("where.exe", ["claude"], { timeout: 5000 }).then(({ stdout }) => ({ found: stdout.split(/\r?\n/).find((l) => /\.exe$/i.test(l.trim()))?.trim() }), () => ({}));
   try {
     const shell = process.env.SHELL || (process.platform === "darwin" ? "/bin/zsh" : "/bin/sh"); // NixOS has no /bin/zsh
-    const { stdout } = await exec(shell, ["-lc", 'printf "\\n__SHRIKE__%s\\n" "$(command -v claude)" "$PATH"'], { timeout: 5000 });
-    const [cmd, p] = [...stdout.matchAll(/^__SHRIKE__(.*)$/gm)].map((m) => m[1]!.trim());
+    const { stdout } = await exec(shell, ["-lc", 'printf "\\n__TRACEON__%s\\n" "$(command -v claude)" "$PATH"'], { timeout: 5000 });
+    const [cmd, p] = [...stdout.matchAll(/^__TRACEON__(.*)$/gm)].map((m) => m[1]!.trim());
     const alias = /^alias claude=['"]?(.+?)['"]?$/.exec(cmd ?? "")?.[1];
     const found = alias ?? cmd;
     return { found: found && path.isAbsolute(found) ? found : undefined, loginPath: p || undefined };
@@ -71,7 +71,7 @@ export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 // The system prompt goes in a file, never on the command line: a project's own scripts may `pkill -f <word>` (xyne-spaces'
 // process-compose pre-hook does), and a prompt that mentions the word would get Claude killed.
 export function claudeArgs(goal: string, mcp: { url: string; token: string }, systemPromptFile: string, resume?: string, effort?: Effort, fork?: boolean, deny?: readonly string[]) {
-  const config = { mcpServers: { shrike: { type: "http", url: mcp.url, headers: { Authorization: `Bearer ${mcp.token}`, "x-shrike-internal": "1" } } } };
+  const config = { mcpServers: { traceon: { type: "http", url: mcp.url, headers: { Authorization: `Bearer ${mcp.token}`, "x-traceon-internal": "1" } } } };
   return [
     ...(resume ? (fork ? forkFlags(resume) : ["--resume", resume]) : []), // C1: a fork copies the session, the parent stays as it was
     "-p", goal,
@@ -80,8 +80,8 @@ export function claudeArgs(goal: string, mcp: { url: string; token: string }, sy
     "--mcp-config", JSON.stringify(config),
     "--strict-mcp-config",
     "--tools", "",
-    "--allowedTools", "mcp__shrike",
-    ...(deny?.length ? ["--disallowedTools", deny.map((t) => `mcp__shrike__${t}`).join(",")] : []), // C3/C6: read-only runs can't call these
+    "--allowedTools", "mcp__traceon",
+    ...(deny?.length ? ["--disallowedTools", deny.map((t) => `mcp__traceon__${t}`).join(",")] : []), // C3/C6: read-only runs can't call these
     "--append-system-prompt-file", systemPromptFile,
     ...(effort ? ["--effort", effort] : []),
   ];
@@ -125,12 +125,12 @@ export function createStreamParser(emitStep: (s: StepInput) => void, hooks: Stre
     if (o.type === "system" && o.subtype === "init") {
       // ponytail: the window size until the result line reports it; "[1m]" models have 1M, the rest 200k.
       if (typeof o.model === "string") usage.contextLimit = /\[1m\]/i.test(o.model) ? 1_000_000 : 200_000;
-      const shrike = (o.mcp_servers as Json[] | undefined)?.find((s) => s.name === "shrike");
-      if (shrike && shrike.status !== "connected") {
-        emit({ kind: "error", text: "Claude Code could not connect to TRACEON's tools.", detail: JSON.stringify(shrike) });
+      const traceon = (o.mcp_servers as Json[] | undefined)?.find((s) => s.name === "traceon");
+      if (traceon && traceon.status !== "connected") {
+        emit({ kind: "error", text: "Claude Code could not connect to TRACEON's tools.", detail: JSON.stringify(traceon) });
       }
       for (const s of (o.mcp_servers ?? []) as Json[]) {
-        if (s.name !== "shrike" && s.status === "failed") emit({ kind: "message", text: `Your tool ${s.name} didn't start, so this run goes on without it.`, detail: JSON.stringify(s) });
+        if (s.name !== "traceon" && s.status === "failed") emit({ kind: "message", text: `Your tool ${s.name} didn't start, so this run goes on without it.`, detail: JSON.stringify(s) });
       }
     } else if (o.type === "system" && o.subtype === "api_retry") {
       // Claude Code retries 10 times over ~3 minutes, even a sign-in it can't fix: stop after the second (the first may follow a token refresh),

@@ -30,7 +30,7 @@ test("killTree: taskkill /T on Windows, the whole process group elsewhere", { sk
 });
 
 test("linkDir: links a folder, copies when linking fails", () => {
-  const tmp = mkdtempSync(join(tmpdir(), "shrike-platform-"));
+  const tmp = mkdtempSync(join(tmpdir(), "traceon-platform-"));
   mkdirSync(join(tmp, "a"));
   writeFileSync(join(tmp, "a", "x.txt"), "x");
   linkDir(join(tmp, "a"), join(tmp, "b"));
@@ -42,7 +42,7 @@ test("linkDir: links a folder, copies when linking fails", () => {
 });
 
 test("user PATH: what ~/.zshrc adds (nvm, fnm, asdf) counts, as when TRACEON is opened from Finder", { skip: !existsSync("/bin/zsh") && "needs zsh" }, async () => {
-  const home = mkdtempSync(join(tmpdir(), "shrike-home-"));
+  const home = mkdtempSync(join(tmpdir(), "traceon-home-"));
   writeFileSync(join(home, ".zshrc"), 'echo "welcome"\nexport PATH="$HOME/.nvm/versions/node/v22.12.0/bin:$PATH"\n');
   const env = { HOME: home, SHELL: "/bin/zsh", PATH: "/usr/bin:/bin" };
   const p = await userPath("darwin", env);

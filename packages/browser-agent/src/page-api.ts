@@ -1,10 +1,10 @@
-import type { AppElement, AppSnapshot } from "@shrike/schema";
+import type { AppElement, AppSnapshot } from "@traceon/schema";
 import { lastOpenedId } from "./actions.ts";
 import { accessibleName, clean } from "./names.ts";
 
 const INTERACTIVE =
   'button, a[href], input:not([type="hidden"]), textarea, select, summary, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="menuitem"]';
-const REF = "data-shrike-ref";
+const REF = "data-traceon-ref";
 let counter = 0;
 
 function visible(el: Element): boolean {

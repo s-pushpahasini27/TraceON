@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { IngestMessage } from "@shrike/schema";
+import type { IngestMessage } from "@traceon/schema";
 import { AppView, livePartition, placeAppWindow, plainUserAgent, popupPolicy, withConfig } from "./app-view.ts";
 
 test("sign-in popups open as sandboxed child windows; other schemes are refused", () => {
@@ -8,7 +8,7 @@ test("sign-in popups open as sandboxed child windows; other schemes are refused"
   assert.equal(p.action, "allow");
   assert.equal(p.action === "allow" && p.overrideBrowserWindowOptions.webPreferences?.nodeIntegration, false);
   assert.equal(popupPolicy("http://127.0.0.1:19099/emulator/auth/handler").action, "allow");
-  for (const u of ["file:///etc/passwd", "javascript:alert(1)", "shrike://x"]) assert.equal(popupPolicy(u).action, "deny", u);
+  for (const u of ["file:///etc/passwd", "javascript:alert(1)", "traceon://x"]) assert.equal(popupPolicy(u).action, "deny", u);
 });
 
 test("#55 a live site gets its own session per host and a plain Chrome user agent", () => {
@@ -18,7 +18,7 @@ test("#55 a live site gets its own session per host and a plain Chrome user agen
   assert.notEqual(livePartition("https://staging.example.com/"), p);
   assert.notEqual(livePartition("https://shop.example.com:8443/"), p, "a port is another host");
   assert.ok(!p.includes("shop"), "the host isn't spelled out in the partition name");
-  const electron = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) shrike-desktop/0.2.0 Chrome/140.0.7339.249 Electron/38.8.6 Safari/537.36";
+  const electron = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) traceon-desktop/0.2.0 Chrome/140.0.7339.249 Electron/38.8.6 Safari/537.36";
   assert.equal(plainUserAgent(electron), "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.7339.249 Safari/537.36");
   assert.equal(plainUserAgent(plainUserAgent(electron)), plainUserAgent(electron));
 });
@@ -64,5 +64,5 @@ test("#54 a page can't answer a point mode TRACEON didn't start; main marks live
   v["onBinding"](JSON.stringify({ type: "events", events: [{ ...ev, live: false }] }));
   const [local, remote] = got.map((m) => (m.type === "events" ? m.events[0] : undefined));
   assert.deepEqual([local?.origin, local?.live, remote?.origin, remote?.live], ["browser", undefined, "browser", true]);
-  assert.equal(withConfig("/*bundle*/", { traceparent: false }), '(() => {\nconst __shrikeConfig = {"traceparent":false};\n/*bundle*/\n})();');
+  assert.equal(withConfig("/*bundle*/", { traceparent: false }), '(() => {\nconst __traceonConfig = {"traceparent":false};\n/*bundle*/\n})();');
 });

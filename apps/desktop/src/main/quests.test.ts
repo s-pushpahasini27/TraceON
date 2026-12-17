@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Flow, Quest } from "@shrike/schema";
+import type { Flow, Quest } from "@traceon/schema";
 import { answerPlan, createQuests, editObjective, issueBody, issueIdea, linkObjective, newQuest, plain, proposePlan, readQuests, settleFlows, focused, questsDir } from "./quests.ts";
 import { listIssues, toIssue, type Gh } from "./github.ts";
 
@@ -84,7 +84,7 @@ test("issue import: gh issue list parsing, plain words, comments and images drop
 });
 
 test("service: propose waits on approval, link_flow saves steps, a passing flow completes it once, files on disk", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-quests-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-quests-"));
   try {
     const flows: Flow[] = [];
     const emitted: Quest[][] = [];

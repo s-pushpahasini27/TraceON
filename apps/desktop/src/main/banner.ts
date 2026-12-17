@@ -1,5 +1,5 @@
-import { color } from "@shrike/design";
-import emblem from "@shrike/design/brand/emblem.json" with { type: "json" };
+import { color } from "@traceon/design";
+import emblem from "@traceon/design/brand/emblem.json" with { type: "json" };
 
 // B-brand2 in the terminal: the 28-column braille bust in 24-bit cyan to blue to violet, a ✦ on the eye, then TRACEON.
 const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

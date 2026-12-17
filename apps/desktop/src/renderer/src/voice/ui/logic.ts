@@ -1,4 +1,4 @@
-import type { VoicePlan, VoicePlanStep } from "@shrike/schema";
+import type { VoicePlan, VoicePlanStep } from "@traceon/schema";
 import { keys } from "../../lib/platform.ts";
 
 // Pure voice UI rules: what the orb shows, double tap, the push-to-talk key, step icons. Tested in logic.test.ts.

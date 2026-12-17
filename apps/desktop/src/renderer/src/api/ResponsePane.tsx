@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, ChevronUp, Copy, Save } from "lucide-react";
-import type { ActionView, ApiSendResult } from "@shrike/schema";
+import type { ActionView, ApiSendResult } from "@traceon/schema";
 import { CodeBlock, cx, Kbd, Pairs, Spinner } from "../components/ui.tsx";
 import { TraceonEmblem } from "../brand/index.ts";
 import { allEvents, formatBytes, formatDuration, prettyBody, statusWords } from "../lib/format.ts";

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { palette, themes } from "@shrike/design";
-import data from "@shrike/design/brand/portrait.json" with { type: "json" };
+import { palette, themes } from "@traceon/design";
+import data from "@traceon/design/brand/portrait.json" with { type: "json" };
 import { useCalm } from "../system/System.tsx";
 import { useTheme } from "../themes/store.ts";
 import { mix, portraitDots, rgba, useBrandCanvas, type PortraitData } from "./sparkle.ts";

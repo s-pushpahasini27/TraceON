@@ -1,6 +1,6 @@
 // OpenCollection YAML (Bruno 3.1+ default): <name>.yml requests, folder.yml, opencollection.yml.
 // Writes patch only the groups that changed, so unknown keys and untouched values keep their bytes.
-import type { ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest } from "@shrike/schema";
+import type { ApiAuth, ApiBody, ApiEnvironment, ApiKv, ApiRequest } from "@traceon/schema";
 import { parseYaml, stringifyYaml, type Yaml } from "./yaml.ts";
 import type { BruDefaults } from "./bru.ts";
 

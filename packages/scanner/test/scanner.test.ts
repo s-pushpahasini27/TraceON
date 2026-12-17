@@ -10,7 +10,7 @@ const dirs: string[] = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
 function project(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "shrike-scan-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-scan-"));
   dirs.push(root);
   for (const [p, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, p)), { recursive: true });
@@ -76,7 +76,7 @@ test("config overrides, lockfiles, missing or broken files", async () => {
   const a = project({
     "package.json": JSON.stringify({ name: "a", dependencies: { fastify: "4" } }),
     "yarn.lock": "",
-    ".shrike/config.json": JSON.stringify({ devCommand: "make dev", appUrl: "http://localhost:8080" }),
+    ".traceon/config.json": JSON.stringify({ devCommand: "make dev", appUrl: "http://localhost:8080" }),
   });
   assert.deepEqual(await detectProject(a), {
     root: a,
@@ -88,30 +88,30 @@ test("config overrides, lockfiles, missing or broken files", async () => {
     processes: [{ name: "app", command: "make dev" }],
     expectedPlaces: [{ id: "client:http://localhost:8080", kind: "client", name: "WEB · a", detail: "localhost:8080" }, { id: "service:app", kind: "service", name: "APP" }],
   });
-  const b = project({ "package.json": "{ not json", ".shrike/config.json": "[]" });
+  const b = project({ "package.json": "{ not json", ".traceon/config.json": "[]" });
   const info = await detectProject(b);
   assert.equal(info.devCommand, "");
   assert.equal(info.frontend, undefined);
   assert.equal(info.appUrl, undefined);
-  assert.ok(info.name.startsWith("shrike-scan-"));
+  assert.ok(info.name.startsWith("traceon-scan-"));
   const c = project({ "package.json": JSON.stringify({ dependencies: { hono: "4", react: "19" } }) });
   const ci = await detectProject(c);
   assert.equal(ci.backend, "hono");
   assert.equal(ci.frontend, "react");
   // #54: a live site's scratch project: no dev script note, only http(s) URLs kept.
-  const live = await detectProject(project({ ".shrike/config.json": JSON.stringify({ liveUrl: "https://your-app.com", origins: ["https://api.your-app.com", "file:///etc", 3] }) }));
+  const live = await detectProject(project({ ".traceon/config.json": JSON.stringify({ liveUrl: "https://your-app.com", origins: ["https://api.your-app.com", "file:///etc", 3] }) }));
   assert.equal(live.liveUrl, "https://your-app.com");
   assert.deepEqual(live.origins, ["https://api.your-app.com"]);
   assert.equal(live.notes, undefined);
-  assert.equal((await detectProject(project({ ".shrike/config.json": JSON.stringify({ liveUrl: "javascript:alert(1)" }) }))).liveUrl, undefined);
+  assert.equal((await detectProject(project({ ".traceon/config.json": JSON.stringify({ liveUrl: "javascript:alert(1)" }) }))).liveUrl, undefined);
   await assert.doesNotReject(scanRoutes(join(a, "does-not-exist")));
 });
 
-test("#52: redact rules from .shrike/config.json, and a broken block is ignored with a note", async () => {
+test("#52: redact rules from .traceon/config.json, and a broken block is ignored with a note", async () => {
   const redact = { keys: ["address"], headers: ["x-tenant"], keep: ["status", "plan"] };
-  assert.deepEqual((await detectProject(project({ ".shrike/config.json": JSON.stringify({ liveUrl: "https://your-app.com", redact }) }))).redact, redact);
+  assert.deepEqual((await detectProject(project({ ".traceon/config.json": JSON.stringify({ liveUrl: "https://your-app.com", redact }) }))).redact, redact);
   for (const bad of [["address"], { keys: "address" }, { keys: [3] }, { keep: ["status"], hide: ["x"] }]) {
-    const p = await detectProject(project({ ".shrike/config.json": JSON.stringify({ liveUrl: "https://your-app.com", redact: bad }) }));
+    const p = await detectProject(project({ ".traceon/config.json": JSON.stringify({ liveUrl: "https://your-app.com", redact: bad }) }));
     assert.equal(p.redact, undefined, JSON.stringify(bad));
     assert.match(p.notes?.join(" ") ?? "", /TRACEON ignored "redact"/);
   }
@@ -163,10 +163,10 @@ test("fixtures/todo-app (if present)", async (t) => {
 
 const ids = (info: { expectedPlaces: { id: string }[] }) => info.expectedPlaces.map((p) => p.id);
 
-test("processes from .shrike/config.json, declared places, no web page", async () => {
+test("processes from .traceon/config.json, declared places, no web page", async () => {
   const root = project({
     "package.json": JSON.stringify({ name: "api", scripts: { "dev:x": "node x.js" }, dependencies: { stripe: "1" } }),
-    ".shrike/config.json": JSON.stringify({
+    ".traceon/config.json": JSON.stringify({
       processes: [{ name: "api", command: "node src/server.ts", url: "http://localhost:4300" }, { name: "bad name!", command: "x" }, { name: "api", command: "dup" }, { name: "w", command: "node w.js", cwd: "worker" }],
       places: { "localhost:4199": { kind: "outside", name: "Stripe (test double)" }, "x": { kind: "nope", name: "X" } },
     }),
@@ -192,7 +192,7 @@ test("dev:* scripts become processes; the page process is the client, a declared
       devDependencies: { vite: "6" },
     }),
     "pnpm-lock.yaml": "",
-    ".shrike/config.json": JSON.stringify({ places: { "localhost:4199": { kind: "outside", name: "Pay double" } } }),
+    ".traceon/config.json": JSON.stringify({ places: { "localhost:4199": { kind: "outside", name: "Pay double" } } }),
     "api.ts": 'import { DatabaseSync } from "node:sqlite";\n',
   });
   const info = await detectProject(root);
@@ -265,7 +265,7 @@ test("Procfile, env URL schemes (values never kept), single-command fallback", a
 test("fixtures/shop-app and fixtures/api-only (if present)", async (t) => {
   const shop = fileURLToPath(new URL("../../../fixtures/shop-app", import.meta.url));
   const api = fileURLToPath(new URL("../../../fixtures/api-only", import.meta.url));
-  if (!existsSync(join(shop, ".shrike/config.json")) || !existsSync(join(api, ".shrike/config.json"))) return t.skip("fixtures not built yet");
+  if (!existsSync(join(shop, ".traceon/config.json")) || !existsSync(join(api, ".traceon/config.json"))) return t.skip("fixtures not built yet");
   const s = await detectProject(shop);
   assert.deepEqual(s.processes.map((p) => p.name), ["web", "api", "auth", "payments"]);
   assert.equal(s.appUrl, "http://localhost:5180");
@@ -327,11 +327,11 @@ test("real projects: firebase.json emulators next to the app folder; Bun as the 
     "emulators/firebase.json": JSON.stringify({ emulators: { hub: { port: 14400 }, firestore: { host: "127.0.0.1", port: 18080 }, auth: { port: 19099 }, ui: { enabled: false } } }),
     "functions/package.json": JSON.stringify({ scripts: { shell: "firebase functions:shell", start: "npm run shell" } }),
     "example/package.json": JSON.stringify({ scripts: { start: "vite" }, dependencies: { firebase: "9", react: "17" }, devDependencies: { vite: "8" } }),
-    "example/app.tsx": "const firebaseConfig = { projectId: 'demo-shrike' };\nconnectFirestoreEmulator(db, '127.0.0.1', 18080);",
+    "example/app.tsx": "const firebaseConfig = { projectId: 'demo-traceon' };\nconnectFirestoreEmulator(db, '127.0.0.1', 18080);",
   });
   assert.deepEqual(fb.list, [
     "example | npm run start | example | http://localhost:5173",
-    "firebase | npx -y firebase-tools@15 emulators:start --project demo-shrike --only firestore,auth | emulators | http://127.0.0.1:18080",
+    "firebase | npx -y firebase-tools@15 emulators:start --project demo-traceon --only firestore,auth | emulators | http://127.0.0.1:18080",
   ]);
   assert.deepEqual(ids(fb), ["client:http://localhost:5173", "data:firestore"]);
   // Only JDK 11 (default) and Homebrew's 17: firebase-tools 15 refuses Java < 21, so 13 runs on the newest one, and Setup says why.

@@ -13,8 +13,8 @@ function place(db) {
 export function patchPglite({ PGlite }) {
   let proto = PGlite?.prototype;
   while (proto && !Object.hasOwn(proto, "query")) proto = Object.getPrototypeOf(proto);
-  if (!proto || proto.__shrike) return;
-  Object.defineProperty(proto, "__shrike", { value: true });
+  if (!proto || proto.__traceon) return;
+  Object.defineProperty(proto, "__traceon", { value: true });
   for (const name of ["query", "exec"]) {
     const orig = proto[name];
     if (typeof orig !== "function") continue;

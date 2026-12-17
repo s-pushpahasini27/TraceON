@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Workspace } from "@shrike/schema";
+import type { Workspace } from "@traceon/schema";
 import { groupOf, grouped, parsePorcelain, parseSmart, slugName } from "./logic.ts";
 
 test("WS2 Smart: name, #12, branch, PR URL, issue URL, Jira URL", () => {
@@ -27,7 +27,7 @@ test("WS2 Smart: name, #12, branch, PR URL, issue URL, Jira URL", () => {
 
 test("WS1 grouping by status, most urgent first", () => {
   const w = (name: string, agent: Workspace["agent"], pr?: NonNullable<Workspace["pr"]>["state"]): Workspace => {
-    const base = { path: `/p/${name}`, projectRoot: "/p", project: "p", name, kind: "shrike", branch: name, current: false, running: false, portOffset: 0, agent, ...(pr ? { pr: { number: 1, state: pr, url: "" } } : {}) } as Omit<Workspace, "group">;
+    const base = { path: `/p/${name}`, projectRoot: "/p", project: "p", name, kind: "traceon", branch: name, current: false, running: false, portOffset: 0, agent, ...(pr ? { pr: { number: 1, state: pr, url: "" } } : {}) } as Omit<Workspace, "group">;
     return { ...base, group: groupOf(base) };
   };
   const list = [w("a", "idle"), w("b", "working"), w("c", "waiting", "open"), w("d", "done", "open"), w("e", "idle", "merged"), w("f", "done")];
@@ -42,10 +42,10 @@ test("WS1 grouping by status, most urgent first", () => {
 });
 
 test("porcelain: main first, detached and prunable worktrees", () => {
-  const out = "worktree /r\nHEAD aaa\nbranch refs/heads/main\n\nworktree /r/.shrike/worktrees/x\nHEAD bbb\ndetached\n\nworktree /gone\nHEAD ccc\nbranch refs/heads/old\nprunable gitdir file points to non-existent location\n";
+  const out = "worktree /r\nHEAD aaa\nbranch refs/heads/main\n\nworktree /r/.traceon/worktrees/x\nHEAD bbb\ndetached\n\nworktree /gone\nHEAD ccc\nbranch refs/heads/old\nprunable gitdir file points to non-existent location\n";
   assert.deepEqual(parsePorcelain(out), [
     { path: "/r", branch: "main", head: "aaa", prunable: false },
-    { path: "/r/.shrike/worktrees/x", branch: "", head: "bbb", prunable: false },
+    { path: "/r/.traceon/worktrees/x", branch: "", head: "bbb", prunable: false },
     { path: "/gone", branch: "old", head: "ccc", prunable: true },
   ]);
 });

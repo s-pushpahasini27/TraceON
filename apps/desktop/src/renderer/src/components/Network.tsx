@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import { useActions } from "../stores/actions.ts";
 import { byteLength, formatBytes, formatDuration, httpPath, isBackgroundAction, prettyBody, statusWords } from "../lib/format.ts";
 import { focusEvent } from "../hud/commands.ts";

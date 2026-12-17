@@ -1,4 +1,4 @@
-/* P-chain1..6 (design-system/README.md). Colours come from @shrike/design (--c-*). Amber is the branch taken, teal the ones not taken. */
+/* P-chain1..6 (design-system/README.md). Colours come from @traceon/design (--c-*). Amber is the branch taken, teal the ones not taken. */
 
 /* P-chain1 up next stack */
 .upn {
@@ -17,7 +17,7 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--c-abyss) 82%, color-mix(in srgb, var(--c-violet) 10%, transparent));
   outline: none;
-  animation: shrike-rise 260ms var(--ease-out);
+  animation: traceon-rise 260ms var(--ease-out);
 }
 .upn-card:focus-visible {
   border-color: color-mix(in srgb, var(--c-violet) 70%, transparent);

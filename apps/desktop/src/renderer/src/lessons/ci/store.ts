@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { CiLessonsState } from "@shrike/schema";
+import type { CiLessonsState } from "@traceon/schema";
 import { api, errorMessage } from "../../lib/api.ts";
 
 // CI: the pipeline map, pre-flight and lessons in the renderer. Main pushes "ci:update"; [Lesson Mastered] arrives on "ci:mastered".

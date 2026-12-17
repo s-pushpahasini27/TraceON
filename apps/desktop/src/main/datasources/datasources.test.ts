@@ -8,18 +8,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { after, before, describe, test } from "node:test";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import { InspectHub } from "../inspector.ts";
 import { discover, parseEnv, type Source } from "./discover.ts";
 import { directInspect, pick, plainError } from "./index.ts";
 
-const PW = "shrike-secret-pw";
+const PW = "traceon-secret-pw";
 const up = (port: number) => new Promise<boolean>((r) => net.connect(port, "127.0.0.1").on("connect", function (this: net.Socket) { this.destroy(); r(true); }).on("error", () => r(false)));
 const avail = { pg: await up(25432), mysql: await up(23306), redis: await up(26379), mongo: await up(27117) };
-const PG: Source = { engine: "postgres", from: ".env", host: "127.0.0.1", port: 25432, database: "shrike", url: `postgresql://postgres:${PW}@127.0.0.1:25432/shrike` };
-const MY: Source = { engine: "mysql", from: ".env", host: "127.0.0.1", port: 23306, database: "shrike", url: `mysql://root:${PW}@127.0.0.1:23306/shrike` };
+const PG: Source = { engine: "postgres", from: ".env", host: "127.0.0.1", port: 25432, database: "traceon", url: `postgresql://postgres:${PW}@127.0.0.1:25432/traceon` };
+const MY: Source = { engine: "mysql", from: ".env", host: "127.0.0.1", port: 23306, database: "traceon", url: `mysql://root:${PW}@127.0.0.1:23306/traceon` };
 const RD: Source = { engine: "redis", from: ".env", host: "127.0.0.1", port: 26379, url: `redis://:${PW}@127.0.0.1:26379/0` };
-const MG: Source = { engine: "mongodb", from: ".env", host: "127.0.0.1", port: 27117, database: "shrike_inspect", url: "mongodb://127.0.0.1:27117/shrike_inspect" };
+const MG: Source = { engine: "mongodb", from: ".env", host: "127.0.0.1", port: 27117, database: "traceon_inspect", url: "mongodb://127.0.0.1:27117/traceon_inspect" };
 const read = (s: Source, req: InspectRequest) => directInspect("/nowhere", req, [s])!;
 
 test("parseEnv: quotes, export, comments", () => {
@@ -27,7 +27,7 @@ test("parseEnv: quotes, export, comments", () => {
 });
 
 test("discover: URLs, split DB_* vars, Prisma sqlite, compose, supabase and firebase configs, sqlite files", () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-ds-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-ds-"));
   try {
     mkdirSync(join(root, "backend"));
     mkdirSync(join(root, "prisma"));
@@ -39,7 +39,7 @@ test("discover: URLs, split DB_* vars, Prisma sqlite, compose, supabase and fire
     writeFileSync(join(root, "docker-compose.yml"), `services:\n  db:\n    image: postgres:16\n    ports:\n      - "15999:5432"\n    environment:\n      POSTGRES_USER: shopper\n      POSTGRES_PASSWORD: pw2\n      POSTGRES_DB: shop\n`);
     writeFileSync(join(root, "supabase", "config.toml"), `[api]\nport = 15421\n\n[db]\nport = 15422\n`);
     writeFileSync(join(root, "firebase.json"), JSON.stringify({ emulators: { firestore: { port: 18080 } } }));
-    writeFileSync(join(root, ".firebaserc"), JSON.stringify({ projects: { default: "demo-shrike" } }));
+    writeFileSync(join(root, ".firebaserc"), JSON.stringify({ projects: { default: "demo-traceon" } }));
     writeFileSync(join(root, "data.sqlite"), "");
     assert.equal(discover(root).find((s) => s.from === "docker-compose.yml")?.url, "postgresql://shopper:pw2@127.0.0.1:15999/shop", "the first key under environment: counts");
     const found = discover(root).map(({ url, key, ...s }) => ({ ...s, secret: !!(url || key) }));
@@ -72,7 +72,7 @@ test("pick: a lane's host, port and database choose the source; an expected lane
   assert.equal(pick("data:sqlite:data.db", all)?.source, lite);
   assert.equal(pick("data:sqlite:other.db", all), undefined);
   assert.equal(pick("data:mysql", all), undefined);
-  assert.equal(pick("data:localhost:15433", all)?.source, b, "a place declared by host and port in .shrike/config.json");
+  assert.equal(pick("data:localhost:15433", all)?.source, b, "a place declared by host and port in .traceon/config.json");
   assert.equal(pick("data:localhost:5432/app", all)?.source, a);
   assert.equal(pick("data:localhost:9999", all), undefined);
 });
@@ -88,7 +88,7 @@ describe("sqlite", () => {
   let dir: string;
   let s: Source;
   before(() => {
-    dir = mkdtempSync(join(tmpdir(), "shrike-ds-lite-"));
+    dir = mkdtempSync(join(tmpdir(), "traceon-ds-lite-"));
     const db = new DatabaseSync(join(dir, "app.db"));
     db.exec("CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, password TEXT); INSERT INTO users (email, password) VALUES ('ada@x.io', 'hunter2'), ('bob@x.io', 'pw')");
     db.close();
@@ -131,7 +131,7 @@ describe("postgres", { skip: !avail.pg && "postgres container not up (packages/n
   });
 
   test("tables, rows, order, and writes fail inside the read-only transaction", async () => {
-    const t = await read(PG, { op: "tables", placeId: "data:postgres:localhost:25432/shrike" });
+    const t = await read(PG, { op: "tables", placeId: "data:postgres:localhost:25432/traceon" });
     assert.ok(t.op === "tables" && t.system === "postgres");
     assert.match(t.how, /^a read-only transaction on localhost:25432, from \.env\.$/);
     assert.equal(t.tables.find((x) => x.name === "inspect_items")?.rows, 2);
@@ -160,7 +160,7 @@ describe("mysql", { skip: !avail.mysql && "mysql container not up" }, () => {
   });
 
   test("tables, rows, search, and writes fail in the read-only transaction", async () => {
-    const t = await read(MY, { op: "tables", placeId: "data:mysql:localhost:23306/shrike" });
+    const t = await read(MY, { op: "tables", placeId: "data:mysql:localhost:23306/traceon" });
     assert.ok(t.op === "tables" && t.system === "mysql");
     assert.deepEqual(t.tables.find((x) => x.name === "inspect_users"), { name: "inspect_users", rows: 2, columns: [{ name: "id", pk: true }, { name: "firstName", pk: false }] });
     const r = await read(MY, { op: "rows", placeId: "data:mysql", table: "inspect_users", search: "gra" });
@@ -199,14 +199,14 @@ describe("mongodb", { skip: !avail.mongo && "mongo container not up" }, () => {
   before(async () => {
     const { MongoClient } = await import("mongodb");
     const c = await new MongoClient(MG.url!).connect();
-    const users = c.db("shrike_inspect").collection("users");
+    const users = c.db("traceon_inspect").collection("users");
     await users.deleteMany({});
     await users.insertMany([{ email: "ada@x.io", role: "admin" }, { email: "bob@x.io", tags: ["a"] }]);
     await c.close();
   });
 
   test("collections, documents, search; the facade can't write", async () => {
-    const t = await read(MG, { op: "tables", placeId: "data:mongodb:localhost:27117/shrike_inspect" });
+    const t = await read(MG, { op: "tables", placeId: "data:mongodb:localhost:27117/traceon_inspect" });
     assert.ok(t.op === "tables" && t.system === "mongodb");
     assert.deepEqual(t.tables, [{ name: "users", rows: 2, columns: [{ name: "_id", pk: true }, { name: "email", pk: false }, { name: "role", pk: false }, { name: "tags", pk: false }] }]);
     const r = await read(MG, { op: "rows", placeId: "data:mongodb", table: "users", search: "BOB" });
@@ -287,10 +287,10 @@ describe("http databases", () => {
     assert.deepEqual(t.tables, [{ name: "animals", rows: 1, columns: [{ name: "id", pk: true }, { name: "name", pk: false }, { name: "legs", pk: false }] }]);
     const r = (await read(s, { op: "rows", placeId: "data:firestore", table: "animals" })) as Extract<InspectResult, { op: "rows" }>;
     assert.deepEqual(r.rows, [["a1", "cat", 4]]);
-    const lane = `data:firestore:localhost:${port}/demo-shrike`;
+    const lane = `data:firestore:localhost:${port}/demo-traceon`;
     const t2 = await read(s, { op: "tables", placeId: lane });
-    assert.ok(t2.op === "tables" && /project demo-shrike/.test(t2.how ?? ""), "the page's project from the lane beats the settings' guess");
+    assert.ok(t2.op === "tables" && /project demo-traceon/.test(t2.how ?? ""), "the page's project from the lane beats the settings' guess");
     await read(s, { op: "rows", placeId: lane, table: "animals" });
-    assert.ok(seen.some((x) => x.includes("/projects/demo-shrike/") && x.includes("/documents/animals")), seen.join("\n"));
+    assert.ok(seen.some((x) => x.includes("/projects/demo-traceon/") && x.includes("/documents/animals")), seen.join("\n"));
   });
 });

@@ -39,10 +39,10 @@ export function FileView() {
     let live = true;
     setText(null); setTokens(undefined); setFailed(false); setDraft(null); setConfirm(false); setImage(null);
     if (IMAGE_EXT.test(path)) {
-      window.shrike.readFileDataUrl(path).then((u) => live && setImage(u)).catch(() => live && setFailed(true));
+      window.traceon.readFileDataUrl(path).then((u) => live && setImage(u)).catch(() => live && setFailed(true));
       return () => { live = false; };
     }
-    window.shrike
+    window.traceon
       .readFile(path)
       .then((t) => {
         if (!live) return;
@@ -74,7 +74,7 @@ export function FileView() {
     if (!file || draft === null || saving) return;
     setSaving(true);
     try {
-      await window.shrike.writeFile(file.path, draft);
+      await window.traceon.writeFile(file.path, draft);
       setText(draft);
       setTokens(await highlight(file.path, draft).catch(() => undefined));
       setDraft(null);
@@ -138,7 +138,7 @@ export function FileView() {
           className="f cursor-grab"
           draggable
           onDragStart={(e) => {
-            e.dataTransfer.setData("application/x-shrike-file", JSON.stringify({ path: file.path, line: kind === "code" ? file.line : undefined }));
+            e.dataTransfer.setData("application/x-traceon-file", JSON.stringify({ path: file.path, line: kind === "code" ? file.line : undefined }));
             e.dataTransfer.setData("text/plain", file.path);
             e.dataTransfer.effectAllowed = "copy";
           }}

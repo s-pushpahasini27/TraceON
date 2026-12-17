@@ -7,10 +7,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { _electron, type ElectronApplication, type Page } from "playwright";
 import electronPath from "electron"; // the binary's path when imported from Node
-import type { ActionView, DebugEvent, TimelineNode } from "@shrike/schema";
+import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 
 const desktop = join(import.meta.dirname, "..");
-export const SHOTS = process.env.SHRIKE_E2E_SHOTS ?? join(tmpdir(), "shrike-e2e");
+export const SHOTS = process.env.TRACEON_E2E_SHOTS ?? join(tmpdir(), "traceon-e2e");
 mkdirSync(SHOTS, { recursive: true });
 
 export async function waitFor<T>(what: string, fn: () => Promise<T | undefined | null | false> | T | undefined | null | false, timeoutMs = 30_000): Promise<T> {
@@ -42,10 +42,10 @@ export async function shot(app: ElectronApplication, name: string, prefix = "v5-
 
 /** Launch the built app; pass `userData` to relaunch on the same data (the caller removes it). */
 export async function launch(env: Record<string, string> = {}, keep?: string, args: string[] = []): Promise<{ app: ElectronApplication; win: Page; userData: string; cleanup(): Promise<void> }> {
-  const userData = keep ?? mkdtempSync(join(tmpdir(), "shrike-e2e-data-"));
-  // Every Run is Claude's start quest (R5): without SHRIKE_E2E_AGENT it plays the recorded start stream (fake-start.mjs).
-  const start = process.env.SHRIKE_E2E_AGENT || process.env.SHRIKE_CLAUDE_BIN ? {} : { SHRIKE_CLAUDE_BIN: startBin() };
-  const app = await _electron.launch({ executablePath: electronPath as unknown as string, args: [".", `--user-data-dir=${userData}`, ...args], cwd: process.env.SHRIKE_E2E_APP ?? desktop, env: { ...process.env, ...start, ...env } as Record<string, string> }); // SHRIKE_E2E_APP: a build kept apart from out/
+  const userData = keep ?? mkdtempSync(join(tmpdir(), "traceon-e2e-data-"));
+  // Every Run is Claude's start quest (R5): without TRACEON_E2E_AGENT it plays the recorded start stream (fake-start.mjs).
+  const start = process.env.TRACEON_E2E_AGENT || process.env.TRACEON_CLAUDE_BIN ? {} : { TRACEON_CLAUDE_BIN: startBin() };
+  const app = await _electron.launch({ executablePath: electronPath as unknown as string, args: [".", `--user-data-dir=${userData}`, ...args], cwd: process.env.TRACEON_E2E_APP ?? desktop, env: { ...process.env, ...start, ...env } as Record<string, string> }); // TRACEON_E2E_APP: a build kept apart from out/
   const win = await app.firstWindow();
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(1600, 1000));
   return {
@@ -63,23 +63,23 @@ export async function launch(env: Record<string, string> = {}, keep?: string, ar
 let startBinPath: string | undefined;
 function startBin(): string {
   if (startBinPath) return startBinPath;
-  startBinPath = join(mkdtempSync(join(tmpdir(), "shrike-e2e-start-")), "claude");
+  startBinPath = join(mkdtempSync(join(tmpdir(), "traceon-e2e-start-")), "claude");
   writeFileSync(startBinPath, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-claude.mjs")}" "$@"\n`, { mode: 0o755 });
   return startBinPath;
 }
 
 /** Wait for Claude's start quest to end ready (R5): the dock shows the live app. */
-export async function questReady(win: Page, timeoutMs = process.env.SHRIKE_E2E_AGENT === "1" ? 600_000 : 120_000): Promise<void> { // a real Claude start takes minutes
+export async function questReady(win: Page, timeoutMs = process.env.TRACEON_E2E_AGENT === "1" ? 600_000 : 120_000): Promise<void> { // a real Claude start takes minutes
   await waitFor(
     "the start quest to complete",
     async () => {
-      const p = await win.evaluate(() => window.shrike.getStartPlan());
+      const p = await win.evaluate(() => window.traceon.getStartPlan());
       if (p?.state === "failed") throw new Error(`the start failed: ${p.error}`);
       return p?.state === "ready";
     },
     timeoutMs,
   ).catch(async (e) => {
-    const p = await win.evaluate(() => window.shrike.getStartPlan()).catch(() => null);
+    const p = await win.evaluate(() => window.traceon.getStartPlan()).catch(() => null);
     throw new Error(`${(e as Error).message}\n${JSON.stringify(p?.steps?.map((s) => [s.title, s.state, s.detail]))}`);
   });
   await dismissResult(win, 3000);
@@ -98,7 +98,7 @@ export async function dismissResult(win: Page, waitMs = 0): Promise<void> {
 
 /** Run skills the recorded start wrote into a fixture in the repo (demo, shop, api-only open fixtures in place). */
 export function removeRunSkills(root: string): void {
-  const dir = join(root, ".shrike", "skills");
+  const dir = join(root, ".traceon", "skills");
   if (!existsSync(dir)) return;
   for (const f of readdirSync(dir)) if (/^run-/.test(f)) rmSync(join(dir, f), { recursive: true, force: true });
   if (!readdirSync(dir).length) rmSync(dir, { recursive: true, force: true });
@@ -122,7 +122,7 @@ export async function typeTodo(guest: Page, text: string): Promise<void> {
   await waitFor(`the input to read "${text}"`, async () => (await input.inputValue()) === text, 5000);
 }
 
-export const actions = (win: Page) => win.evaluate(() => window.shrike.getActions()) as Promise<ActionView[]>;
+export const actions = (win: Page) => win.evaluate(() => window.traceon.getActions()) as Promise<ActionView[]>;
 
 export async function addTodoAction(win: Page, after = 0): Promise<ActionView> {
   return waitFor(
@@ -205,12 +205,12 @@ export function freePort(): Promise<number> {
 
 /**
  * A throwaway copy of fixtures/<name> under the temp dir: node_modules linked entry by entry (so caches like .vite
- * stay private), local ports in .shrike/config.json moved (`ports`: old -> new), optionally a git repo with one commit.
+ * stay private), local ports in .traceon/config.json moved (`ports`: old -> new), optionally a git repo with one commit.
  */
 export function fixtureCopy(name: string, o: { ports?: Record<number, number>; git?: boolean } = {}): string {
   const src = join(repo, "fixtures", name);
-  const dst = join(mkdtempSync(join(tmpdir(), `shrike-e2e-${name}-`)), name);
-  cpSync(src, dst, { recursive: true, filter: (f) => !/\/(node_modules|\.venv|\.data|\.shrike\/(flows|worktrees|skills|commands))(\/|$)/.test(f.slice(src.length)) });
+  const dst = join(mkdtempSync(join(tmpdir(), `traceon-e2e-${name}-`)), name);
+  cpSync(src, dst, { recursive: true, filter: (f) => !/\/(node_modules|\.venv|\.data|\.traceon\/(flows|worktrees|skills|commands))(\/|$)/.test(f.slice(src.length)) });
   // The root's and each top folder's (web/, api/): node_modules entry by entry, a Python .venv whole.
   for (const d of ["", ...readdirSync(src).filter((e) => !e.startsWith(".") && e !== "node_modules")]) {
     if (existsSync(join(src, d, "node_modules"))) {
@@ -219,15 +219,15 @@ export function fixtureCopy(name: string, o: { ports?: Record<number, number>; g
     }
     if (existsSync(join(src, d, ".venv"))) symlinkSync(join(src, d, ".venv"), join(dst, d, ".venv"));
   }
-  const cfg = join(dst, ".shrike", "config.json");
+  const cfg = join(dst, ".traceon", "config.json");
   if (o.ports && existsSync(cfg)) {
     let text = readFileSync(cfg, "utf8");
     for (const [from, to] of Object.entries(o.ports)) text = text.replaceAll(`localhost:${from}`, `localhost:${to}`);
     writeFileSync(cfg, text);
   }
   if (o.git) {
-    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd: dst, stdio: "pipe" });
-    writeFileSync(join(dst, ".gitignore"), `${existsSync(join(src, ".gitignore")) ? readFileSync(join(src, ".gitignore"), "utf8") : ""}\nnode_modules\n.data\n.shrike/issues\n`);
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@traceon.invalid", ...args], { cwd: dst, stdio: "pipe" });
+    writeFileSync(join(dst, ".gitignore"), `${existsSync(join(src, ".gitignore")) ? readFileSync(join(src, ".gitignore"), "utf8") : ""}\nnode_modules\n.data\n.traceon/issues\n`);
     git("init", "-q", "-b", "main");
     git("add", "-A");
     git("commit", "-q", "-m", "start");
@@ -237,7 +237,7 @@ export function fixtureCopy(name: string, o: { ports?: Record<number, number>; g
 
 /** Git in a test repo, with a fixed author. */
 export const gitIn = (cwd: string, ...args: string[]): string =>
-  execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@shrike.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+  execFileSync("git", ["-c", "user.name=TRACEON e2e", "-c", "user.email=e2e@traceon.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
 
 /** An outside MCP client on TRACEON's own server (what the owner's Claude Code would be), from <userData>/mcp.json. */
 export async function mcpClient(app: ElectronApplication, name = "e2e") {
@@ -247,7 +247,7 @@ export async function mcpClient(app: ElectronApplication, name = "e2e") {
   const userData = await app.evaluate(({ app: a }) => a.getPath("userData"));
   const cfg = await waitFor("TRACEON's MCP server", () => existsSync(join(userData, "mcp.json")) && JSON.parse(readFileSync(join(userData, "mcp.json"), "utf8")));
   const c = new Client({ name, version: "0" });
-  await c.connect(new StreamableHTTPClientTransport(new URL(cfg.mcpServers.shrike.url), { requestInit: { headers: cfg.mcpServers.shrike.headers } }));
+  await c.connect(new StreamableHTTPClientTransport(new URL(cfg.mcpServers.traceon.url), { requestInit: { headers: cfg.mcpServers.traceon.headers } }));
   return {
     async call(tool: string, args: Record<string, unknown> = {}): Promise<string> {
       const r = await c.callTool({ name: tool, arguments: args }, undefined, { timeout: 600_000 });
@@ -257,7 +257,7 @@ export async function mcpClient(app: ElectronApplication, name = "e2e") {
   };
 }
 
-/** Open a folder through the welcome screen (SHRIKE_OPEN_FOLDER answers the folder picker). */
+/** Open a folder through the welcome screen (TRACEON_OPEN_FOLDER answers the folder picker). */
 export async function openFolder(win: Page): Promise<void> {
   await win.getByRole("button", { name: "Open a folder" }).click();
   await win.getByRole("banner").waitFor();
@@ -279,16 +279,16 @@ export function claudeSkillsListing(): string {
   return execFileSync("find", [dir, "-path", join(dir, "synced"), "-prune", "-o", "-exec", "stat", "-f", "%m %z %N", "{}", "+"], { encoding: "utf8" }).split("\n").sort().join("\n");
 }
 
-/** A recorded-stream `claude` for SHRIKE_CLAUDE_BIN (see fake-claude.mjs): env to launch with, its calls, and a session file's bytes. */
+/** A recorded-stream `claude` for TRACEON_CLAUDE_BIN (see fake-claude.mjs): env to launch with, its calls, and a session file's bytes. */
 export function fakeClaude(delayMs = 250) {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-e2e-claude-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-e2e-claude-"));
   const bin = join(dir, "claude");
   writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-claude.mjs")}" "$@"\n`, { mode: 0o755 });
   const calls = (): { kind: string; session: string; resume?: string; fork: boolean; goal: string; disallowed?: string }[] =>
     existsSync(join(dir, "calls.jsonl")) ? readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
   return {
     dir,
-    env: { SHRIKE_CLAUDE_BIN: bin, FAKE_CLAUDE_DIR: dir, FAKE_CLAUDE_DELAY: String(delayMs) },
+    env: { TRACEON_CLAUDE_BIN: bin, FAKE_CLAUDE_DIR: dir, FAKE_CLAUDE_DELAY: String(delayMs) },
     calls,
     finished: (session: string) => existsSync(join(dir, `done-${session}`)),
     session: (id: string) => readFileSync(join(dir, "sessions", `${id}.jsonl`), "utf8"),

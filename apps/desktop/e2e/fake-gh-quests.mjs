@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// A fake gh for the quests e2e (SHRIKE_GH_BIN): open issues to import, and issue create recorded, never sent. Calls: $SHRIKE_FAKE_GH_DIR/calls.log.
+// A fake gh for the quests e2e (TRACEON_GH_BIN): open issues to import, and issue create recorded, never sent. Calls: $TRACEON_FAKE_GH_DIR/calls.log.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 
 const a = process.argv.slice(2);
-const dir = process.env.SHRIKE_FAKE_GH_DIR;
+const dir = process.env.TRACEON_FAKE_GH_DIR;
 if (dir) appendFileSync(join(dir, "calls.log"), JSON.stringify(a) + "\n");
 const k = a.slice(0, 2).join(" ");
 const issues = [

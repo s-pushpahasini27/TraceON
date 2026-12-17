@@ -249,7 +249,7 @@ const LEX: Record<string, string> = {
   cancel: "cancel", abort: "cancel",
   all: "all", saadee: "all", saadi: "all", everything: "all", sab: "all", sabhi: "all", saari: "all", sari: "all", saare: "all", sare: "all", saara: "all", sara: "all", tous: "all", toutes: "all", alle: "all", every: "all",
   // fillers
-  the: "", a: "", an: "", panel: "", pane: "", tab: "", kya: "", me: "", my: "", please: "", pls: "", zara: "", na: "", yaar: "", bhai: "", just: "", now: "", ok: "", okay: "", hey: "", shrike: "", ji: "", jee: "", um: "", uh: "", hmm: "",
+  the: "", a: "", an: "", panel: "", pane: "", tab: "", kya: "", me: "", my: "", please: "", pls: "", zara: "", na: "", yaar: "", bhai: "", just: "", now: "", ok: "", okay: "", hey: "", traceon: "", ji: "", jee: "", um: "", uh: "", hmm: "",
   can: "", could: "", would: "", will: "", you: "", i: "", want: "", to: "", for: "", of: "", in: "", on: "", at: "", is: "", are: "", was: "", it: "", this: "", that: "", them: "", these: "", those: "",
   karo: "", kar: "", kare: "", kariye: "", karna: "", karen: "", do: "", de: "", dena: "", dijiye: "", lo: "", le: "", lena: "", ko: "", ki: "", ka: "", ke: "", hai: "", hain: "", hui: "", hua: "", huee: "", huaa: "", ho: "", raha: "",
   ye: "", yeh: "", wala: "", wale: "", wali: "", mein: "", pe: "", par: "", se: "", tak: "", kuch: "", kuchh: "", kuchch: "", ek: "", baar: "", bhi: "", toh: "", abhi: "", ise: "", isko: "", usko: "",

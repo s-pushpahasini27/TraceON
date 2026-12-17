@@ -1,5 +1,5 @@
 // Place inspector (docs/13 I): pure helpers for the dock views. Tested in logic.test.ts.
-import type { ActionView, Cell, DebugEvent, ProcessSpec, Route, TimelineNode } from "@shrike/schema";
+import type { ActionView, Cell, DebugEvent, ProcessSpec, Route, TimelineNode } from "@traceon/schema";
 import { allEvents, stripAnsi } from "../lib/format.ts";
 
 /** "[ 30, 'cart-1', null ]" (a node-agent params preview) -> [30, "cart-1", null]. */

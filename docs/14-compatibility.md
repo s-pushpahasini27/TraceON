@@ -51,7 +51,7 @@ Summary: every project opens, runs, records its trip and shows real data in the 
 
 Two notes on method:
 
-- The last round reused `.shrike/config.json` files for nestjs, remix, hono, express-redis and fastapi. Each holds only commands and ports a user can type in Setup. Remix, hono, express-redis and fastapi were also run in the round before with pure detection and no config, and passed. nestjs was not, so its Opens is partial.
+- The last round reused `.traceon/config.json` files for nestjs, remix, hono, express-redis and fastapi. Each holds only commands and ports a user can type in Setup. Remix, hono, express-redis and fastapi were also run in the round before with pure detection and no config, and passed. nestjs was not, so its Opens is partial.
 - Next projects run on Next's default port 3000, not the MANIFEST's 13000/13001. That is the project's own behavior and is correct.
 
 ## Database support matrix
@@ -130,7 +130,7 @@ Every read has a timeout, errors come back in plain words without the connection
 
 Plan, as built: Reddit users asked for Python. OpenTelemetry already gave a Python API its requests, queries and errors, but not what Node gets: every call into the app's own code in order, with arguments, return values and the exact file and line, nested under the request. `packages/python-agent` does that with the standard library only:
 
-1. **Loading**: the runner puts `packages/python-agent/src` first on `PYTHONPATH` (the user's own entries kept after it), so Python imports its `sitecustomize.py` at startup, which runs the one it shadows. Inert unless the `SHRIKE_*` variables are set and Python is 3.12 or newer.
+1. **Loading**: the runner puts `packages/python-agent/src` first on `PYTHONPATH` (the user's own entries kept after it), so Python imports its `sitecustomize.py` at startup, which runs the one it shadows. Inert unless the `TRACEON_*` variables are set and Python is 3.12 or newer.
 2. **Steps**: `sys.monitoring` (PEP 669) watches function starts and, only on functions that have been a step, returns and suspends; code outside the project root, `.venv` and `site-packages` is switched off after its first call. Previews are bounded and secret names masked.
 3. **Requests**: an import hook wraps the app's entry point when its framework loads (`Starlette.__call__` for FastAPI, `Flask.wsgi_app`, Django's `WSGIHandler` and `ASGIHandler`); a `contextvars` variable carries the trip across `await`, tasks and FastAPI's threadpool.
 4. **Queries**: `sqlite3.connect` returns a recording `Connection` subclass; place `data:sqlite:<file>` like node-agent. Since 2026-10-12 also psycopg 3 (`Cursor`, `AsyncCursor`), psycopg2 (`connect` hands out recording cursors), asyncpg (`Connection`, `PreparedStatement`), PyMySQL and mysqlclient, patched as they're imported, in the place node-agent names for the same server (`data:postgres:localhost:5432/app`). SQLAlchemy and the Django ORM over them are recorded once; a call a recorded call makes (asyncpg's `Pool`, PyMySQL's `executemany` loop) isn't recorded again, nor Django's connection setup or asyncpg's own `BEGIN`.
@@ -157,7 +157,7 @@ Stack combinations run end to end in the built app (headless, Playwright), scree
 
 | Combination | What worked | What broke | Fixed? | Test |
 |---|---|---|---|---|
-| Setup on a Python-only folder | "No web page found", one `api` process, SQLITE expected (from `import sqlite3`), port and command right | Without `.shrike/config.json`, a Flask app wasn't detected at all (FastAPI and Django only); `import sqlite3` didn't add the SQLITE place | Yes: Flask detected, `python app.py` when the file runs itself (port from `port=` or the `PORT` default), else `flask --app ... run`; `backend` is `flask` | `scanner.test.ts` "Python backends with no page" |
+| Setup on a Python-only folder | "No web page found", one `api` process, SQLITE expected (from `import sqlite3`), port and command right | Without `.traceon/config.json`, a Flask app wasn't detected at all (FastAPI and Django only); `import sqlite3` didn't add the SQLITE place | Yes: Flask detected, `python app.py` when the file runs itself (port from `port=` or the `PORT` default), else `flask --app ... run`; `backend` is `flask` | `scanner.test.ts` "Python backends with no page" |
 | Run (start agent) in a Claude Code worktree | | Any command with a path argument was refused ("never writes into a .claude folder") because the project's own path is under `.claude/worktrees`; Run stopped at Start api | Yes: only the part of a path under the project counts | `policy.test.ts` worktree test; e2e |
 | Run: `.venv/bin/uvicorn`, `.venv/bin/pip install` | `start_service` allowed `.venv/bin/uvicorn` as a project script | `run_command` asked "Run the script .venv/bin/uvicorn", and `.venv/bin/pip install -r requirements.txt` asked instead of being an allowed install | Yes: a venv's `bin/` tool is judged as the tool | `policy.test.ts` table |
 | API client route list | | "Routes in your code" was empty: no Python route scanning | Yes: FastAPI and Flask decorators, params as `:id`, handler file:line (prefixes of `APIRouter`/`Blueprint` not applied, Django `urls.py` not read) | `scanner.test.ts`; e2e asserts the four routes per app |
@@ -165,7 +165,7 @@ Stack combinations run end to end in the built app (headless, Playwright), scree
 | Explorer trip, FastAPI | EXPLORER lane, `create_order(order=OrderIn(...))`, `order_total(lines=[...], coupon='welcome10')`, `coupon_percent(code='welcome10')` returning `None`, both SELECTs in SQLITE, verdict BROKE, 500, caption with the TypeError | The raising line `main.py:66` is only in the step's error stack; the station shows `called at main.py:81`, as Node functions do | No (same as Node; a "failed at" line on the station would be a cross-language UI change) | e2e asserts the stack line |
 | Explorer trip, Flask | `is_free(room='Oak', night='2026-10-21')` returning `True`, `book(...)` returning `None`, the refused INSERT in SQLITE with `UNIQUE constraint failed: bookings.room, bookings.night`, snap there | Query locations are the helper's `conn.execute` line (`app.py:14`, exact); the business line is the `query()` step's `called at app.py:38` | Not a bug | e2e |
 | curl trip | CURL lane and card, same steps and snap | Flask: the card had no `-d` body; python-agent never captured Flask request bodies (werkzeug reads with `readinto`, which bypassed the wrapper) | Yes: `readinto` recorded | `test_agent.py` `test_wsgi_request`; e2e asserts `-d` on the card |
-| Cron script (Python, `SHRIKE_CALLER=cron`) | | Trips were "python-urllib · POST /orders" from outside the app: python-agent recorded no outgoing calls, so `SHRIKE_CALLER` did nothing for a Python script | Yes: in a `SHRIKE_CALLER` process, `http.client` calls (urllib, urllib3, requests) become `external_call` trips with a `traceparent`; trips now "cron · POST /orders", CRON lane, `$ python reorder.py`, the server's steps nested | `test_agent.py` `test_caller_script_calls_start_trips_with_a_traceparent`; e2e |
+| Cron script (Python, `TRACEON_CALLER=cron`) | | Trips were "python-urllib · POST /orders" from outside the app: python-agent recorded no outgoing calls, so `TRACEON_CALLER` did nothing for a Python script | Yes: in a `TRACEON_CALLER` process, `http.client` calls (urllib, urllib3, requests) become `external_call` trips with a `traceparent`; trips now "cron · POST /orders", CRON lane, `$ python reorder.py`, the server's steps nested | `test_agent.py` `test_caller_script_calls_start_trips_with_a_traceparent`; e2e |
 | Missing venv | The R-tools check uses the venv's Python, else `python3`; a missing venv is not a missing tool (Claude creates it; `python3 -m venv` and now `.venv/bin/pip install` are allowed) | | By design | `tools.test.ts` (existing) |
 
 Gaps left: a Python server's logs aren't recorded (its outgoing calls and row changes are since 2026-10-12); route prefixes from `include_router`/`register_blueprint` and Django routes aren't scanned; the cron lane's first station reads "fetch POST /orders" for a Python urllib call (the Thread's generic word for a call).
@@ -189,11 +189,11 @@ Found and fixed on the way (each with a test):
 
 - A Python `KeyError` read as `with_tax() failed: 'reduced'`; it now says `KeyError: 'reduced'` (and an empty message names its type).
 - "What this click changed" said "Nothing changed in the database" after a Python server wrote to Postgres through psycopg, or wrote to SQLite (python-agent records the statement but not the rows). It now says TRACEON can't tell what changed.
-- A database lane declared by host and port in `.shrike/config.json` (`"localhost:4622"`) couldn't be read; it now matches the project's settings by host and port.
+- A database lane declared by host and port in `.traceon/config.json` (`"localhost:4622"`) couldn't be read; it now matches the project's settings by host and port.
 - A compose `environment:` map lost its first key, so `POSTGRES_USER` was dropped and the read was refused.
 - With both OpenTelemetry instrumentations (SQLAlchemy and psycopg) every query showed twice; the inner span is folded.
 - A virtualenv in a subfolder (`app/.venv`) counted as project code: async endpoints showed `called at uvicorn:6`.
-- (2026-10-12) Postgres queries landed in their own `data:postgres:localhost:4622/edge` lane beside the empty Postgres place `.shrike/config.json` declares for `localhost:4622`; a database on a declared host now joins that place.
+- (2026-10-12) Postgres queries landed in their own `data:postgres:localhost:4622/edge` lane beside the empty Postgres place `.traceon/config.json` declares for `localhost:4622`; a database on a declared host now joins that place.
 
 Gaps, most often hit first:
 
@@ -206,7 +206,7 @@ Gaps, most often hit first:
 
 ### React + Python
 
-2026-10-12, Python 3.12 venvs, React 19.3, Vite 6, FastAPI 0.143 on uvicorn 0.54 (`--reload`), Django 6.1 `runserver` with django-cors-headers 4.9. Both fixtures have no `.shrike/config.json`; `apps/desktop/e2e/react-python.test.ts` runs each through the Vite proxy and cross-origin (4 of 4 pass).
+2026-10-12, Python 3.12 venvs, React 19.3, Vite 6, FastAPI 0.143 on uvicorn 0.54 (`--reload`), Django 6.1 `runserver` with django-cors-headers 4.9. Both fixtures have no `.traceon/config.json`; `apps/desktop/e2e/react-python.test.ts` runs each through the Vite proxy and cross-origin (4 of 4 pass).
 
 | Combination | Fixture | Setup finds both | Click and submit join | Python steps with values | SQLite query | Snap at the Python line | Notes |
 |---|---|---|---|---|---|---|---|
@@ -245,7 +245,7 @@ Status on 2026-10-11, e2e `apps/desktop/e2e/missing-tools.test.ts` with a fake l
 |---|---|---|---|
 | No `node` on PATH (todo-app) | Claude ran `node -v` (failed), started the dev command anyway, and the quest failed after about 2 minutes with "No answer from http://localhost:5173 after 90s" | Run stops in under 2s: "Your app needs Node.js, and it isn't on this computer." with the download page (or `brew install node`) and Check again; Claude never starts | e2e no Node; unit |
 | Node only in `~/.zshrc` (nvm, opened from Finder) | Not found: every command runs in `-lc` | Found at startup and on Check again; the todo-app runs | e2e no Node (Check again); `platform.test.ts` with a real zsh |
-| Node 16 or 18.17 | Every Node process, the dev server and `npm` itself, exits 9 at once with `--import= is not allowed in NODE_OPTIONS` | The app runs without the recorder; the quest says "Node.js v18.17.1 is older than 18.19, so TRACEON can't see inside your server" | e2e old Node (`SHRIKE_E2E_OLD_NODE`); unit |
+| Node 16 or 18.17 | Every Node process, the dev server and `npm` itself, exits 9 at once with `--import= is not allowed in NODE_OPTIONS` | The app runs without the recorder; the quest says "Node.js v18.17.1 is older than 18.19, so TRACEON can't see inside your server" | e2e old Node (`TRACEON_E2E_OLD_NODE`); unit |
 | pnpm, Yarn or Bun missing | Claude met `command not found` and tried other ways | Stops with "This project uses pnpm, and it isn't on this computer." and `npm install -g pnpm` (or `brew install pnpm`) | e2e; unit |
 | No `node_modules` (fresh clone) | Claude installs (an allowed category, R6); the old quick start adds "Your project's packages aren't installed" on exit 127 | Unchanged | `start/policy.test.ts`, `runner.test.ts` |
 | No Python, or macOS's `python3` stub without the developer tools | Claude met the error and tried other ways | Stops with "Your app has Python code, and Python isn't on this computer." and `brew install python@3.12` or the download page | e2e; unit |

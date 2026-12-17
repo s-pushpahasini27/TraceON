@@ -9,7 +9,7 @@ import { thinkingText, toolResultStep, toolUseStep, usageDelta, type StepInput }
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 test("X1 activity: plain words with the target, per tool", () => {
-  const act = (tool: string, input: unknown) => toolUseStep(`mcp__shrike__${tool}`, input).activity;
+  const act = (tool: string, input: unknown) => toolUseStep(`mcp__traceon__${tool}`, input).activity;
   assert.equal(act("read_file", { path: "server/todos.controller.ts", startLine: 10, endLine: 30 }), "Reading todos.controller.ts lines 10-30");
   assert.equal(act("read_file", { path: "server/db.ts" }), "Reading db.ts");
   assert.equal(act("read_file", { path: "server/db.ts", startLine: 40 }), "Reading db.ts from line 40");
@@ -24,22 +24,22 @@ test("X1 activity: plain words with the target, per tool", () => {
 });
 
 test("X2 files: reads with their real range, search hits per file, proposed edits", () => {
-  const read = toolResultStep("mcp__shrike__read_file", "server/todos.controller.ts lines 10-30\n10| x", false);
+  const read = toolResultStep("mcp__traceon__read_file", "server/todos.controller.ts lines 10-30\n10| x", false);
   assert.deepEqual(read.files, [{ path: "server/todos.controller.ts", action: "read", lines: [10, 30] }]);
-  assert.equal(toolResultStep("mcp__shrike__read_file", "server/x.ts lines 1-2", true).files, undefined); // errors touch nothing
+  assert.equal(toolResultStep("mcp__traceon__read_file", "server/x.ts lines 1-2", true).files, undefined); // errors touch nothing
 
-  const search = toolResultStep("mcp__shrike__search_code", "server/a.ts:18: const userId\nserver/db.ts:9: run(x)\nserver/db.ts:4: insert(userId)", false);
+  const search = toolResultStep("mcp__traceon__search_code", "server/a.ts:18: const userId\nserver/db.ts:9: run(x)\nserver/db.ts:4: insert(userId)", false);
   assert.deepEqual(search.files, [
     { path: "server/a.ts", action: "search", lines: [18, 18] },
     { path: "server/db.ts", action: "search", lines: [4, 9] },
   ]);
-  assert.equal(toolResultStep("mcp__shrike__search_code", 'No matches for "zzz".', false).files, undefined);
+  assert.equal(toolResultStep("mcp__traceon__search_code", 'No matches for "zzz".', false).files, undefined);
 
-  const spaced = toolResultStep("mcp__shrike__read_file", "src/My Page.tsx lines 1-5\n1| x", false);
+  const spaced = toolResultStep("mcp__traceon__read_file", "src/My Page.tsx lines 1-5\n1| x", false);
   assert.deepEqual(spaced.files, [{ path: "src/My Page.tsx", action: "read", lines: [1, 5] }]);
   assert.equal(spaced.text, "Read My Page.tsx lines 1 to 5");
 
-  const patch = toolUseStep("mcp__shrike__propose_patch", { files: [{ path: "server/db.ts", edits: [] }, { path: "server/db.ts", edits: [] }], rationale: "r" });
+  const patch = toolUseStep("mcp__traceon__propose_patch", { files: [{ path: "server/db.ts", edits: [] }, { path: "server/db.ts", edits: [] }], rationale: "r" });
   assert.deepEqual(patch.files, [{ path: "server/db.ts", action: "edit" }]);
 });
 

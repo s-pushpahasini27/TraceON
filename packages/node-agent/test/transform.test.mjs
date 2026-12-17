@@ -6,7 +6,7 @@ import { preview } from "../src/preview.mjs";
 const defs = [];
 const calls = [];
 before(() => {
-  globalThis.__shrike = {
+  globalThis.__traceon = {
     def: (_file, entries) => defs.push(...entries),
     run(id, args, fn) {
       calls.push({ id, args: Array.from(args) });
@@ -14,7 +14,7 @@ before(() => {
     },
   };
 });
-after(() => delete globalThis.__shrike);
+after(() => delete globalThis.__traceon);
 
 let n = 0;
 const evaluate = async (code) => (await import(`data:text/javascript,${encodeURIComponent(code)}%0A//${n++}`)).default;
@@ -106,7 +106,7 @@ for (const [name, code] of Object.entries(cases)) {
 }
 
 test("wraps the right functions", async () => {
-  const has = (code) => compile(code).then((out) => out.includes("__shrike.run("));
+  const has = (code) => compile(code).then((out) => out.includes("__traceon.run("));
   assert.equal(await has(cases.skipped), false, "generators, getters and setters stay untouched");
   assert.equal(await has("class A { constructor() { this.a = 1; } }"), false);
   assert.equal(await has("function f(a) { var a; return a; }"), false);

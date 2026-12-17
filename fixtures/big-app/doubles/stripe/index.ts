@@ -1,4 +1,4 @@
-// A small stand-in for Stripe's PaymentIntents API, so Bazaar runs offline. Declared "outside" in .shrike/config.json.
+// A small stand-in for Stripe's PaymentIntents API, so Bazaar runs offline. Declared "outside" in .traceon/config.json.
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { readJson, send, serve } from "../../services/shared/http.ts";

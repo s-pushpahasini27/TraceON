@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cssVariables, palette, THEME_IDS, themes } from "@shrike/design";
+import { cssVariables, palette, THEME_IDS, themes } from "@traceon/design";
 import { contrast, DEFAULT_PREF, parsePref, pick, resolve } from "./logic.ts";
 
 test("every theme's text passes WCAG AA on its grounds; high contrast passes AAA", () => {

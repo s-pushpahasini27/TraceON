@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ApiRequest } from "@shrike/schema";
+import type { ApiRequest } from "@traceon/schema";
 import { blankReq, bulkParse, bulkText, cookiesOf, defaultResponseName, findMatches, fromApi, fromCapture, fromRoute, hiddenSecret, isKnown, makeScope, paramsFromUrl, pathOf, pathParams, row, scrubReq, segments, stepMatch, toApi, urlWithParams } from "./model.ts";
 
 test("{{vars}} split into highlightable segments; the scope says which are known", () => {

@@ -1,18 +1,18 @@
 // Missing tools (docs/14): a computer without Node, a package manager or Python, with Node too old for the recorder, or with
-// Node only in ~/.zshrc (nvm, opened from Finder). Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>).
+// Node only in ~/.zshrc (nvm, opened from Finder). Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>).
 // A fake login shell stands in for the user's: system folders, then the PATH it was given (as path_helper does), then what
-// the fake HOME's profile (-l) and rc (-i) add. SHRIKE_E2E_OLD_NODE=<a Node 18.17 bin folder> adds the old-Node case.
+// the fake HOME's profile (-l) and rc (-i) add. TRACEON_E2E_OLD_NODE=<a Node 18.17 bin folder> adds the old-Node case.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import type { StartPlan } from "@shrike/schema";
+import type { StartPlan } from "@traceon/schema";
 import type { Page } from "playwright";
 import { fixtureCopy, freePort, key, launch, openFolder, questReady, shot, sleep, waitFor } from "./helpers.ts";
 
 function fakeHome(o: { rc?: string; bin?: Record<string, string> } = {}) {
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "shrike-e2e-home-")));
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "traceon-e2e-home-")));
   const shell = join(home, "fake-shell");
   writeFileSync(shell, `#!/bin/bash\nflags=$1; shift\nexport PATH=$HOME/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\ncase $flags in *i*) [ -f "$HOME/.fake_rc" ] && . "$HOME/.fake_rc";; esac\nexec /bin/bash -c "$@"\n`, { mode: 0o755 });
   if (o.rc) writeFileSync(join(home, ".fake_rc"), o.rc);
@@ -29,17 +29,17 @@ function nodeDir(home: string, from = dirname(process.execPath)): string {
   return dir;
 }
 
-/** A tiny app: one file served by `command`, declared in .shrike/config.json the way the recorded start reads it. */
+/** A tiny app: one file served by `command`, declared in .traceon/config.json the way the recorded start reads it. */
 function tinyApp(files: Record<string, string>, command: string, port: number): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "shrike-e2e-tiny-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "traceon-e2e-tiny-")));
   for (const [f, text] of Object.entries(files)) writeFileSync(join(root, f), text);
-  mkdirSync(join(root, ".shrike"));
-  writeFileSync(join(root, ".shrike", "config.json"), JSON.stringify({ devCommand: command, appUrl: `http://localhost:${port}` }));
+  mkdirSync(join(root, ".traceon"));
+  writeFileSync(join(root, ".traceon", "config.json"), JSON.stringify({ devCommand: command, appUrl: `http://localhost:${port}` }));
   writeFileSync(join(root, "index.html"), "<title>Tiny</title><h1>Tiny app</h1>");
   return root;
 }
 
-const plan = (win: Page) => win.evaluate(() => window.shrike.getStartPlan()) as Promise<StartPlan | null>;
+const plan = (win: Page) => win.evaluate(() => window.traceon.getStartPlan()) as Promise<StartPlan | null>;
 const ended = (win: Page, ms = 30_000) => waitFor("the start to end", async () => {
   const p = await plan(win);
   return p && (p.state === "failed" || p.state === "ready") ? p : undefined;
@@ -50,7 +50,7 @@ test("no Node: Run says so in seconds with the command to get it; Check again fi
   const { home, env } = fakeHome();
   const root = fixtureCopy("todo-app");
   writeFileSync(join(root, "docker-compose.yml"), "services: {}\n");
-  const { app, win, cleanup } = await launch({ ...env, SHRIKE_OPEN_FOLDER: root });
+  const { app, win, cleanup } = await launch({ ...env, TRACEON_OPEN_FOLDER: root });
   try {
     await openFolder(win);
     const t0 = Date.now();
@@ -73,7 +73,7 @@ test("no Node: Run says so in seconds with the command to get it; Check again fi
     await questReady(win);
     const after = await plan(win);
     assert.deepEqual(after?.tools?.map((t) => t.tool), ["docker"]);
-    assert.equal(await win.evaluate(() => window.shrike.getRunStatus().then((s) => s.state)), "running");
+    assert.equal(await win.evaluate(() => window.traceon.getRunStatus().then((s) => s.state)), "running");
   } finally {
     await cleanup();
   }
@@ -88,7 +88,7 @@ test("a package manager or Python that isn't there: blocked with how to get it",
   const py = fakeHome({ bin: { python3: 'echo "xcrun: error: invalid active developer path (/Library/Developer/CommandLineTools)" >&2; exit 1' } });
   const pyApp = tinyApp({ "requirements.txt": "flask\n" }, "python3 -m http.server 5998", 5998);
   for (const [name, e, root, tool, command] of [["no-pnpm", env, pnpmApp, "pnpm", "npm install -g pnpm"], ["no-python", py.env, pyApp, "python", undefined]] as const) {
-    const { app, win, cleanup } = await launch({ ...e, SHRIKE_OPEN_FOLDER: root });
+    const { app, win, cleanup } = await launch({ ...e, TRACEON_OPEN_FOLDER: root });
     try {
       await openFolder(win);
       await run(win);
@@ -111,7 +111,7 @@ test("Python older than 3.12: the app still runs, and TRACEON says steps need 3.
   env.PATH = `${nodeDir(home)}:${env.PATH}`; // the recorded start checks node -v first
   const port = await freePort();
   const root = tinyApp({ "requirements.txt": "flask\n" }, `python3 -m http.server ${port}`, port);
-  const { app, win, cleanup } = await launch({ ...env, SHRIKE_OPEN_FOLDER: root });
+  const { app, win, cleanup } = await launch({ ...env, TRACEON_OPEN_FOLDER: root });
   try {
     await openFolder(win);
     await run(win);
@@ -126,14 +126,14 @@ test("Python older than 3.12: the app still runs, and TRACEON says steps need 3.
   }
 });
 
-const OLD = process.env.SHRIKE_E2E_OLD_NODE;
-test("Node older than 18.19: the app runs without the recorder instead of failing to start", { timeout: 180_000, skip: !OLD && "set SHRIKE_E2E_OLD_NODE to a Node 18.17 bin folder" }, async () => {
+const OLD = process.env.TRACEON_E2E_OLD_NODE;
+test("Node older than 18.19: the app runs without the recorder instead of failing to start", { timeout: 180_000, skip: !OLD && "set TRACEON_E2E_OLD_NODE to a Node 18.17 bin folder" }, async () => {
   const { home, env } = fakeHome();
   env.PATH = `${nodeDir(home, OLD)}:${env.PATH}`;
   const port = await freePort();
   const server = `require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(${port}, () => console.log("Local: http://localhost:${port}/"));`;
   const root = tinyApp({ "server.js": server, "package.json": JSON.stringify({ name: "tiny", scripts: { dev: "node server.js" } }) }, "npm run dev", port);
-  const { app, win, cleanup } = await launch({ ...env, SHRIKE_OPEN_FOLDER: root });
+  const { app, win, cleanup } = await launch({ ...env, TRACEON_OPEN_FOLDER: root });
   try {
     await openFolder(win);
     await run(win);
@@ -154,7 +154,7 @@ test("no git (macOS without the developer tools) and no Claude: plain words, not
   const { home, env } = fakeHome({ bin: { git: 'echo "xcrun: error: invalid active developer path (/Library/Developer/CommandLineTools)" >&2; exit 1' } });
   env.PATH = `${nodeDir(home)}:${env.PATH}`;
   const root = fixtureCopy("todo-app", { git: true });
-  const { app, win, cleanup } = await launch({ ...env, SHRIKE_OPEN_FOLDER: root, SHRIKE_CLAUDE_BIN: "", ANTHROPIC_API_KEY: "" });
+  const { app, win, cleanup } = await launch({ ...env, TRACEON_OPEN_FOLDER: root, TRACEON_CLAUDE_BIN: "", ANTHROPIC_API_KEY: "" });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);

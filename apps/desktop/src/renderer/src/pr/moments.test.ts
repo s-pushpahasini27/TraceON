@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { PrCheck, PrInfo, PrView } from "@shrike/schema";
+import type { PrCheck, PrInfo, PrView } from "@traceon/schema";
 import { prMoment } from "./moments.ts";
 
 const now = Date.parse("2026-10-09T12:00:00Z");

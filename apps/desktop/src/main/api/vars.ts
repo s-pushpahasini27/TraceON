@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { ApiKv } from "@shrike/schema";
+import type { ApiKv } from "@traceon/schema";
 
 export type Scope = Record<string, string>;
 

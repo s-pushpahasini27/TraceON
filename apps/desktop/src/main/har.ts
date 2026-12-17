@@ -12,7 +12,7 @@
 // yet). Firefox and Safari HARs differ slightly (no _initiator, content.text sometimes base64); neither
 // field is read here, and base64 bodies are decoded.
 import { z } from "zod";
-import type { DebugEvent, IngestMessage } from "@shrike/schema";
+import type { DebugEvent, IngestMessage } from "@traceon/schema";
 import { dataKind, toData } from "../../../../packages/browser-agent/src/data.ts";
 import { MAX_EVENTS, MAX_TRIP_EVENTS, randomHex } from "./store.ts";
 

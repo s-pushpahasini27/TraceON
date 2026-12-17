@@ -3,7 +3,7 @@
 // fuel ring (its segments add up to the context in use), and race cards that show the same X-ray while they work.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { AgentUsage, ContextMap, Race } from "@shrike/schema";
+import type { AgentUsage, ContextMap, Race } from "@traceon/schema";
 import { fakeClaude, fixtureCopy, gitIn, launch, listening, shot, sleep, todoAskAgent, waitFor } from "./helpers.ts";
 
 /** Two ports, free along with their +100 and +200 worktree shifts. */
@@ -24,13 +24,13 @@ test("x-ray: activity, file chips open the file view, thinking, skill, tokens, c
   const [web, api] = freePair();
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api }, git: true });
   const cc = fakeClaude(450);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env });
   const pill = win.locator('aside[aria-label="Agent"]');
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await win.evaluate(() => {
       (window as any).__usage = [];
-      window.shrike.on("agent:usage", (u) => (window as any).__usage.push(u));
+      window.traceon.on("agent:usage", (u) => (window as any).__usage.push(u));
     });
     const broken = await todoAskAgent(app, win, web, "When I click Add Todo nothing shows up");
 
@@ -56,7 +56,7 @@ test("x-ray: activity, file chips open the file view, thinking, skill, tokens, c
     const main = await waitFor("main's session", () => cc.calls().find((c) => c.kind === "main"));
     await waitFor("main to finish", () => cc.finished(main.session), 30_000);
     await sleep(800);
-    const runId = (await win.evaluate(() => window.shrike.listRuns())).find((r) => !r.parentRunId)!.id;
+    const runId = (await win.evaluate(() => window.traceon.listRuns())).find((r) => !r.parentRunId)!.id;
     const ring = (await win.evaluate(() => (window as any).__usage as AgentUsage[])).filter((u) => u.runId === runId).at(-1)!;
 
     // X3, X4: thinking strip collapsed to one line, opens to the latest reasoning; the skill chip is lit.
@@ -92,7 +92,7 @@ test("x-ray: activity, file chips open the file view, thinking, skill, tokens, c
     await win.locator(".fuel-ring").click();
     const panel = win.getByRole("region", { name: "What fills your agent's context" });
     await panel.waitFor();
-    const map = (await win.evaluate((id) => window.shrike.getContextMap(id), runId)) as ContextMap;
+    const map = (await win.evaluate((id) => window.traceon.getContextMap(id), runId)) as ContextMap;
     const sum = map.segments.reduce((a, s) => a + s.tokens, 0);
     console.log("context map:", map.segments.map((s) => `${s.label}=${s.tokens}${s.estimated ? "~" : ""}`).join(" | "), "total", map.totalTokens, "ring", ring.contextTokens);
     assert.equal(sum, map.totalTokens, "segments sum to the map's total");
@@ -108,8 +108,8 @@ test("x-ray: activity, file chips open the file view, thinking, skill, tokens, c
     await panel.getByRole("button", { name: "Close" }).click();
 
     // X7: a fix race; each card shows the activity line, skill, file chips and tokens while it works.
-    await win.evaluate(() => window.shrike.on("race:update", (r) => ((window as any).__race = r)));
-    const raced = win.evaluate((id) => window.shrike.startRace(id, 2), broken.id) as Promise<Race>;
+    await win.evaluate(() => window.traceon.on("race:update", (r) => ((window as any).__race = r)));
+    const raced = win.evaluate((id) => window.traceon.startRace(id, 2), broken.id) as Promise<Race>;
     await win.getByRole("button", { name: /^Allow/ }).click({ timeout: 20_000 });
     const race = win.getByRole("region", { name: "Fix race" });
     await race.waitFor({ timeout: 60_000 });
@@ -133,8 +133,8 @@ test("x-ray: activity, file chips open the file view, thinking, skill, tokens, c
     await race.getByRole("button", { name: "Throw them away" }).click({ timeout: 20_000 }); // no candidate patched, so none worked
     const allow = win.getByRole("button", { name: /^Allow/ });
     if (await allow.waitFor({ timeout: 5000 }).then(() => true, () => false)) await allow.click();
-    await waitFor("race worktrees gone", async () => (await win.evaluate(() => window.shrike.listWorktrees())).length === 1, 60_000);
-    await win.evaluate(() => window.shrike.stop());
+    await waitFor("race worktrees gone", async () => (await win.evaluate(() => window.traceon.listWorktrees())).length === 1, 60_000);
+    await win.evaluate(() => window.traceon.stop());
   } catch (err) {
     await shot(app, "xray-failure", "v6").catch(() => {});
     throw err;

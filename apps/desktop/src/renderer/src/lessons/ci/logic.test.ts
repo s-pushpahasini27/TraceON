@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { CiJob, PreflightRun } from "@shrike/schema";
+import type { CiJob, PreflightRun } from "@traceon/schema";
 import { hostedLine, jobLine, jobTone, lanes, recordLine, resultParts, short, sideBySide, skillLine, skippedLine, touchLine } from "./logic.ts";
 
 const job = (o: Partial<CiJob> & { name: string }): CiJob => ({ id: o.name, workflow: "CI-pr", file: "ci.yml", system: "github", stage: 0, needs: [], services: [], env: {}, secrets: [], steps: [], scope: [], ...o });

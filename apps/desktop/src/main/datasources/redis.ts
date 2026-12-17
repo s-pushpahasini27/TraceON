@@ -1,6 +1,6 @@
 // Redis look-inside: its own short connection that can only send the read commands listed here.
 import { createClient } from "redis";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
 import type { Source } from "./discover.ts";
 import { clamp, MAX_CELL, type Ctx } from "./index.ts";
 

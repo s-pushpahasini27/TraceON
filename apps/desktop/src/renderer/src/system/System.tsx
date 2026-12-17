@@ -1,6 +1,6 @@
 import "./system.css";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { SkillEvent, SkillRank, StartReward, StartStep } from "@shrike/schema";
+import type { SkillEvent, SkillRank, StartReward, StartStep } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { cx } from "../components/ui.tsx";
 import { improvedAgo, useSkills } from "../stores/skills.ts";

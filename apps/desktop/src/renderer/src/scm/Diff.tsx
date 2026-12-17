@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MessageSquare } from "lucide-react";
-import type { PrThread, ScmDiff, ScmDiffLine } from "@shrike/schema";
+import type { PrThread, ScmDiff, ScmDiffLine } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { CODE_FG, highlight, type Token } from "../lib/highlight.ts";
 import { useAgent } from "../stores/agent.ts";
@@ -13,7 +13,7 @@ import { useScm } from "./store.ts";
 // SC6: a file's changes, split or inline, syntax coloured, the words that changed lit. Opens beside the dock, over the stage.
 
 const AREA_WORD = { conflicts: "conflicts", staged: "staged", changes: "not staged", untracked: "new file", branch: "on this branch", commit: "in this commit" } as const;
-const SPLIT_KEY = "shrike.diff.split";
+const SPLIT_KEY = "traceon.diff.split";
 
 type Side = Map<ScmDiffLine, Token[]>;
 type Notes = Map<number, PrThread[]>; // SC8: open review threads by new-file line

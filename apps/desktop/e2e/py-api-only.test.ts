@@ -6,10 +6,10 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ActionView, DebugEvent, RunStatus } from "@shrike/schema";
+import type { ActionView, DebugEvent, RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, flatten, launch, listening, questReady, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
 const card = (win: Page, id: string) => win.locator(`.th-trip[data-trip="${id}"] .th-term`).innerText();
 const events = async (win: Page, id: string) => flatten((await actions(win)).find((a) => a.id === id)?.tree ?? []);
@@ -42,7 +42,7 @@ const cases: Case[] = [
     ],
     // The raising line is in the error's stack; the station, like a Node function, shows where it was called.
     snap: { lane: "service:api", label: /^order_total\(\)$/, where: /^called at main\.py:81\b/, stack: 'main.py", line 66, in order_total' },
-    cron: "sleep 2; SHRIKE_CALLER=cron REORDER_EVERY=3 .venv/bin/python reorder.py",
+    cron: "sleep 2; TRACEON_CALLER=cron REORDER_EVERY=3 .venv/bin/python reorder.py",
     cronLabel: "cron · POST /orders",
   },
   {
@@ -58,14 +58,14 @@ const cases: Case[] = [
       { name: "book()", args: ["room='Oak'", "night='2026-10-21'", "guest='kai@example.com'"], returned: "None" },
     ],
     snap: { lane: "data:sqlite:bookings.db", label: /^INSERT INTO bookings/, chip: /UNIQUE constraint failed: bookings\.room, bookings\.night/, where: /^app\.py:14\b/ },
-    cron: "sleep 2; SHRIKE_CALLER=cron SYNC_EVERY=3 .venv/bin/python channel_sync.py",
+    cron: "sleep 2; TRACEON_CALLER=cron SYNC_EVERY=3 .venv/bin/python channel_sync.py",
     cronLabel: "cron · POST /api/bookings",
   },
 ];
 
 for (const c of cases) {
   const ROOT = join(import.meta.dirname, "../../../fixtures", c.fixture);
-  const CONFIG = join(ROOT, ".shrike/config.json");
+  const CONFIG = join(ROOT, ".traceon/config.json");
   const python = join(ROOT, ".venv/bin/python");
   const ready = existsSync(python) && spawnSync(python, ["-c", "import sys; assert sys.version_info >= (3, 12)"]).status === 0;
   const skip = !ready && `needs fixtures/${c.fixture}/.venv on Python 3.12+ (see its README)`;
@@ -74,7 +74,7 @@ for (const c of cases) {
   test(`${c.fixture}: no page; explorer, curl and cron trips carry the Python steps, values and the line that broke`, { skip, timeout: 300_000 }, async () => {
     assert.equal(listening([c.port]), "", `${c.port} must be free`);
     const original = readFileSync(CONFIG, "utf8");
-    const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: ROOT });
+    const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: ROOT });
     try {
       await win.emulateMedia({ reducedMotion: "no-preference" });
       await win.getByRole("button", { name: "Open a folder" }).click();

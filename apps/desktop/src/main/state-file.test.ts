@@ -10,7 +10,7 @@ import { createWorkspaces } from "./workspaces.ts";
 const broken = (dir: string, name: string) => readdirSync(dir).filter((f) => f.startsWith(`${name}.broken-`));
 
 test("a damaged state file is kept aside once per damage, never overwritten; missing and empty files read as undefined", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-state-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-state-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   t.mock.method(console, "warn", () => {});
   const f = join(dir, "s.json");
@@ -35,7 +35,7 @@ test("a damaged state file is kept aside once per damage, never overwritten; mis
 });
 
 test("a save into a read-only folder fails in plain words and leaves no temp file", { skip: process.getuid?.() === 0 || process.platform === "win32" }, async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-state-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-state-"));
   const ro = join(dir, "ro");
   mkdirSync(ro);
   writeFileSync(join(ro, "config.json"), "{}");
@@ -47,7 +47,7 @@ test("a save into a read-only folder fails in plain words and leaves no temp fil
 });
 
 test("workspaces and skills keep a damaged file's data before saving over it", async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-state-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-state-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   t.mock.method(console, "warn", () => {});
   const proj = join(dir, "p");

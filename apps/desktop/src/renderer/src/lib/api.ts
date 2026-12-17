@@ -1,14 +1,14 @@
-import type { ShrikeApi } from "@shrike/schema";
+import type { TraceonApi } from "@traceon/schema";
 import { toast } from "../stores/ui.ts";
 
 declare global {
   interface Window {
-    shrike: ShrikeApi;
-    __shrikeMock?: boolean;
+    traceon: TraceonApi;
+    __traceonMock?: boolean;
   }
 }
 
-export const api = (): ShrikeApi => window.shrike;
+export const api = (): TraceonApi => window.traceon;
 
 export function errorMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
@@ -17,7 +17,7 @@ export function errorMessage(e: unknown): string {
 }
 
 /** Runs an api call; on failure shows a toast and resolves to undefined. */
-export async function call<T>(fn: (a: ShrikeApi) => Promise<T>, what: string): Promise<T | undefined> {
+export async function call<T>(fn: (a: TraceonApi) => Promise<T>, what: string): Promise<T | undefined> {
   try {
     return await fn(api());
   } catch (e) {

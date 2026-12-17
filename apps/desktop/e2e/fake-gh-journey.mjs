@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// A fake gh for the journey e2e (SHRIKE_GH_BIN): no PR on the branch until `pr create`, PR #5 to check out from the
+// A fake gh for the journey e2e (TRACEON_GH_BIN): no PR on the branch until `pr create`, PR #5 to check out from the
 // test's local origin (pull/5/head), and everything else answered by fake-gh.mjs (its PR #7). Nothing reaches GitHub.
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const a = process.argv.slice(2);
-const dir = process.env.SHRIKE_FAKE_GH_DIR;
-if (!dir) (process.stderr.write("fake-gh-journey: set SHRIKE_FAKE_GH_DIR\n"), process.exit(2));
+const dir = process.env.TRACEON_FAKE_GH_DIR;
+if (!dir) (process.stderr.write("fake-gh-journey: set TRACEON_FAKE_GH_DIR\n"), process.exit(2));
 const created = join(dir, "created.json");
 const k = a.slice(0, 2).join(" ");
 const PR5 = { number: 5, title: "Dark mode for the list", headRefName: "dark-list", url: "https://github.com/e2e/todo-app/pull/5", state: "OPEN", isDraft: false, author: { login: "sam" } };

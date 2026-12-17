@@ -1,4 +1,4 @@
-import type { ActionView, Cell, DebugEvent, RedactRules, TimelineNode } from "@shrike/schema";
+import type { ActionView, Cell, DebugEvent, RedactRules, TimelineNode } from "@traceon/schema";
 
 const SENSITIVE_HEADERS = new Set(["authorization", "cookie", "set-cookie", "proxy-authorization", "x-api-key", "x-vercel-protection-bypass", "x-vercel-set-bypass-cookie"]);
 // "auth" and "authorization", but not "author"/"authorId"; Vercel's preview bypass (#51), as a header or query parameter
@@ -182,7 +182,7 @@ export function redactRow(row: Record<string, Cell>, rules?: RedactRules, pii?: 
 }
 
 /**
- * rules: the user's `redact.keys` and `redact.headers` from .shrike/config.json, redacted like the built-in names.
+ * rules: the user's `redact.keys` and `redact.headers` from .traceon/config.json, redacted like the built-in names.
  * pii: live events only (#51); personal data is replaced too, numbered in this map (one per trip).
  */
 export function redactEvent(e: DebugEvent, rules?: RedactRules, pii?: PiiSeen): DebugEvent {
@@ -217,7 +217,7 @@ export function redactEvent(e: DebugEvent, rules?: RedactRules, pii?: PiiSeen): 
   return r;
 }
 
-// #52: value masking where a live trip leaves the screen (REC clips, cards, links, .shriketrace, live agent tool output).
+// #52: value masking where a live trip leaves the screen (REC clips, cards, links, .traceontrace, live agent tool output).
 // Never at the store: the local user keeps seeing real values.
 
 export interface MaskOptions {

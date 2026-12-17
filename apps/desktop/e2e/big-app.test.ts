@@ -1,18 +1,18 @@
 // fixtures/big-app in the BUILT app on a copy (random ports): twelve processes, one "Place order" click that crosses eight
 // services, three Postgres databases, an SQLite outbox, three LRU caches, a queue, Stripe and email doubles, forks, coils
 // and polls, then snaps at orders/src/domain/totals.ts:25. The Files view opens on it; the one-line fix turns it green.
-// Run `pnpm build` first (or SHRIKE_E2E_APP=<a build kept apart from out/>).
+// Run `pnpm build` first (or TRACEON_E2E_APP=<a build kept apart from out/>).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ActionView, RunStatus } from "@shrike/schema";
+import type { ActionView, RunStatus } from "@traceon/schema";
 import { actions, caption, dismissResult, fixtureCopy, flatten, freePort, key, launch, listening, shot, sleep, tripDom, waitFor } from "./helpers.ts";
 
 const NAMES = ["web", "gateway", "auth", "catalog", "search", "cart", "orders", "recommendations", "notifications", "queue", "stripe", "email", "cron"];
 const DEFAULTS: Record<string, number> = { web: 5190, gateway: 4400, auth: 4401, catalog: 4402, search: 4403, cart: 4404, orders: 4405, recommendations: 4406, notifications: 4407, queue: 4408, stripe: 4498, email: 4499 };
-const status = (win: Page) => win.evaluate(() => window.shrike.getRunStatus()) as Promise<RunStatus>;
+const status = (win: Page) => win.evaluate(() => window.traceon.getRunStatus()) as Promise<RunStatus>;
 const laneHeads = (win: Page) =>
   win.evaluate(() => [...document.querySelectorAll<HTMLElement>(".th-lanehead > *")].map((el) => ({ text: `${el.textContent ?? ""} ${el.title}`, mode: el.classList.contains("sliver") ? "sliver" : el.classList.contains("group") ? "group" : "full" })));
 const dump = (t: NonNullable<Awaited<ReturnType<typeof tripDom>>>) => t.stations.map((s) => `${s.lane} | ${s.label} | ${s.where} | ${s.chip} | ${s.cls}`).join("\n");
@@ -29,12 +29,12 @@ test("big-app: one Place order click is a 60+ station trip across 30+ files that
   for (const n of Object.keys(DEFAULTS)) ports[DEFAULTS[n]!] = await freePort();
   const web = ports[DEFAULTS.web!]!;
   const proj = fixtureCopy("big-app", { ports });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await win.getByRole("button", { name: "Open a folder" }).click();
 
-    // Setup lists every process, and the places TRACEON expects: the queue, Stripe and email doubles from .shrike/config.json.
+    // Setup lists every process, and the places TRACEON expects: the queue, Stripe and email doubles from .traceon/config.json.
     const setup = win.getByRole("dialog", { name: "Set up big-app" });
     await setup.waitFor();
     const names = await setup.getByRole("textbox", { name: /^Name of process/ }).evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));

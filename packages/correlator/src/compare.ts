@@ -1,4 +1,4 @@
-import type { ActionView, TimelineNode } from "@shrike/schema";
+import type { ActionView, TimelineNode } from "@traceon/schema";
 import { allEvents, errMsg, fmtMs, httpStatus, isFailure, topRequests, trunc, withWord } from "./util.ts";
 
 interface Req {

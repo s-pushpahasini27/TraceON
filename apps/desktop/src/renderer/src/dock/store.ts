@@ -11,7 +11,7 @@ interface DockStore {
   toggle(): void;
 }
 
-const KEY = "shrike.dock";
+const KEY = "traceon.dock";
 const saved = (): { open: boolean; tab: DockTab } => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as { open?: unknown; tab?: unknown } | null;

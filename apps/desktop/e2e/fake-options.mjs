@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
-const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.shrike;
+const { url, headers } = JSON.parse(opt("--mcp-config")).mcpServers.traceon;
 const delay = Number(process.env.FAKE_CLAUDE_DELAY ?? 120);
 const session = `fake-options-${Date.now()}`;
 if (process.env.FAKE_CLAUDE_DIR) appendFileSync(join(process.env.FAKE_CLAUDE_DIR, "calls.jsonl"), `${JSON.stringify({ kind: "options", session, goal: (opt("-p") ?? "").slice(0, 400) })}\n`);
@@ -30,7 +30,7 @@ const pause = () => new Promise((r) => setTimeout(r, delay));
 let n = 0;
 async function call(name, input) {
   const id = `toolu_${++n}`;
-  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__shrike__${name}`, input }] } });
+  out({ type: "assistant", message: { id: `msg_${n}`, content: [{ type: "tool_use", id, name: `mcp__traceon__${name}`, input }] } });
   const r = await rpc("tools/call", { name, arguments: input });
   const text = r.content.map((c) => c.text).join("\n");
   out({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: [{ type: "text", text }], is_error: !!r.isError }] } });
@@ -47,7 +47,7 @@ const header = ({ title = "Todos", sub = "Everything your team needs to get done
   `li{padding:10px 0;border-bottom:1px solid #e0e1e6;list-style:none}ul{padding:0;margin:12px 0 0}</style>` +
   `<div class="app"><div class="h"><h1>${title}</h1><p>${sub}</p></div><div class="row"><input placeholder="What needs doing?"><button>Add Todo</button></div><ul><li>Fix the signup page on mobile</li><li>Write the release notes</li></ul></div>`;
 
-out({ type: "system", subtype: "init", mcp_servers: [{ name: "shrike", status: "connected" }], model: "claude-opus-5-5[1m]" });
+out({ type: "system", subtype: "init", mcp_servers: [{ name: "traceon", status: "connected" }], model: "claude-opus-5-5[1m]" });
 await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-code", version: "2.1.280" } });
 await rpc("notifications/initialized", {}, true);
 

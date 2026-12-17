@@ -113,7 +113,7 @@ export function AppDock() {
           </div>
           <div className="relative min-h-0 overflow-hidden bg-void">
             {!detached && <webview key={partition} ref={ref} partition={partition} allowpopups={"true" as unknown as boolean /* React drops a boolean on an unknown attribute */} src="about:blank" className="absolute inset-0 h-full w-full" style={running && !noPage ? PAGE_CANVAS : undefined} />}
-            {window.__shrikeMock && running && !noPage && <MockApp />}
+            {window.__traceonMock && running && !noPage && <MockApp />}
             {running && !noPage && <PointLayer />}
             {running && noPage && <NoPage />}
             {(!running && (quest || status.state === "error")) || asking ? (

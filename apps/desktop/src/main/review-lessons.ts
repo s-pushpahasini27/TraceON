@@ -1,15 +1,16 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { join, matchesGlob } from "node:path";
 import { z } from "zod";
-import type { AgentRunInfo, LearnComment, ReviewExample, ReviewLesson, ReviewLessonsView, ReviewerProfile, SelfCheck, SelfReviewResult } from "@shrike/schema";
+import type { AgentRunInfo, LearnComment, ReviewExample, ReviewLesson, ReviewLessonsView, ReviewerProfile, SelfCheck, SelfReviewResult } from "@traceon/schema";
 import { ghError, ghStatus, GH_SETUP, type Exec, type Gh } from "./github.ts";
 import { isBot } from "./pr.ts";
 import { proposeUpdate, settleNow, type SkillDirs } from "./skills.ts";
 import { checkLine, MASTER_AT, rankOfClean, severity, trendOf, type Severity } from "../renderer/src/lessons/review/logic.ts";
 
 // RL1–RL9: review lessons and reviewer profiles. Reads your PRs' review threads through gh (never writes to GitHub),
-// one read-only brain call clusters them, and the lessons live in <project>/.shrike/skills/review-lessons.md behind the S4 gate.
+// one read-only brain call clusters them, and the lessons live in <project>/.traceon/skills/review-lessons.md behind the S4 gate.
 
 export const SKILL_ID = "review-lessons";
 export const DEFAULT_LIMIT = 50;
@@ -608,11 +609,11 @@ export function createReviewLessons(deps: LessonsDeps) {
     if (!v.lessons.length) return;
     const key = substance(c, v);
     if (key === c.key) return;
-    const target = join(root, ".shrike", "skills", `${SKILL_ID}.md`);
+    const target = metadataPath(root, "skills", `${SKILL_ID}.md`);
     const body = renderBody(c, v);
     const exists = await stat(target).then(() => true, () => false);
     if (!exists) {
-      await mkdir(join(root, ".shrike", "skills"), { recursive: true });
+      await mkdir(metadataPath(root, "skills"), { recursive: true });
       await writeFile(target, `${frontOf(c, v.lessons.length)}${body}\n`);
       await deps.skillsChanged(); // [Skill Acquired]
     } else {
@@ -719,7 +720,7 @@ export function createReviewLessons(deps: LessonsDeps) {
       if (!p) return null;
       const { c, lessons, reviewers, ch } = p;
       if (!opts.force && c.check && c.check.key === ch.key && c.check.state !== "failed") return c.check;
-      const base: SelfCheck = { key: ch.key, at: Date.now(), state: "checking", reviewers: reviewers.map((r) => r.login), checked: lessons.length, found: [], by: "shrike" };
+      const base: SelfCheck = { key: ch.key, at: Date.now(), state: "checking", reviewers: reviewers.map((r) => r.login), checked: lessons.length, found: [], by: "traceon" };
       c.check = base;
       publish(c);
       if (!ch.files.length) c.check = { ...base, state: "done", note: "Nothing on this branch differs from the main branch yet." };

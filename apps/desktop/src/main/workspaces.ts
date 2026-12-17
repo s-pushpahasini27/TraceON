@@ -1,8 +1,9 @@
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
 // WS1/WS2: every project TRACEON knows and all of its worktrees, grouped by status, and the Create workspace flow.
 // No Electron imports (tested with node:test): index wiring passes the Electron bits in.
 import { existsSync, realpathSync } from "node:fs";
 import { basename, join, sep } from "node:path";
-import type { ApprovalRequest, CreateWorkspace, RunStatus, ShrikeEvents, Workspace, WorkspaceSources } from "@shrike/schema";
+import type { ApprovalRequest, CreateWorkspace, RunStatus, TraceonEvents, Workspace, WorkspaceSources } from "@traceon/schema";
 import { groupOf, parsePorcelain, parseSmart, slugName } from "../renderer/src/workspaces/logic.ts";
 import { readJsonSync, writeAtomicSync } from "./state-file.ts";
 import * as wt from "./worktrees.ts";
@@ -21,7 +22,7 @@ export interface WorkspaceDeps {
   portsOf(root: string): Promise<number[]>;
   requestApproval(req: Omit<ApprovalRequest, "id">): Promise<boolean>;
   stopBackground(path: string): Promise<void>;
-  emit<K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]): void;
+  emit<K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]): void;
 }
 
 interface Saved {
@@ -31,7 +32,7 @@ interface Saved {
 
 type Pr = NonNullable<Workspace["pr"]> & { branch: string };
 const PR_TTL = 60_000;
-const NOT_SHRIKE = ":(exclude).shrike";
+const metadataExclusions = metadataFolders.map(folder => ":(exclude).traceon".replace(".traceon", folder));
 
 export function createWorkspaces(d: WorkspaceDeps) {
   const agent = new Map<string, Workspace["agent"]>(); // by workspace path
@@ -49,7 +50,7 @@ export function createWorkspaces(d: WorkspaceDeps) {
 
   /** A project folder, remembered by its main checkout (plus the monorepo subfolder), most recent first. */
   async function remember(root: string): Promise<string> {
-    const real = realpathSync(root);
+    const real = realpathSync.native(root);
     const { main, sub } = await where(real).catch(() => ({ main: real, sub: "" }));
     const key = sub ? join(main, sub) : main;
     const s = read();
@@ -95,19 +96,19 @@ export function createWorkspaces(d: WorkspaceDeps) {
     const out: Workspace[] = [];
     for (const [i, w] of parsePorcelain(list).entries()) {
       if (w.prunable || !existsSync(w.path)) continue;
-      const real = realpathSync(w.path);
+      const real = realpathSync.native(w.path);
       const path = sub ? join(real, sub) : real;
       if (!existsSync(path)) continue;
-      const shrikeName = real.startsWith(join(main, ".shrike", "worktrees") + sep) ? basename(real) : undefined;
-      const kind: Workspace["kind"] = i === 0 ? "main" : shrikeName && meta[shrikeName] ? "shrike" : "git";
+      const traceonName = real.startsWith(metadataPath(main, "worktrees") + sep) ? basename(real) : undefined;
+      const kind: Workspace["kind"] = i === 0 ? "main" : traceonName && meta[traceonName] ? "traceon" : "git";
       const [lr, st] = await Promise.all([
         wt.git(real, ["rev-list", "--left-right", "--count", "HEAD...@{upstream}"]).catch(() => ""),
-        wt.git(real, ["status", "--porcelain", "--", ".", NOT_SHRIKE]).catch(() => ""),
+        wt.git(real, ["status", "--porcelain", "--", ".", ...metadataExclusions]).catch(() => ""),
       ]);
       const [ahead, behind] = lr.trim() ? lr.trim().split(/\s+/).map(Number) : [];
       const pr = w.branch ? open.find((p) => p.branch === w.branch) : undefined;
       const a = agent.get(path) ?? "idle";
-      const m = shrikeName ? meta[shrikeName] : undefined;
+      const m = traceonName ? meta[traceonName] : undefined;
       out.push({
         path,
         projectRoot: sub ? join(main, sub) : main,
@@ -157,7 +158,7 @@ export function createWorkspaces(d: WorkspaceDeps) {
     const current = (await wt.git(main, ["branch", "--show-current"])).trim() || "detached";
     const refs = (await wt.git(main, ["for-each-ref", "--sort=-committerdate", "--format=%(refname)", "refs/heads", "refs/remotes"])).split("\n").filter(Boolean);
     const branches = refs
-      .filter((r) => !r.endsWith("/HEAD") && !r.startsWith("refs/heads/shrike/"))
+      .filter((r) => !r.endsWith("/HEAD") && !r.startsWith("refs/heads/traceon/"))
       .map((r) => (r.startsWith("refs/heads/") ? { name: r.slice(11), remote: false } : { name: r.slice(13), remote: true }));
     let open: WorkspaceSources["prs"] = [];
     let prsError: string | undefined;
@@ -167,7 +168,7 @@ export function createWorkspaces(d: WorkspaceDeps) {
         open = (JSON.parse(r.stdout) as { number: number; title: string; headRefName: string; author?: { login?: string }; isDraft?: boolean }[]).map((p) => ({ number: p.number, title: p.title, branch: p.headRefName, ...(p.author?.login ? { author: p.author.login } : {}), ...(p.isDraft ? { draft: true } : {}) }));
       } catch {}
     } else prsError = /auth|login/i.test(r.stderr) ? "Sign in to GitHub to see pull requests: run gh auth login in Terminal." : /ENOENT|not found/i.test(r.stderr) ? "Install GitHub's command line tool (brew install gh) to see pull requests." : "This project has no GitHub pull requests TRACEON can see.";
-    return { current, branches, prs: open, ...(prsError ? { prsError } : {}), location: join(main, ".shrike", "worktrees") };
+    return { current, branches, prs: open, ...(prsError ? { prsError } : {}), location: metadataPath(main, "worktrees") };
   }
 
   async function checkoutPr(path: string, n: number): Promise<void> {
@@ -232,18 +233,18 @@ export function createWorkspaces(d: WorkspaceDeps) {
     if (d.current() === w.path) throw new Error(`You're looking at ${w.label ?? w.name}. Switch to another workspace first.`);
     const { main } = await where(w.path);
     const folder = (await wt.git(w.path, ["rev-parse", "--show-toplevel"])).trim();
-    const meta = w.kind === "shrike" ? (await wt.readMeta(main))[w.name] : undefined;
+    const meta = w.kind === "traceon" ? (await wt.readMeta(main))[w.name] : undefined;
     const branch = (await wt.git(folder, ["branch", "--show-current"])).trim();
     const own = branch ? [`--exclude=${branch}`] : [];
     const only = Number((await wt.git(folder, ["rev-list", "--count", "HEAD", "--not", ...own, "--branches", "--remotes", ...(meta ? [meta.base] : [])]).catch(() => "0")).trim()) || 0;
-    const changed = count(await wt.git(folder, ["status", "--porcelain", "--", ".", NOT_SHRIKE])); // now, not the last listing
+    const changed = count(await wt.git(folder, ["status", "--porcelain", "--", ".", ...metadataExclusions])); // now, not the last listing
     if (changed || only) {
       const what = [changed ? `${changed} changed ${changed === 1 ? "file" : "files"}` : "", only ? `${only} ${only === 1 ? "commit" : "commits"} that exist nowhere else` : ""].filter(Boolean).join(" and ");
       const ok = await d.requestApproval({ kind: "request", title: `Delete ${w.label ?? w.name}? It has work that would be lost.`, reason: `${what[0]!.toUpperCase()}${what.slice(1)} would be lost. The folder is deleted; your main checkout and other workspaces aren't touched.` });
       if (!ok) return false;
     }
     await d.stopBackground(w.path);
-    if (w.kind === "shrike") await wt.removeWorktree(main, w.name);
+    if (w.kind === "traceon") await wt.removeWorktree(main, w.name);
     else (await wt.git(main, ["worktree", "remove", "--force", folder]), await wt.git(main, ["worktree", "prune"]));
     const s = read();
     delete s.labels[w.path];

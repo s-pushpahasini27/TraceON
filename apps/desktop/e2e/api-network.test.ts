@@ -1,5 +1,5 @@
 // The API client against a host that misbehaves: nothing listening, a certificate nobody trusts, a binary answer and a
-// 12MB one. Each ends in a plain answer and the window keeps drawing. Run `pnpm build` first (or SHRIKE_E2E_APP=<a build>).
+// 12MB one. Each ends in a plain answer and the window keeps drawing. Run `pnpm build` first (or TRACEON_E2E_APP=<a build>).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -44,13 +44,13 @@ test("api client: unreachable, untrusted TLS, binary and a huge answer end in a 
   }).listen(0, "127.0.0.1");
   await new Promise((r) => srv.once("listening", r));
   const port = (srv.address() as AddressInfo).port;
-  const dir = mkdtempSync(join(tmpdir(), "shrike-e2e-tls-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-e2e-tls-"));
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", join(dir, "k.pem"), "-out", join(dir, "c.pem"), "-days", "1", "-subj", "/CN=localhost"], { stdio: "ignore" });
   const tls = createHttps({ key: readFileSync(join(dir, "k.pem")), cert: readFileSync(join(dir, "c.pem")) }, (_q, r) => r.end("secure")).listen(0, "127.0.0.1");
   await new Promise((r) => tls.once("listening", r));
   const proj = fixtureCopy("todo-app");
-  const saveDir = mkdtempSync(join(tmpdir(), "shrike-e2e-save-"));
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_SAVE_DIR: saveDir });
+  const saveDir = mkdtempSync(join(tmpdir(), "traceon-e2e-save-"));
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_SAVE_DIR: saveDir });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);

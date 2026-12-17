@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { GraduationCap, PlaneTakeoff } from "lucide-react";
-import type { PrCheck } from "@shrike/schema";
+import type { PrCheck } from "@traceon/schema";
 import { openChanges } from "../../dock/store.ts";
 import { Spinner } from "../../components/ui.tsx";
 import { useCi } from "./store.ts";

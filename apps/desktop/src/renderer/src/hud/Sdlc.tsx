@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { Check, Plug, X } from "lucide-react";
-import type { BuildRail, BuildStage, SdlcStage, SdlcState } from "@shrike/schema";
+import type { BuildRail, BuildStage, SdlcStage, SdlcState } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useAgent } from "../stores/agent.ts";
 import { toast, useUi } from "../stores/ui.ts";

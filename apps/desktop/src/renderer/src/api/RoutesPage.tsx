@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Play, RefreshCw, Search, Sparkles } from "lucide-react";
-import type { RouteDoc, RouteGuess, RouteParam } from "@shrike/schema";
+import type { RouteDoc, RouteGuess, RouteParam } from "@traceon/schema";
 import { MethodTag, Spinner, cx } from "../components/ui.tsx";
 import { useActions } from "../stores/actions.ts";
 import { useRun } from "../stores/run.ts";

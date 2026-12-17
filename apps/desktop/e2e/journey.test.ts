@@ -8,12 +8,12 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import type { ChainsState, ProjectInfo, RunStatus, Workspace } from "@shrike/schema";
+import type { ChainsState, ProjectInfo, RunStatus, Workspace } from "@traceon/schema";
 import { dismissResult, fakeClaude, fixtureCopy, gitIn, isListening, key, launch, listening, mcpClient, questReady, shot, sleep, waitFor } from "./helpers.ts";
 
 const PLANTED = "insertTodo({ title, userId: req.body.user });";
 const FIXED = "insertTodo({ title, userId: req.body.userId });";
-const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.shrike as any)[f](...a), [fn, args] as const) as Promise<T>;
+const call = <T,>(win: Page, fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.traceon as any)[f](...a), [fn, args] as const) as Promise<T>;
 const spaces = (win: Page) => call<Workspace[]>(win, "listWorkspaces");
 
 function freeBlock(): [number, number] {
@@ -42,12 +42,12 @@ test("journey: workspaces, changes, PR and checks, composer (fake gh, recorded C
     gitIn(proj, "branch", "-qD", b);
   }
 
-  const ghDir = mkdtempSync(join(tmpdir(), "shrike-e2e-jgh-"));
+  const ghDir = mkdtempSync(join(tmpdir(), "traceon-e2e-jgh-"));
   writeFileSync(join(ghDir, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-journey.mjs")}" "$@"\n`, { mode: 0o755 });
   const ghCalls = (): string[][] => (existsSync(join(ghDir, "calls.log")) ? readFileSync(join(ghDir, "calls.log"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
   const writes = () => ghCalls().filter((a) => (a[0] === "api" && /^query=mutation/.test(a[3] ?? "")) || ["pr ready", "run rerun", "pr merge", "pr create", "pr comment", "pr review", "pr close", "pr edit", "issue comment"].includes(a.slice(0, 2).join(" ")));
   const claude = fakeClaude(60);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(ghDir, "gh"), SHRIKE_FAKE_GH_DIR: ghDir, ...claude.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(ghDir, "gh"), TRACEON_FAKE_GH_DIR: ghDir, ...claude.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
 
@@ -85,7 +85,7 @@ test("journey: workspaces, changes, PR and checks, composer (fake gh, recorded C
     const pr5 = (await spaces(win)).find((w) => w.name === "pr-5")!;
     assert.equal(gitIn(pr5.path, "log", "-1", "--format=%s"), "dark-list", "PR #5's own code");
     assert.equal((await spaces(win)).find((w) => w.name === "feature-dark-mode")?.branch, "feature/dark-mode");
-    await waitFor("switched to fix-add-todo", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.shrike/worktrees/fix-add-todo"), 30_000);
+    await waitFor("switched to fix-add-todo", async () => (await call<ProjectInfo>(win, "getProject")).root.endsWith("/.traceon/worktrees/fix-add-todo"), 30_000);
     await waitFor("fix-add-todo running", async () => (await call<RunStatus>(win, "getRunStatus")).state === "running", 180_000);
     await dismissResult(win, 3000);
     const mine = await waitFor("both apps running", async () => {
@@ -206,7 +206,7 @@ test("journey: workspaces, changes, PR and checks, composer (fake gh, recorded C
     await win.keyboard.press("Escape");
 
     // The composer: what you type is in the conversation.
-    await waitFor("the agent idle", async () => !(await win.evaluate(() => window.shrike.listRuns())).some((r) => r.status === "running"), 120_000);
+    await waitFor("the agent idle", async () => !(await win.evaluate(() => window.traceon.listRuns())).some((r) => r.status === "running"), 120_000);
     await win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await win.keyboard.press("Meta+k");
     const ask = win.getByRole("dialog", { name: "Ask your agent" });

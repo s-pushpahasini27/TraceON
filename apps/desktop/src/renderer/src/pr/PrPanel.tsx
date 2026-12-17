@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Ellipsis, ExternalLink, RefreshCw } from "lucide-react";
-import type { PrInfo, PrView } from "@shrike/schema";
+import type { PrInfo, PrView } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { useAgent, useInlineApproval } from "../stores/agent.ts";
 import { toast } from "../stores/ui.ts";

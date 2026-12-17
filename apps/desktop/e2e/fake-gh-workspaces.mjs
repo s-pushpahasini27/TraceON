@@ -1,4 +1,4 @@
-// A stand-in `gh` for SHRIKE_GH_BIN in the workspaces e2e: nothing reaches GitHub.
+// A stand-in `gh` for TRACEON_GH_BIN in the workspaces e2e: nothing reaches GitHub.
 // Lists one open PR (#5 from pull/5/head on the test's local origin), checks it out like gh does, and logs every call.
 import { appendFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title>How TRACEON works: two small recorders in your app send events to TRACEON, which joins them into one trip per click, strips secrets, stores it in .shrike/ and serves it to you and to your agent over MCP. Code changes go back only as a diff you approve.</title>
+  <title>How TRACEON works: two small recorders in your app send events to TRACEON, which joins them into one trip per click, strips secrets, stores it in .traceon/ and serves it to you and to your agent over MCP. Code changes go back only as a diff you approve.</title>
   <defs>
     <radialGradient id="bg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#0A1633"/><stop offset="1" stop-color="#02040A"/></radialGradient>
     <linearGradient id="spec" x1="0" x2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset=".5" stop-color="#2F7BFF"/><stop offset="1" stop-color="#3FE7FF"/></linearGradient>
@@ -35,13 +35,13 @@
   <text class="s" x="80" y="406">logs and errors, tied to the</text>
   <text class="s" x="80" y="426">request that caused them</text>
 
-  <!-- arrows into shrike -->
+  <!-- arrows into traceon -->
   <path d="M320 160 C 370 160, 370 156, 416 156" fill="none" stroke="#3FE7FF" stroke-width="2" marker-end="url(#a)"/>
   <path d="M320 364 C 380 364, 370 168, 416 166" fill="none" stroke="#3FE7FF" stroke-width="2" marker-end="url(#a)"/>
   <text class="m" x="336" y="146">events</text>
 
-  <!-- shrike -->
-  <text class="h" x="400" y="52">SHRIKE · ON YOUR MAC</text>
+  <!-- traceon -->
+  <text class="h" x="400" y="52">TRACEON · ON YOUR MAC</text>
   <rect class="box" x="400" y="68" width="440" height="400" rx="16"/>
   <rect x="420" y="92" width="400" height="4" rx="2" fill="url(#spec)"/>
   <rect class="card" x="420" y="112" width="190" height="96" rx="12"/>
@@ -55,7 +55,7 @@
   <path d="M610 160 H626" stroke="#3FE7FF" stroke-width="2" marker-end="url(#a)"/>
   <rect class="card" x="420" y="226" width="400" height="70" rx="12"/>
   <text class="t" x="438" y="256">Store</text>
-  <text class="m" x="500" y="256">.shrike/ · SQLite + NDJSON</text>
+  <text class="m" x="500" y="256">.traceon/ · SQLite + NDJSON</text>
   <text class="s" x="438" y="280">recordings stay in your project folder</text>
   <path d="M725 208 V222" stroke="#3FE7FF" stroke-width="2" marker-end="url(#a)"/>
   <rect class="card" x="420" y="314" width="190" height="134" rx="12"/>

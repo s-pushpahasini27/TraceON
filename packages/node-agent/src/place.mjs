@@ -19,7 +19,7 @@ function packageName(file) {
 export function serviceName(env = process.env, argv1 = process.argv[1]) {
   // A framework CLI (next, remix-serve) runs from node_modules: name the app the CLI was started in, not the CLI.
   const from = argv1 && !argv1.split(/[\\/]/).includes("node_modules") ? argv1 : path.join(process.cwd(), "package.json");
-  const raw = env.SHRIKE_SERVICE?.trim() || packageName(from) || "app";
+  const raw = env.TRACEON_SERVICE?.trim() || packageName(from) || "app";
   return raw.replace(/^@[^/]+\//, "");
 }
 
@@ -53,13 +53,13 @@ export function outsidePlace(url) {
 
 const CALLER_KINDS = new Set(["browser", "curl", "postman", "explorer", "agent", "cron", "test", "service", "other"]);
 
-// The process itself is a caller (a cron or test script) when SHRIKE_CALLER is set.
+// The process itself is a caller (a cron or test script) when TRACEON_CALLER is set.
 export function processCaller(env = process.env) {
-  const v = env.SHRIKE_CALLER?.trim();
+  const v = env.TRACEON_CALLER?.trim();
   if (!v) return undefined;
   let script;
   try {
-    if (process.argv[1] && env.SHRIKE_PROJECT_ROOT) script = path.relative(env.SHRIKE_PROJECT_ROOT, process.argv[1]).split(path.sep).join("/");
+    if (process.argv[1] && env.TRACEON_PROJECT_ROOT) script = path.relative(env.TRACEON_PROJECT_ROOT, process.argv[1]).split(path.sep).join("/");
   } catch {}
   return { kind: CALLER_KINDS.has(v) ? v : "other", label: v, ...(script && !script.startsWith("..") ? { command: `node ${script}` } : {}) };
 }
@@ -77,8 +77,8 @@ export function callerFromRequest(headers, method, url, body) {
     return { kind: "curl", label: "curl", command };
   }
   if (/PostmanRuntime/i.test(ua)) return { kind: "postman", label: "Postman" };
-  if (/shrike-explorer/i.test(ua)) return { kind: "explorer", label: "API explorer" };
-  if (/shrike-agent/i.test(ua)) return { kind: "agent", label: "agent" };
+  if (/traceon-explorer/i.test(ua)) return { kind: "explorer", label: "API explorer" };
+  if (/traceon-agent/i.test(ua)) return { kind: "agent", label: "agent" };
   if (/^Mozilla\//.test(ua)) return { kind: "browser", label: "browser" };
   // ponytail: an uninstrumented node process (undici, node-fetch, axios) can't be told apart from a script; "other".
   const product = /^([\w.-]+)/.exec(ua)?.[1]?.toLowerCase();

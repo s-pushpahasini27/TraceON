@@ -123,16 +123,16 @@ export function patchMongo(mod) {
   Object.defineProperty(proto, "monitorCommands", {
     configurable: true,
     get() {
-      return forced.has(this) || this.__shrikeMonitor === true;
+      return forced.has(this) || this.__traceonMonitor === true;
     },
     set(v) {
       try {
         forced.add(this);
-        Object.defineProperty(this, "__shrikeMonitor", { value: !!v, writable: true, configurable: true });
+        Object.defineProperty(this, "__traceonMonitor", { value: !!v, writable: true, configurable: true });
       } catch {}
     },
   });
-  patchEmit(proto, (c) => c.__shrikeMonitor === true);
+  patchEmit(proto, (c) => c.__traceonMonitor === true);
 }
 
 /** Driver 3.x's legacy topology (mongoose 5 without useUnifiedTopology): lib/core/connection/pool.js monitors in write(). */

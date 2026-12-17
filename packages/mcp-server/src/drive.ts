@@ -1,7 +1,7 @@
 import path from "node:path";
 import { z } from "zod";
 import type { ShapeOutput } from "@modelcontextprotocol/sdk/server/zod-compat.js";
-import type { Flow, ShrikeDriver, ShrikeHost } from "@shrike/schema";
+import type { Flow, TraceonDriver, TraceonHost } from "@traceon/schema";
 
 // B5: TRACEON as MCP tools, so an outside agent (Claude Code with chrome-devtools, Cursor) can operate TRACEON itself.
 // Registered only for outside clients: TRACEON's own brain never gets them.
@@ -10,7 +10,7 @@ type Tool = <S extends z.ZodRawShape>(name: string, description: string, inputSc
 
 const flowLine = (f: Flow) => `${f.id}  "${f.name}"  ${f.steps.length} steps${f.lastRun ? `  last run ${f.lastRun.ok ? "passed" : "failed"}` : ""}${f.watch ? `  watching ${f.watch.mode === "save" ? "on save" : `every ${f.watch.minutes ?? 5} min`}` : ""}`;
 
-export function registerDriveTools(tool: Tool, host: ShrikeHost, d: ShrikeDriver, safePath: (p: string) => Promise<string>): void {
+export function registerDriveTools(tool: Tool, host: TraceonHost, d: TraceonDriver, safePath: (p: string) => Promise<string>): void {
   const findFlow = async (q: string) => {
     const all = await d.listFlows();
     const want = q.trim().toLowerCase();

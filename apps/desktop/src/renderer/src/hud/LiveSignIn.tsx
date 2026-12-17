@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { ShrikeEvents } from "@shrike/schema";
+import type { TraceonEvents } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { toast } from "../stores/ui.ts";
 
-type Ask = ShrikeEvents["live:login"];
+type Ask = TraceonEvents["live:login"];
 
 /** LV1 (#55): a page in the app pane asked for a username and password (basic auth). Plain messages about the page arrive as toasts. */
 export function LiveSignIn() {

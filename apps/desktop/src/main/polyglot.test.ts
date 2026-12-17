@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { DebugEvent, ProcessSpec, TimelineNode } from "@shrike/schema";
+import type { DebugEvent, ProcessSpec, TimelineNode } from "@traceon/schema";
 import { startIngest } from "./ingest.ts";
 import { Runner } from "./runner.ts";
 import { Store } from "./store.ts";
@@ -14,7 +14,7 @@ const root = join(repo, "fixtures/polyglot");
 const python = join(root, "pricing/.venv/bin/python");
 const ready = existsSync(join(root, "node_modules/express")) && existsSync(python) && spawnSync(python, ["-c", "import sys, fastapi, uvicorn; assert sys.version_info >= (3, 12)"]).status === 0;
 const skip = !ready && "needs fixtures/polyglot's node_modules and pricing/.venv on Python 3.12+ (see its README)";
-const config: ProcessSpec[] = JSON.parse(readFileSync(join(root, ".shrike/config.json"), "utf8")).processes;
+const config: ProcessSpec[] = JSON.parse(readFileSync(join(root, ".traceon/config.json"), "utf8")).processes;
 
 const flat = (nodes: TimelineNode[]): DebugEvent[] => nodes.flatMap((n) => [n.event, ...flat(n.children)]);
 const dump = (nodes: TimelineNode[], d = 0): string => nodes.map((n) => `${"  ".repeat(d)}${n.event.kind} ${n.event.name} [${n.event.place?.id ?? ""}] ${n.event.status}\n${dump(n.children, d + 1)}`).join("");

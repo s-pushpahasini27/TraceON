@@ -1,10 +1,11 @@
-// ponytail: in-memory store, cleared on restart. Upgrade path: @shrike/store (SQLite + NDJSON).
+import { metadataPath } from "@traceon/schema/metadata-path";
+// ponytail: in-memory store, cleared on restart. Upgrade path: @traceon/store (SQLite + NDJSON).
 import { readFileSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
-import type { ActionView, DebugEvent, IngestMessage, Place, ProjectInfo } from "@shrike/schema";
-import { buildActionView, relativize, resolveBrowserStack } from "@shrike/correlator";
-import { type PiiSeen, redactEvent } from "@shrike/redact";
-import { configPlaces } from "@shrike/scanner";
+import type { ActionView, DebugEvent, IngestMessage, Place, ProjectInfo } from "@traceon/schema";
+import { buildActionView, relativize, resolveBrowserStack } from "@traceon/correlator";
+import { type PiiSeen, redactEvent } from "@traceon/redact";
+import { configPlaces } from "@traceon/scanner";
 
 export const ZERO_TRACE = "0".repeat(32);
 export const SERVER_OUTPUT_ID = "0".repeat(16);
@@ -20,7 +21,7 @@ export const MAX_EVENTS = 100_000;
 const MAX_BODY_CHARS = 64 * 1024; // docs/04: bodies are at most 64KB
 const THROTTLE_MS = 100;
 // Sent on TRACEON's own requests (readiness polls, source-map fetches) so they don't show up as Actions.
-export const INTERNAL_HEADER = "x-shrike-internal";
+export const INTERNAL_HEADER = "x-traceon-internal";
 
 export interface StoreOptions {
   projectRoot(): string;
@@ -28,7 +29,7 @@ export interface StoreOptions {
   onHello?(msg: Extract<IngestMessage, { type: "hello" }>): void;
   loadText?(url: string): Promise<string>;
   projectName?(): string | undefined; // client lane label; else the project folder name
-  declaredPlaces?(): ProjectInfo["declaredPlaces"]; // D8; else read from .shrike/config.json
+  declaredPlaces?(): ProjectInfo["declaredPlaces"]; // D8; else read from .traceon/config.json
   redactRules?(): ProjectInfo["redact"]; // #52: the user's redact.keys and redact.headers, in every mode
 }
 
@@ -139,7 +140,7 @@ export class Store {
       if (!pageLoad && c) this.synthesizeRoot(e, t, callerLabel(c, e.name), c);
       else this.synthesizeRoot(e, t, `${e.name} ${pageLoad ? "(page load)" : "(from outside the app)"}`);
     }
-    // A SHRIKE_CALLER script (cron, test) under node-agent starts a trip with its own outgoing call.
+    // A TRACEON_CALLER script (cron, test) under node-agent starts a trip with its own outgoing call.
     const c = !t.rootId && e.kind === "external_call" && !e.parentId ? knownCaller(e) : undefined;
     if (c) this.synthesizeRoot(e, t, callerLabel(c, `${e.http?.method ?? ""} ${pathOf(e.http?.url) ?? e.name}`.trim()), c);
     this.armIdle(e.traceId, t);
@@ -175,7 +176,7 @@ export class Store {
     if (this.configDeclared?.root !== root) {
       let places: Declared | undefined;
       try {
-        places = configPlaces(JSON.parse(readFileSync(join(root, ".shrike", "config.json"), "utf8")).places);
+        places = configPlaces(JSON.parse(readFileSync(metadataPath(root, "config.json"), "utf8")).places);
       } catch {}
       this.configDeclared = { root, places };
     }

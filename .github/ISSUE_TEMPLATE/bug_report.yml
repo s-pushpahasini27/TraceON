@@ -61,7 +61,7 @@ body:
     attributes:
       label: Logs or screenshots
       description: |
-        TRACEON's own log is in its user data folder under `logs/main.log` (on macOS: `~/Library/Application Support/Shrike/logs/main.log`). Check it for anything private before pasting.
+        TRACEON's own log is in its user data folder under `logs/main.log` (on macOS: `~/Library/Application Support/Traceon/logs/main.log`). Check it for anything private before pasting.
       render: text
   - type: checkboxes
     id: checks

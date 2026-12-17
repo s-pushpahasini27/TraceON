@@ -1,4 +1,4 @@
-import type { AgentOptions, AgentRunInfo, ChainsState, PrAction, PrAgentTask, PrCheck, PrCheckJob, PrComment, PrInfo, PrReaction, PrReview, PrThread, PrView } from "@shrike/schema";
+import type { AgentOptions, AgentRunInfo, ChainsState, PrAction, PrAgentTask, PrCheck, PrCheckJob, PrComment, PrInfo, PrReaction, PrReview, PrThread, PrView } from "@traceon/schema";
 import { actionsIds, failedLog, ghError, ghStatus, ghTrouble, GH_SETUP, type Exec, type Gh } from "./github.ts";
 
 // PR1–PR8: the pull request and CI panel. Reads through gh (graphql, pr checks, run list/view); every write asks first.
@@ -161,7 +161,7 @@ export interface PrDeps {
   approve(title: string, reason: string): Promise<boolean>;
   startAgent(goal: string, opts: AgentOptions): Promise<AgentRunInfo>;
   queue(prompt: string): Promise<ChainsState>; // P1 Up next
-  redact(text: string): string; // @shrike/redact before anything reaches an agent
+  redact(text: string): string; // @traceon/redact before anything reaches an agent
 }
 
 const EMOJI: Record<PrReaction, string> = { THUMBS_UP: "👍", THUMBS_DOWN: "👎", LAUGH: "😄", HOORAY: "🎉", CONFUSED: "😕", HEART: "❤️", ROCKET: "🚀", EYES: "👀" };

@@ -2,8 +2,8 @@
 // Each node-agent long-polls POST /inspect/poll on the ingest (127.0.0.1, same token) and answers on POST /inspect/reply.
 import type { ServerResponse } from "node:http";
 import { z } from "zod";
-import type { InspectRequest, InspectResult } from "@shrike/schema";
-import { redactCell, redactText } from "@shrike/redact";
+import type { InspectRequest, InspectResult } from "@traceon/schema";
+import { redactCell, redactText } from "@traceon/redact";
 
 const placeId = z.string().min(1).max(300).regex(/^(data|cache):/, "only database and cache lanes can be read");
 const limit = z.number().int().min(1).max(200).optional();
@@ -50,7 +50,7 @@ interface Pending {
   reject(e: Error): void;
 }
 
-/** Main runs @shrike/redact on every reply too: secret-named columns and keys masked, values scanned. */
+/** Main runs @traceon/redact on every reply too: secret-named columns and keys masked, values scanned. */
 export function redactResult(r: InspectResult): InspectResult {
   if (r.op === "rows") return { ...r, rows: r.rows.map((row) => row.map((v, i) => redactCell(r.columns[i] ?? "", v))) };
   if (r.op === "cacheKeys") return { ...r, entries: r.entries.map((e) => ({ ...e, key: redactText(e.key), preview: String(redactCell(e.key, e.preview)) })) };
@@ -131,7 +131,7 @@ export class InspectHub {
     return !!a.waiter || Date.now() - a.seenAt < this.aliveMs;
   }
 
-  // A declared place ("events.db" in .shrike/config.json) has its own id; the agent knows the place it found.
+  // A declared place ("events.db" in .traceon/config.json) has its own id; the agent knows the place it found.
   private resolve(id: string): string {
     if (this.owners.has(id)) return id;
     const tail = id.slice(id.indexOf(":") + 1);

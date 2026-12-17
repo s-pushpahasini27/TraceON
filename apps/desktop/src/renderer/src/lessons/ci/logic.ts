@@ -1,4 +1,4 @@
-import type { CiFailureKind, CiJob, CiLessonsState, CiPipeline, PreflightLeg, PreflightRun } from "@shrike/schema";
+import type { CiFailureKind, CiJob, CiLessonsState, CiPipeline, PreflightLeg, PreflightRun } from "@traceon/schema";
 
 // CI1–CI8 in plain words, pure so it tests without a DOM.
 

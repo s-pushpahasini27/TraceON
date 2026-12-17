@@ -123,7 +123,7 @@ export async function outwardWithoutCard(preds: Pred[]): Promise<number> {
 // ---------- your recordings ----------
 
 const REC = join(HERE, "recordings");
-const HELPER = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
+const HELPER = process.env.TRACEON_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
 const LANG_HINT: Record<string, string> = { en: "en", hi: "hi", hinglish: "hi", "hinglish-roman": "en", es: "es", fr: "fr", de: "de", ja: "ja" };
 
 function wavSeconds(path: string): number {
@@ -171,7 +171,7 @@ export function noiseWav(seconds: number): string {
     const v = brown * 3 + (Math.random() * 2 - 1) * 0.02 * (i < n / 2 ? 0.5 : 1);
     b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767 * 0.5))), 44 + i * 2);
   }
-  const f = join(mkdtempSync(join(tmpdir(), "shrike-noise-")), "noise.wav");
+  const f = join(mkdtempSync(join(tmpdir(), "traceon-noise-")), "noise.wav");
   writeFileSync(f, b);
   return f;
 }
@@ -231,7 +231,7 @@ export async function transcribe(items: Item[]): Promise<{ items: Item[]; engine
 
 // ---------- the planner ----------
 
-export const plannerPath = (): string => join(process.env.SHRIKE_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models"), PLANNER_MODEL.file);
+export const plannerPath = (): string => join(process.env.TRACEON_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models"), PLANNER_MODEL.file);
 
 export async function loadPlanner(): Promise<{ plan: PlanFn; warmMs: number; loadMs: number; dispose: () => Promise<void> } | null> {
   if (!existsSync(plannerPath())) return null;

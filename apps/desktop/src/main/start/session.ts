@@ -4,9 +4,9 @@ import { existsSync } from "node:fs";
 import { copyFile, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
-import type { ProjectInfo, ShrikeEvents, StartAsk, StartCategory, StartReward, StartStep } from "@shrike/schema";
-import type { PlanArgs, StartHost } from "@shrike/mcp-server";
-import { plannedPlaces } from "@shrike/scanner";
+import type { ProjectInfo, TraceonEvents, StartAsk, StartCategory, StartReward, StartStep } from "@traceon/schema";
+import type { PlanArgs, StartHost } from "@traceon/mcp-server";
+import { plannedPlaces } from "@traceon/scanner";
 import { NO_TTY_ENV, responds, type RunEnv, type Runner } from "../runner.ts";
 import type { SkillDirs } from "../skills.ts";
 import { killTree, spawnShell } from "../platform.ts";
@@ -18,7 +18,7 @@ import { proposeLesson, runSkillId, runSkillPath, saveRunSkill, type SaveResult 
 
 // R1–R8: one start, driven by Claude. This is what TRACEON's start tools do; TRACEON runs every command itself.
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 export type StartRunner = Pick<Runner, "startService" | "stopService" | "services" | "serviceTail" | "markService" | "markRunning" | "markFailed"> & Partial<Pick<Runner, "offsetFor">>;
 export type StartAnswer = { allow: boolean; always?: boolean; values?: Record<string, string> };
 
@@ -393,7 +393,7 @@ export class StartSession implements StartHost {
       checkLocalUrl(target);
       return async () => {
         try {
-          const res = await fetch(target, { signal: AbortSignal.timeout(3000), redirect: "manual", headers: { "x-shrike-internal": "1" } });
+          const res = await fetch(target, { signal: AbortSignal.timeout(3000), redirect: "manual", headers: { "x-traceon-internal": "1" } });
           const body = (await res.text().catch(() => "")).slice(0, 4000);
           const title = /<title>([^<]*)<\/title>/i.exec(body)?.[1]?.trim();
           const ok = res.status < 500 && (!expect || body.includes(expect));
@@ -533,7 +533,7 @@ export class StartSession implements StartHost {
   async saveRunSkill(p: { body: string; when?: string; learned?: string }): Promise<string> {
     this.needUp();
     const from = this.d.recipes[0];
-    const r = await saveRunSkill(this.d.skillDirs(), { projectName: this.d.project.name, body: p.body, runId: this.key, ...(p.when ? { when: p.when } : {}), ...(p.learned ? { learned: p.learned } : {}), ...(from && from.source !== "shrike-skill" ? { from: from.path } : {}) });
+    const r = await saveRunSkill(this.d.skillDirs(), { projectName: this.d.project.name, body: p.body, runId: this.key, ...(p.when ? { when: p.when } : {}), ...(p.learned ? { learned: p.learned } : {}), ...(from && from.source !== "traceon-skill" ? { from: from.path } : {}) });
     return this.ending(r);
   }
 
@@ -626,7 +626,7 @@ export class StartSession implements StartHost {
 
 
 function sourceWords(s: Recipe["source"]): string {
-  return s === "shrike-skill" ? "TRACEON's run skill" : s === "project-skill" ? "The project's own Claude skill" : s === "claude-skill" ? "Your Claude skill" : s === "readme" ? "The README" : s === "lessons" ? "Lessons" : "Explored";
+  return s === "traceon-skill" ? "TRACEON's run skill" : s === "project-skill" ? "The project's own Claude skill" : s === "claude-skill" ? "Your Claude skill" : s === "readme" ? "The README" : s === "lessons" ? "Lessons" : "Explored";
 }
 
 function lastLine(out: string): string {

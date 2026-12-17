@@ -1,4 +1,4 @@
-import type { ActionView, DebugEvent, FlowStep, HttpRequestSpec, Place } from "@shrike/schema";
+import type { ActionView, DebugEvent, FlowStep, HttpRequestSpec, Place } from "@traceon/schema";
 import type { LaneDef, Trip } from "../lib/thread-layout.ts";
 import { firstFailure } from "../lib/thread-layout.ts";
 import { toSteps } from "../lib/steps.ts";

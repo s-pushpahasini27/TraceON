@@ -24,7 +24,7 @@ function startIngest() {
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
-      messages.push({ token: req.headers["x-shrike-token"], url: req.url, message: JSON.parse(body) });
+      messages.push({ token: req.headers["x-traceon-token"], url: req.url, message: JSON.parse(body) });
       res.end("{}");
     });
   });
@@ -36,7 +36,7 @@ function startIngest() {
 function startApp(env) {
   const child = spawn(process.execPath, ["server.ts"], {
     cwd: appDir,
-    env: { ...process.env, NODE_OPTIONS: "", SHRIKE_INGEST_URL: "", PORT: "0", ...env },
+    env: { ...process.env, NODE_OPTIONS: "", TRACEON_INGEST_URL: "", PORT: "0", ...env },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";
@@ -98,9 +98,9 @@ describe("node-agent end to end", () => {
   let events = [];
   const agentEnv = () => ({
     NODE_OPTIONS: `--import=${register} --enable-source-maps`,
-    SHRIKE_INGEST_URL: ingest.url,
-    SHRIKE_TOKEN: "tok-123",
-    SHRIKE_PROJECT_ROOT: appDir,
+    TRACEON_INGEST_URL: ingest.url,
+    TRACEON_TOKEN: "tok-123",
+    TRACEON_PROJECT_ROOT: appDir,
   });
   const byName = (name, traceId) => events.filter((e) => e.name === name && (!traceId || e.traceId === traceId));
   const one = (name, traceId) => {
@@ -126,7 +126,7 @@ describe("node-agent end to end", () => {
 
   test("says hello with the token header", async () => {
     const env = await request(await app.port, "GET", "/api/env");
-    assert.deepEqual(JSON.parse(env.body), { shrike: true, patched: true });
+    assert.deepEqual(JSON.parse(env.body), { traceon: true, patched: true });
     const hello = ingest.messages.find((m) => m.message.type === "hello");
     assert.ok(hello);
     assert.equal(hello.message.source, "server");
@@ -290,28 +290,28 @@ describe("node-agent end to end", () => {
     try {
       assert.deepEqual(await exercise(await plain.port), responses);
       const env = await request(await plain.port, "GET", "/api/env");
-      assert.deepEqual(JSON.parse(env.body), { shrike: false, patched: false });
+      assert.deepEqual(JSON.parse(env.body), { traceon: false, patched: false });
     } finally {
       await stopApp(plain);
     }
   });
 
   for (const [label, env] of [
-    ["argv[1] is outside the project root", () => ({ SHRIKE_PROJECT_ROOT: mkdtempSync(path.join(tmpdir(), "shrike-")) })],
+    ["argv[1] is outside the project root", () => ({ TRACEON_PROJECT_ROOT: mkdtempSync(path.join(tmpdir(), "traceon-")) })],
     ["NODE_ENV is production", () => ({ NODE_ENV: "production" })],
   ]) {
     test(`inert when ${label}`, async () => {
       const extra = env();
       const token = `inert-${Math.random()}`;
-      const inert = startApp({ ...agentEnv(), SHRIKE_TOKEN: token, ...extra });
+      const inert = startApp({ ...agentEnv(), TRACEON_TOKEN: token, ...extra });
       try {
         const res = await request(await inert.port, "GET", "/api/env");
-        assert.deepEqual(JSON.parse(res.body), { shrike: false, patched: false });
+        assert.deepEqual(JSON.parse(res.body), { traceon: false, patched: false });
         await new Promise((r) => setTimeout(r, 300));
         assert.equal(ingest.messages.filter((m) => m.token === token).length, 0);
       } finally {
         await stopApp(inert);
-        if (extra.SHRIKE_PROJECT_ROOT) rmSync(extra.SHRIKE_PROJECT_ROOT, { recursive: true });
+        if (extra.TRACEON_PROJECT_ROOT) rmSync(extra.TRACEON_PROJECT_ROOT, { recursive: true });
       }
     });
   }

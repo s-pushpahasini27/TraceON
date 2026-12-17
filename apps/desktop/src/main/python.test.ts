@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { DebugEvent, ProcessSpec, TimelineNode } from "@shrike/schema";
+import type { DebugEvent, ProcessSpec, TimelineNode } from "@traceon/schema";
 import { startIngest } from "./ingest.ts";
 import { Runner } from "./runner.ts";
 import { Store } from "./store.ts";
@@ -14,7 +14,7 @@ const pyApp = join(repo, "fixtures/py-app");
 const python = join(pyApp, "api/.venv/bin/python");
 const ready = existsSync(python) && spawnSync(python, ["-c", "import sys, fastapi, flask, django; assert sys.version_info >= (3, 12)"]).status === 0;
 const skip = !ready && "needs fixtures/py-app/api/.venv on Python 3.12+ with its requirements (see its README)";
-const config: ProcessSpec[] = JSON.parse(readFileSync(join(pyApp, ".shrike/config.json"), "utf8")).processes;
+const config: ProcessSpec[] = JSON.parse(readFileSync(join(pyApp, ".traceon/config.json"), "utf8")).processes;
 
 const flat = (nodes: TimelineNode[]): DebugEvent[] => nodes.flatMap((n) => [n.event, ...flat(n.children)]);
 

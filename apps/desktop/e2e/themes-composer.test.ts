@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { dirname } from "node:path";
-import { palette, THEME_IDS, themes } from "@shrike/design";
+import { palette, THEME_IDS, themes } from "@traceon/design";
 import { fakeClaude, fixtureCopy, freePort, launch, shot, sleep, todoAskAgent, waitFor } from "./helpers.ts";
 
 const theme = (win: import("playwright").Page) => win.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue("--code-keyword").trim()]);
@@ -14,13 +14,13 @@ test("composer and themes: ask, conversation, / and @, six themes that persist a
   const [web, api] = [await freePort(), await freePort()];
   const proj = fixtureCopy("todo-app", { ports: { 5173: web, 3001: api } });
   const cc = fakeClaude(150);
-  let { app, win, userData, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env });
+  let { app, win, userData, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     // Q1: the composer is always there; ⌘K turns it into the active ask (todoAskAgent drives it like the old pill).
     await todoAskAgent(app, win, web, "When I click Add Todo nothing shows up");
     await win.getByRole("region", { name: "Found it" }).waitFor({ timeout: 60_000 });
-    await waitFor("the run to finish", async () => (await win.evaluate(() => window.shrike.listRuns())).some((r) => r.status === "done"), 30_000);
+    await waitFor("the run to finish", async () => (await win.evaluate(() => window.traceon.listRuns())).some((r) => r.status === "done"), 30_000);
     const composer = win.getByRole("form", { name: "Ask your agent" });
     assert.match((await composer.getByRole("textbox", { name: "Ask your agent" }).getAttribute("placeholder")) ?? "", /Ask Claude about your app/);
     await shot(app, "composer", "tc");
@@ -82,7 +82,7 @@ test("composer and themes: ask, conversation, / and @, six themes that persist a
 
     // Persisted across a relaunch.
     await app.close();
-    ({ app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...cc.env }, userData));
+    ({ app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...cc.env }, userData));
     await waitFor("the saved theme after relaunch", async () => (await theme(win))[0] === "mocha", 15_000);
   } finally {
     await cleanup();

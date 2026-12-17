@@ -1,6 +1,6 @@
 # fixtures/react-django
 
-A Vite + React 19 (TypeScript) signup page at the root and a plain Django project in `backend/` (views returning JSON, the Django ORM on SQLite). No `.shrike/config.json`: TRACEON's scanner finds both processes.
+A Vite + React 19 (TypeScript) signup page at the root and a plain Django project in `backend/` (views returning JSON, the Django ORM on SQLite). No `.traceon/config.json`: TRACEON's scanner finds both processes.
 
 | Process | Folder | Command TRACEON finds | Address |
 |---|---|---|---|

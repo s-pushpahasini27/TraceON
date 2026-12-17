@@ -2,8 +2,8 @@
 // keeps the cards up; an answer with nothing waiting resumes the run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { OptionInput, OptionsSession } from "@shrike/schema";
-import { optionsReplyText } from "@shrike/mcp-server";
+import type { OptionInput, OptionsSession } from "@traceon/schema";
+import { optionsReplyText } from "@traceon/mcp-server";
 import { createOptions } from "./options.ts";
 
 const opt = (label: string): OptionInput => ({ label, description: label, mockupHtml: `<p>${label}</p>` });

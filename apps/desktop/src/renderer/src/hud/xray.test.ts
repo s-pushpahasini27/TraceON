@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { AgentStep } from "@shrike/schema";
+import type { AgentStep } from "@traceon/schema";
 import { activeSkill, activityOf, fileTouches, latestThinking, mcpCall, mcpTimings, mcpUsage, readPaths, turnTokens, wasRead } from "./xray.ts";
 
 let n = 0;

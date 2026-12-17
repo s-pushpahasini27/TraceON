@@ -3,13 +3,13 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { readJson } from "./state-file.ts";
 import type { BrowserWindow } from "electron";
-import type { Medal, Progress, ProgressCard, PullRequest, QuestResult, Race, ShrikeEvents, SkillEvent, StartPlan } from "@shrike/schema";
+import type { Medal, Progress, ProgressCard, PullRequest, QuestResult, Race, TraceonEvents, SkillEvent, StartPlan } from "@traceon/schema";
 import { CARDS, newCards, scoreQuest, titleOf, XP_TABLE, type CardTallies, type QuestFacts } from "../renderer/src/progress/xp.ts";
 
 // XP1–XP8: the XP ledger in userData/progress.json, per user with per-project tallies. Electron-free so it tests with node:test.
 // XP comes only from real events: quests finished (start, verified fix, ship), skills acquired or leveled, flows you ran passing, fix races won.
 
-type Emit = <K extends keyof ShrikeEvents>(channel: K, payload: ShrikeEvents[K]) => void;
+type Emit = <K extends keyof TraceonEvents>(channel: K, payload: TraceonEvents[K]) => void;
 type Medals = Record<Medal, number>;
 
 export interface Ledger {
@@ -259,7 +259,7 @@ export async function observe(channel: string, payload: unknown): Promise<void> 
       const p = payload as StartPlan;
       if (p.state === "failed") failedAt.set(p.projectRoot, Date.now());
     } else if (channel === "flow:result") {
-      const r = payload as ShrikeEvents["flow:result"];
+      const r = payload as TraceonEvents["flow:result"];
       if (!r.ok) return void (await credit(cfg.dir(), { apply: (l) => (l.flowStreak ? ((l.flowStreak = 0), 0) : null) }));
       const day = today();
       // a watched flow re-running by itself keeps the streak but earns nothing, and each flow pays once a day: no farming
@@ -300,7 +300,7 @@ export async function saveImage(win: BrowserWindow | undefined, bytes: Uint8Arra
   const { app, dialog } = await import("electron");
   const safe = `${name.replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "traceon-profile"}.png`;
   let path: string;
-  if (process.env.SHRIKE_SAVE_DIR) path = join(process.env.SHRIKE_SAVE_DIR, safe); // ponytail: test-only bypass, like saveClip
+  if (process.env.TRACEON_SAVE_DIR) path = join(process.env.TRACEON_SAVE_DIR, safe); // ponytail: test-only bypass, like saveClip
   else {
     const opts = { title: "Save image", defaultPath: join(app.getPath("pictures"), safe), filters: [{ name: "Image", extensions: ["png"] }] };
     const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);

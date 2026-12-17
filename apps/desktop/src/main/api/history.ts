@@ -1,8 +1,8 @@
 // Last 200 sends per project in userData, redacted before they're written.
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import type { ApiAuth, ApiBody, ApiHistoryEntry, ApiKv, ApiRequest } from "@shrike/schema";
-import { redactCell, redactText } from "@shrike/redact";
+import type { ApiAuth, ApiBody, ApiHistoryEntry, ApiKv, ApiRequest } from "@traceon/schema";
+import { redactCell, redactText } from "@traceon/redact";
 import { atomicWrite } from "./collections.ts";
 import { readJson } from "../state-file.ts";
 

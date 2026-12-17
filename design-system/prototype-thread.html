@@ -324,7 +324,7 @@ html,body{height:100%;margin:0;background:var(--void);color:var(--ink);font:400 
 
 <div class="app">
   <div class="top">
-    <span class="wm">SHRIKE<b> </b></span>
+    <span class="wm">TRACEON<b> </b></span>
     <button class="lbl proj" id="proj" aria-haspopup="menu" aria-expanded="false" title="Switch project">todo-app</button>
     <span class="lbl livestat"><i></i>Live</span>
     <span class="sp"></span>
@@ -884,11 +884,11 @@ function showCheckpoint(t,btn){
 // O6 issue card
 function showIssue(){
   $('#issue')?.remove(); const I=P.issue, A=P.agent, d=currentDiff||A.diff;
-  const md=`## ${I.title}\n\n${I.summary}\n\n### Steps\n${I.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n### Where it broke\n\`${I.line}\`\n\n### Fix\n\`\`\`diff\n${d.map(x=>x[1]).join('\n')}\n\`\`\`\n\nClip: .shrike/clips/${I.clip}`;
+  const md=`## ${I.title}\n\n${I.summary}\n\n### Steps\n${I.steps.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n### Where it broke\n\`${I.line}\`\n\n### Fix\n\`\`\`diff\n${d.map(x=>x[1]).join('\n')}\n\`\`\`\n\nClip: .traceon/clips/${I.clip}`;
   const s=document.createElement('div'); s.className='sheet'; s.id='issue'; s.style.left='50%'; s.style.top='60px'; s.style.marginLeft='-260px';
   s.innerHTML=`<span class="lbl">Issue · GitHub or Linear</span><h4>${I.title}</h4><p>${I.summary}</p><ol>${I.steps.map(x=>`<li>${x.replace(/</g,'&lt;')}</li>`).join('')}</ol>
     <p>Where it broke: <code>${I.line}</code></p><div class="diff">${diffHtml(d)}</div>
-    <p>Clip saved next to it: <code style="color:var(--ink)">.shrike/clips/${I.clip}</code></p>
+    <p>Clip saved next to it: <code style="color:var(--ink)">.traceon/clips/${I.clip}</code></p>
     <div class="row"><button class="btn on" id="copyIssue">Copy issue</button><button class="btn" id="issueClose">Close</button></div>`;
   stage.appendChild(s); $('#copyIssue').focus();
   $('#issueClose').onclick=()=>s.remove();
@@ -947,7 +947,7 @@ function slash(c){
   if(c==='/issue') return showIssue();
   if(c==='/explain') return void ($('#cap').textContent=`In plain words: ${t.stations[focus.s].cap}`);
   if(c==='/compare') return void ($('#cap').textContent=trips.some(x=>x.rerun)?'Compare: the re-run goes all the way and back in green; the broken one snapped. Same lanes, so the shapes line up.':'Nothing to compare yet. Fix it first, then /compare shows before and after.');
-  if(c==='/record'){ $('#cap').textContent=`Recording "${t.title}" as a clip…`; setTimeout(()=>$('#cap').textContent=`Saved .shrike/clips/${P.issue.clip}`,reduce?0:900); }
+  if(c==='/record'){ $('#cap').textContent=`Recording "${t.title}" as a clip…`; setTimeout(()=>$('#cap').textContent=`Saved .traceon/clips/${P.issue.clip}`,reduce?0:900); }
 }
 $('#askIn').addEventListener('input',()=>{ palSel=0; pal(); });
 
@@ -1043,7 +1043,7 @@ const LIB=[
   {id:"fix-merge-conflicts",when:"A merge or sync stopped on conflicts",src:"builtin",v:1,steps:["List conflicted files","Propose a resolution per file","Apply the ones you accept","Re-run your flows"]},
   {id:"sync-with-main",when:"Your branch is behind main",src:"builtin",v:1,steps:["Fetch main","Preview incoming changes","Merge main into your branch (never a force-push)","Hand conflicts to fix-merge-conflicts"]},
 ];
-const SRC={project:"PROJECT",builtin:"SHRIKE",personal:"YOURS",claude:"CLAUDE CODE"};
+const SRC={project:"PROJECT",builtin:"TRACEON",personal:"YOURS",claude:"CLAUDE CODE"};
 const FLOWS=[
   {name:"Add a todo",steps:['Type "buy milk"','Click Add Todo','See "buy milk" with its owner'],ok:false,btn:"#mAdd"},
   {name:"Tick a todo",steps:['Tick "Fix the signup page"','See it saved'],ok:true,btn:"#mList li:nth-child(2)"},
@@ -1279,9 +1279,9 @@ function saveSkill(b){
     <label class="lbl" for="ssN">Name</label><input class="sin" id="ssN" value="check-owner-on-save" style="margin:4px 0 8px">
     <label class="lbl" for="ssW">When</label><input class="sin" id="ssW" value="A todo or any record saves without its owner" style="margin:4px 0 8px">
     <span class="lbl">Steps, from this trip</span><ol id="ssS"><li>Click "Add Todo" and watch the trip</li><li>Check insertTodo() gets a userId</li><li>If it is undefined, compare the page's field names with req.body</li><li>Re-run "Add a todo" to prove it</li></ol>
-    <p>Saved to <code style="color:var(--ink)">.shrike/skills</code> in this project.</p><div class="row"><button class="btn on" id="ssGo">Save skill</button><button class="btn" data-close>Not now</button></div>`,520);
+    <p>Saved to <code style="color:var(--ink)">.traceon/skills</code> in this project.</p><div class="row"><button class="btn on" id="ssGo">Save skill</button><button class="btn" data-close>Not now</button></div>`,520);
   $('#ssGo').onclick=()=>{ const id=$('#ssN').value.trim()||'new-skill'; LIB.unshift({id,when:$('#ssW').value,src:'project',v:1,uses:0,isNew:true,steps:[...$('#ssS').children].map(li=>li.textContent)});
-    s.remove(); if(b){ b.disabled=true; b.textContent='Saved as a skill'; } $('#cap').textContent=`Saved ${id} to .shrike/skills. It's on your skill shelf (K).`; };
+    s.remove(); if(b){ b.disabled=true; b.textContent='Saved as a skill'; } $('#cap').textContent=`Saved ${id} to .traceon/skills. It's on your skill shelf (K).`; };
 }
 
 // S1 shelf, S2 import, S3 run, S4 evolve
@@ -1305,7 +1305,7 @@ function shelfRender(){
   $('#skTabs').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ SD.tab=b.dataset.tab; shelfRender(); });
   $('#skGrid').querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>runSkill(by(b.dataset.run)));
   $('#skGrid').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ const k=by(b.dataset.edit); sdClose(true);
-    openFile({code:{f:k.ro?`~/.claude/skills/${k.id}/SKILL.md`:`.shrike/skills/${k.id}.md`,start:1,live:0,
+    openFile({code:{f:k.ro?`~/.claude/skills/${k.id}/SKILL.md`:`.traceon/skills/${k.id}.md`,start:1,live:0,
       lines:k.ro?[`# ${k.id}`,'',"Read-only. TRACEON reads this from ~/.claude/skills and never edits it.","Make a copy to let it evolve here."]:[`# ${k.id}`,'',`When: ${k.when}`,'',...(k.steps||[]).map((x,i)=>`${i+1}. ${x}`)]}}); });
 }
 async function runSkill(k){

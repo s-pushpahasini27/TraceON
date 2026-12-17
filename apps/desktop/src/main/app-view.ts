@@ -2,7 +2,7 @@ import type { BrowserWindow, BrowserWindowConstructorOptions, WebContents } from
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
-import type { AppSnapshot, IngestMessage, PointPick } from "@shrike/schema";
+import type { AppSnapshot, IngestMessage, PointPick } from "@traceon/schema";
 import { headless } from "./headless.ts";
 import { parseIngest } from "./ingest.ts";
 
@@ -69,8 +69,8 @@ export function placeAppWindow(saved: unknown, displays: { id: number; workArea:
   return { bounds: { x, y, width, height }, fullScreen: s.data.fullScreen };
 }
 
-/** The recorder bundle with its settings as a closure constant (read by browser-agent as `__shrikeConfig`). */
-export const withConfig = (source: string, config: { traceparent: boolean }): string => `(() => {\nconst __shrikeConfig = ${JSON.stringify(config)};\n${source}\n})();`;
+/** The recorder bundle with its settings as a closure constant (read by browser-agent as `__traceonConfig`). */
+export const withConfig = (source: string, config: { traceparent: boolean }): string => `(() => {\nconst __traceonConfig = ${JSON.stringify(config)};\n${source}\n})();`;
 
 const NOT_OPEN = "The app isn't open yet. Press Run first.";
 const MAX_SHOTS = 50;
@@ -82,7 +82,7 @@ export class AppView {
   private scriptId?: string;
   private bypassing = false; // #55: the guest's debugger skips the service worker
   private queue: Promise<void> = Promise.resolve(); // serializes attach + load
-  // ponytail: in memory, last 50 only. Upgrade: write to the project's .shrike folder.
+  // ponytail: in memory, last 50 only. Upgrade: write to the project's .traceon folder.
   private shots = new Map<string, string>(); // root action id -> PNG data URL
   private pointing = false;
   private resume?: string; // the page to reopen when the app moves between the dock and its own window
@@ -115,7 +115,7 @@ export class AppView {
     });
     guest.on("render-process-gone", (_e, d) => this.opts.onWarning(`\r\n[traceon] The app page crashed (${d.reason}). Press Reload to open it again.\r\n`));
     guest.debugger.on("message", (_e, method, params) => {
-      if (method !== "Runtime.bindingCalled" || params?.name !== "__shrikeEmit") return;
+      if (method !== "Runtime.bindingCalled" || params?.name !== "__traceonEmit") return;
       this.onBinding(String(params.payload));
     });
     guest.debugger.on("detach", () => {
@@ -148,10 +148,10 @@ export class AppView {
     const source = await this.bundle();
     if (!source || wc.isDestroyed()) return;
     const d = wc.debugger;
-    d.on("message", (_e, method, params) => method === "Runtime.bindingCalled" && params?.name === "__shrikeEmit" && this.onBinding(String(params.payload), true));
+    d.on("message", (_e, method, params) => method === "Runtime.bindingCalled" && params?.name === "__traceonEmit" && this.onBinding(String(params.payload), true));
     d.attach("1.3");
     // Sent in one go, in order, so they land before the popup's next page.
-    await Promise.all([d.sendCommand("Runtime.enable"), d.sendCommand("Page.enable"), d.sendCommand("Runtime.addBinding", { name: "__shrikeEmit" }), d.sendCommand("Page.addScriptToEvaluateOnNewDocument", { source })]);
+    await Promise.all([d.sendCommand("Runtime.enable"), d.sendCommand("Page.enable"), d.sendCommand("Runtime.addBinding", { name: "__traceonEmit" }), d.sendCommand("Page.addScriptToEvaluateOnNewDocument", { source })]);
   }
 
   private onBinding(payload: string, popup = false): void {
@@ -189,7 +189,7 @@ export class AppView {
       this.scriptId = undefined;
       await d.sendCommand("Runtime.enable");
       await d.sendCommand("Page.enable");
-      await d.sendCommand("Runtime.addBinding", { name: "__shrikeEmit" });
+      await d.sendCommand("Runtime.addBinding", { name: "__traceonEmit" });
       this.bypassing = false;
     }
     const bypass = this.opts.bypassServiceWorker?.() === true;
@@ -211,7 +211,7 @@ export class AppView {
       // #54: settings go into the script's own closure, never a window property a page could read or set.
       return withConfig(await readFile(this.opts.bundlePath, "utf8"), { traceparent: this.opts.traceparent?.() !== false });
     } catch {
-      this.opts.onWarning(`\r\n[traceon] Browser recording is off: ${this.opts.bundlePath} is missing. Run "pnpm --filter @shrike/browser-agent build".\r\n`);
+      this.opts.onWarning(`\r\n[traceon] Browser recording is off: ${this.opts.bundlePath} is missing. Run "pnpm --filter @traceon/browser-agent build".\r\n`);
     }
   }
 
@@ -280,7 +280,7 @@ export class AppView {
     const guest = this.guest;
     if (!guest || guest.isDestroyed() || !guest.debugger.isAttached() || !this.currentUrl()) throw new Error(NOT_OPEN);
     const r = (await guest.debugger.sendCommand("Runtime.evaluate", {
-      expression: `(() => { if (!window.__shrike) throw new Error("TRACEON's recorder isn't loaded in this page."); return window.__shrike.${expr}; })()`,
+      expression: `(() => { if (!window.__traceon) throw new Error("TRACEON's recorder isn't loaded in this page."); return window.__traceon.${expr}; })()`,
       returnByValue: true,
       awaitPromise: true,
       userGesture: true,

@@ -10,12 +10,12 @@ import type { Page } from "playwright";
 import { fixtureCopy, gitIn, key, launch, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
 function fakeGh(real?: string) {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-e2e-fakegh-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-e2e-fakegh-"));
   const bin = join(dir, "gh");
   writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh.mjs")}" "$@"\n`, { mode: 0o755 });
   const calls = (): string[][] => (existsSync(join(dir, "calls.log")) ? readFileSync(join(dir, "calls.log"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
   const writes = () => calls().filter((a) => (a[0] === "api" && /^query=mutation/.test(a[3] ?? "")) || ["pr ready", "run rerun", "pr merge", "pr create", "pr comment", "pr review"].includes(a.slice(0, 2).join(" ")));
-  return { env: { SHRIKE_GH_BIN: bin, SHRIKE_FAKE_GH_DIR: dir, ...(real ? { SHRIKE_FAKE_GH_REAL: real } : {}) }, calls, writes };
+  return { env: { TRACEON_GH_BIN: bin, TRACEON_FAKE_GH_DIR: dir, ...(real ? { TRACEON_FAKE_GH_REAL: real } : {}) }, calls, writes };
 }
 
 /** The panel, opened like a user: S, then the Ship sheet's link. */
@@ -32,10 +32,10 @@ test("pr: checks, comments and every GitHub write behind Allow (fake gh)", { tim
   const proj = fixtureCopy("todo-app", { git: true });
   gitIn(proj, "switch", "-q", "-c", "fix/add-todo");
   const gh = fakeGh();
-  const remote = join(gh.env.SHRIKE_FAKE_GH_DIR, "origin.git");
-  gitIn(gh.env.SHRIKE_FAKE_GH_DIR, "init", "-q", "--bare", "-b", "main", remote);
+  const remote = join(gh.env.TRACEON_FAKE_GH_DIR, "origin.git");
+  gitIn(gh.env.TRACEON_FAKE_GH_DIR, "init", "-q", "--bare", "-b", "main", remote);
   gitIn(proj, "remote", "add", "origin", remote);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...gh.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...gh.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
@@ -169,20 +169,20 @@ test("pr: checks, comments and every GitHub write behind Allow (fake gh)", { tim
   }
 });
 
-// SHRIKE_E2E_REAL_REPO: a local checkout of any GitHub repo with merged PRs (uses your gh login).
-test("pr: a real merged pull request renders, read-only", { skip: !process.env.SHRIKE_E2E_REAL_REPO, timeout: 240_000 }, async () => {
+// TRACEON_E2E_REAL_REPO: a local checkout of any GitHub repo with merged PRs (uses your gh login).
+test("pr: a real merged pull request renders, read-only", { skip: !process.env.TRACEON_E2E_REAL_REPO, timeout: 240_000 }, async () => {
   const realGh = execFileSync("/bin/zsh", ["-lc", "command -v gh"], { encoding: "utf8" }).trim();
-  const src = process.env.SHRIKE_E2E_REAL_REPO!;
+  const src = process.env.TRACEON_E2E_REAL_REPO!;
   const merged = JSON.parse(execFileSync(realGh, ["pr", "list", "--state", "merged", "--limit", "1", "--json", "number,title"], { cwd: src, encoding: "utf8" }))[0] as { number: number; title: string };
   const origin = execFileSync("git", ["remote", "get-url", "origin"], { cwd: src, encoding: "utf8" }).trim();
   // A scratch repo that only points at the same GitHub repo: the owner's checkout is never opened.
-  const proj = join(mkdtempSync(join(tmpdir(), "shrike-e2e-real-")), "real");
+  const proj = join(mkdtempSync(join(tmpdir(), "traceon-e2e-real-")), "real");
   mkdirSync(proj);
   gitIn(proj, "init", "-q", "-b", "main");
   gitIn(proj, "remote", "add", "origin", origin);
   gitIn(proj, "commit", "-q", "--allow-empty", "-m", "start");
   const gh = fakeGh(realGh);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...gh.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...gh.env });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);

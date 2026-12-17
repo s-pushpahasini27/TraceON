@@ -1,6 +1,6 @@
 import { diagnoseTrace } from "../../../../../../packages/trace-analysis/src/diagnosis.ts";
 import { useEffect, useRef } from "react";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import { useActions } from "../stores/actions.ts";
 import { useAgent } from "../stores/agent.ts";
 import { firstFailure, tripFor, tripOrder, useThread } from "../stores/thread.ts";

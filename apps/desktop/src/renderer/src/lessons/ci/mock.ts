@@ -1,4 +1,4 @@
-import type { CiJob, CiLessonsState, PreflightRun, ShrikeApi } from "@shrike/schema";
+import type { CiJob, CiLessonsState, PreflightRun, TraceonApi } from "@traceon/schema";
 
 // CI in the dev mock (renderer only): a pipeline shaped like a real pnpm monorepo's, a scripted pre-flight, and a push CI disagreed with.
 
@@ -38,7 +38,7 @@ const put = (s: Partial<CiLessonsState>) => ((state = { ...state, ...s }), liste
 let stopped = false;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export const ciMock: Pick<ShrikeApi, "ciLessons" | "ciLearn" | "preflight" | "stopPreflight" | "ciFixLeg"> = {
+export const ciMock: Pick<TraceonApi, "ciLessons" | "ciLearn" | "preflight" | "stopPreflight" | "ciFixLeg"> = {
   async ciLessons() {
     return state;
   },
@@ -78,6 +78,6 @@ export const ciMock: Pick<ShrikeApi, "ciLessons" | "ciLearn" | "preflight" | "st
     stopped = true;
   },
   async ciFixLeg(id) {
-    return { id: `fix-${id}`, goal: "Fix the schema migration check", brain: "claude-code", status: "running", startedAt: Date.now() } as Awaited<ReturnType<ShrikeApi["ciFixLeg"]>>;
+    return { id: `fix-${id}`, goal: "Fix the schema migration check", brain: "claude-code", status: "running", startedAt: Date.now() } as Awaited<ReturnType<TraceonApi["ciFixLeg"]>>;
   },
 };

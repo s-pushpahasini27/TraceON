@@ -1,14 +1,15 @@
-// W1–W5: git worktrees under <main>/.shrike/worktrees/<name>, on branch traceon/<name>. No Electron imports (tested with node:test).
+import { metadataFolders, metadataPath } from "@traceon/schema/metadata-path";
+// W1–W5: git worktrees under <main>/.traceon/worktrees/<name>, on branch traceon/<name>. No Electron imports (tested with node:test).
 import { execFile } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import type { Worktree } from "@shrike/schema";
+import type { Worktree } from "@traceon/schema";
 import { linkDir } from "./platform.ts";
 import { readJsonSync, writeAtomicSync } from "./state-file.ts";
 
 export const NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const STEP = 100; // W2: port offset between worktrees
-const NOT_SHRIKE = ":(glob,exclude)**/.shrike/**"; // TRACEON's own state (flows, memory) is never part of a fix
+const metadataExclusions = metadataFolders.map(folder => ":(glob,exclude)**/.traceon/**".replace(".traceon", folder)); // TRACEON's own state (flows, memory) is never part of a fix
 const IDENTITY = ["-c", "user.name=TRACEON", "-c", "user.email=traceon@localhost", "-c", "commit.gpgsign=false"];
 
 interface Meta {
@@ -35,14 +36,16 @@ export async function mainRoot(anyPath: string): Promise<string> {
   const out = await git(anyPath, ["worktree", "list", "--porcelain"]).catch(() => {
     throw new Error("This project isn't a git repository, so it can't have worktrees. Run git init first.");
   });
-  return realpathSync(out.split("\n")[0]!.replace(/^worktree /, ""));
+  return realpathSync.native(out.split("\n")[0]!.replace(/^worktree /, ""));
 }
 
 const commonDir = async (main: string) => resolve(main, (await git(main, ["rev-parse", "--git-common-dir"])).trim());
 
 export async function readMeta(main: string): Promise<Record<string, Meta>> {
   try {
-    const v = readJsonSync(join(await commonDir(main), "shrike-worktrees.json"));
+    const dir = await commonDir(main);
+    const current = join(dir, "traceon-worktrees.json");
+    const v = readJsonSync(existsSync(current) ? current : join(dir, "shrike-worktrees.json"));
     return v && typeof v === "object" ? (v as Record<string, Meta>) : {};
   } catch {
     return {};
@@ -50,7 +53,7 @@ export async function readMeta(main: string): Promise<Record<string, Meta>> {
 }
 
 async function writeMeta(main: string, meta: Record<string, Meta>): Promise<void> {
-  writeAtomicSync(join(await commonDir(main), "shrike-worktrees.json"), JSON.stringify(meta, null, 2));
+  writeAtomicSync(join(await commonDir(main), "traceon-worktrees.json"), JSON.stringify(meta, null, 2));
 }
 
 // Creating and removing read-modify-write the metadata file; a race starts several at once.
@@ -61,10 +64,11 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
   return p;
 }
 
-export const worktreePath = (main: string, name: string) => join(main, ".shrike", "worktrees", name);
+export const worktreePath = (main: string, name: string) => metadataPath(main, "worktrees", name);
 
 /** Main first (as "main", offset 0), then TRACEON's worktrees. Worktrees made outside TRACEON are left out. */
 export async function listWorktrees(main: string): Promise<Omit<Worktree, "current" | "running">[]> {
+  main = realpathSync.native(main);
   const meta = await readMeta(main);
   const blocks = (await git(main, ["worktree", "list", "--porcelain"])).trim().split(/\n\n+/);
   const out: Omit<Worktree, "current" | "running">[] = [];
@@ -73,10 +77,10 @@ export async function listWorktrees(main: string): Promise<Omit<Worktree, "curre
     if (!path || /^prunable/m.test(b)) continue;
     const branch = /^branch refs\/heads\/(.+)$/m.exec(b)?.[1] ?? "detached";
     if (i === 0) {
-      out.push({ name: "main", path: realpathSync(path), branch, portOffset: 0 });
+      out.push({ name: "main", path: realpathSync.native(path), branch, portOffset: 0 });
       continue;
     }
-    const rel = relative(join(main, ".shrike", "worktrees"), existsSync(path) ? realpathSync(path) : path);
+    const rel = relative(metadataPath(main, "worktrees"), existsSync(path) ? realpathSync.native(path) : path);
     const m = meta[rel];
     if (!NAME_RE.test(rel) || !m) continue;
     out.push({ name: rel, path: worktreePath(main, rel), branch, portOffset: m.portOffset, ...(m.note ? { note: m.note } : {}) });
@@ -87,7 +91,7 @@ export async function listWorktrees(main: string): Promise<Omit<Worktree, "curre
 async function ensureExcluded(main: string): Promise<void> {
   const file = join(await commonDir(main), "info", "exclude");
   const text = existsSync(file) ? readFileSync(file, "utf8") : "";
-  const want = [".shrike/worktrees/", "node_modules"].filter((l) => !text.split("\n").includes(l));
+  const want = [...metadataFolders.map(folder => folder + "/worktrees/"), "node_modules"].filter((l) => !text.split("\n").includes(l));
   if (!want.length) return;
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${text}${text && !text.endsWith("\n") ? "\n" : ""}# TRACEON worktrees (W1)\n${want.join("\n")}\n`);
@@ -212,8 +216,8 @@ async function metaOf(main: string, name: string): Promise<Meta> {
 export async function changedFiles(main: string, name: string): Promise<string[]> {
   const { base } = await metaOf(main, name);
   const path = worktreePath(main, name);
-  const tracked = (await git(path, ["diff", "--name-only", base, "--", ".", NOT_SHRIKE])).split("\n");
-  const untracked = (await git(path, ["ls-files", "--others", "--exclude-standard", "--", ".", NOT_SHRIKE])).split("\n");
+  const tracked = (await git(path, ["diff", "--name-only", base, "--", ".", ...metadataExclusions])).split("\n");
+  const untracked = (await git(path, ["ls-files", "--others", "--exclude-standard", "--", ".", ...metadataExclusions])).split("\n");
   return [...new Set([...tracked, ...untracked].filter(Boolean))].sort();
 }
 
@@ -228,12 +232,12 @@ export async function unmergedFiles(main: string, name: string): Promise<string[
   return (await changedFiles(main, name)).filter((f) => !same(f));
 }
 
-/** The worktree's fix as a binary patch against where it started: only `only` (repo-relative) when given, never .shrike state. */
+/** The worktree's fix as a binary patch against where it started: only `only` (repo-relative) when given, never .traceon state. */
 export async function fixDiff(main: string, name: string, only?: string[]): Promise<string> {
   const { base } = await metaOf(main, name);
   const path = worktreePath(main, name);
   await git(path, ["add", "-A"]);
-  return git(path, ["diff", "--cached", "--binary", base, "--", ...(only?.length ? only : ["."]), NOT_SHRIKE]);
+  return git(path, ["diff", "--cached", "--binary", base, "--", ...(only?.length ? only : ["."]), ...metadataExclusions]);
 }
 
 /** W3/W4: apply the worktree's fix to the main checkout's files (uncommitted, nothing staged). All or nothing. */

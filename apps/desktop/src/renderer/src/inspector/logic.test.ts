@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ActionView, DebugEvent } from "@shrike/schema";
+import type { ActionView, DebugEvent } from "@traceon/schema";
 import { cacheMarks, changedFields, changeSummary, dataChanges, dataFocus, formatTtl, keyFilters, outputLines, outsideCalls, parseParams, processFor, rowAsInsert, rowAsJson, rowKey, rowMatches, routesFor, tableOf, titleParts, unseenWriter } from "./logic.ts";
 
 let n = 0;

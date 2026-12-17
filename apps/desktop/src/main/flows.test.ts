@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { mock, test } from "node:test";
-import type { ActionView, AppElement, Flow, FlowStep, ShrikeEvents } from "@shrike/schema";
+import type { ActionView, AppElement, Flow, FlowStep, TraceonEvents } from "@traceon/schema";
 import { addStep, failedCheck, findElement, Flows, flowsDir, listFlows, SAVE_DEBOUNCE_MS, type FlowDeps } from "./flows.ts";
 
-type Sent = { channel: keyof ShrikeEvents; payload: unknown };
+type Sent = { channel: keyof TraceonEvents; payload: unknown };
 
 function fake(root: string, opts: { elements?: AppElement[]; broken?: string[]; url?: string; actions?: ActionView[] } = {}) {
   const sent: Sent[] = [];
@@ -69,8 +69,8 @@ test("steps: typing in one field collapses, names find their element", () => {
   assert.equal(findElement(els, "nothing", ["button"]), undefined);
 });
 
-test("B1 record: page steps and explorer requests in time order, secrets sealed, saved to .shrike/flows", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-flows-"));
+test("B1 record: page steps and explorer requests in time order, secrets sealed, saved to .traceon/flows", async () => {
+  const root = mkdtempSync(join(tmpdir(), "traceon-flows-"));
   const explorer = { id: "x1", trigger: "explorer", startMs: 0, tree: [{ event: { kind: "http_request", http: { method: "POST", url: "/v1/users", reqHeaders: { traceparent: "00-a-b-01", "content-type": "application/json", authorization: "Bearer abcdefgh12345678" }, reqBody: '{"email":"a@b.c"}' } }, children: [] }] } as unknown as ActionView;
   const f = fake(root, { url: "http://localhost:5173/todos?x=1", actions: [explorer] });
   const flows = new Flows(f.deps);
@@ -115,7 +115,7 @@ test("B1 record: page steps and explorer requests in time order, secrets sealed,
 });
 
 test("#54 a page's flow_step outside a recording does nothing, even through a listener it kept", async () => {
-  const f = fake(mkdtempSync(join(tmpdir(), "shrike-flows-")));
+  const f = fake(mkdtempSync(join(tmpdir(), "traceon-flows-")));
   let kept: ((m: unknown) => void) | undefined;
   const listen = f.deps.page.listen;
   f.deps.page.listen = (cb) => ((kept = cb), listen(cb));
@@ -130,7 +130,7 @@ test("#54 a page's flow_step outside a recording does nothing, even through a li
 });
 
 test("B2 replay: drives by name, unseals secrets, records the result; a red watched flow notifies once", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-flows-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-flows-"));
   const f = fake(root, { elements: els, broken: ["click-e2"] });
   const flows = new Flows(f.deps);
   await flows.save("Add a todo", [
@@ -186,7 +186,7 @@ test("B2 replay: drives by name, unseals secrets, records the result; a red watc
 });
 
 test("B3 keep watching: every N minutes, and once after a burst of saves", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-flows-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-flows-"));
   const f = fake(root, { elements: els });
   const flows = new Flows(f.deps);
   await flows.save("Add", [{ type: "click", name: "Add Todo" }]);
@@ -208,7 +208,7 @@ test("B3 keep watching: every N minutes, and once after a burst of saves", async
     assert.deepEqual(f.calls, [], "no interval once it watches saves");
     done = f.nextResult();
     f.save("src/App.tsx");
-    f.save(".shrike/flows/add.json"); // our own writes don't count
+    f.save(".traceon/flows/add.json"); // our own writes don't count
     mock.timers.tick(SAVE_DEBOUNCE_MS - 1);
     f.save("src/App.tsx");
     mock.timers.tick(SAVE_DEBOUNCE_MS);

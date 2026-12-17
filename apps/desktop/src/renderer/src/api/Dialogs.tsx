@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Copy, Eye, EyeOff, FolderOpen, Plus, Upload, X } from "lucide-react";
-import type { ApiCodeLang, ApiImportKind } from "@shrike/schema";
+import type { ApiCodeLang, ApiImportKind } from "@traceon/schema";
 import { CodeBlock, cx, IconButton, Spinner } from "../components/ui.tsx";
 import { api, errorMessage } from "../lib/api.ts";
 import { toast } from "../stores/ui.ts";
@@ -65,7 +65,7 @@ export function EnvDialog() {
   if (!col)
     return (
       <Card title="Environments" onClose={close}>
-        <p className="ap-hint">Environments live in a collection. Save a request first ({keys("⌘S")}) and TRACEON makes one in .shrike/api/.</p>
+        <p className="ap-hint">Environments live in a collection. Save a request first ({keys("⌘S")}) and TRACEON makes one in .traceon/api/.</p>
       </Card>
     );
   const names = [...col.environments, ...(fresh && !col.environments.includes(fresh) ? [fresh] : [])];
@@ -249,7 +249,7 @@ export function ImportDialog() {
           <button type="button" className="hud-btn solid" disabled={busy} onClick={() => void run("openapi")}>
             <Upload size={11} /> OpenAPI file
           </button>
-          <button type="button" className="hud-btn solid" disabled={busy} onClick={() => void run("bruno")} title="Copy a Bruno collection into .shrike/api/">
+          <button type="button" className="hud-btn solid" disabled={busy} onClick={() => void run("bruno")} title="Copy a Bruno collection into .traceon/api/">
             <FolderOpen size={11} /> Copy a Bruno folder
           </button>
           <button type="button" className="hud-btn solid" disabled={busy} onClick={() => (close(), void useApi.getState().link())} title="Work on a Bruno collection where it is: saves go to its files">

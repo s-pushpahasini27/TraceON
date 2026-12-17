@@ -1,13 +1,14 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import type { Flow, FlowStep, GhIssue, Quest, QuestAct, QuestHost, QuestObjective } from "@shrike/schema";
+import type { Flow, FlowStep, GhIssue, Quest, QuestAct, QuestHost, QuestObjective } from "@traceon/schema";
 import { createIssue, issueView, listIssues, type Gh } from "./github.ts";
 export { focused } from "./sdlc.ts";
 
 // QB1–QB9: quests. An idea, objectives in plain words, each proven by a flow. Pure state machine (tested) plus a small
-// service over <project>/.shrike/quests/<id>.json. Electron-free: ipc.ts wires approvals, flows, gh and the outcome in.
+// service over <project>/.traceon/quests/<id>.json. Electron-free: ipc.ts wires approvals, flows, gh and the outcome in.
 
 export type Plan = { title: string; objectives: { text: string; doneWhen: string; flowId?: string }[] };
 
@@ -118,7 +119,7 @@ export function issueBody(q: Quest): string {
 // ---- storage ----
 
 const ID = /^[0-9a-f]{8}$/;
-export const questsDir = (root: string) => join(root, ".shrike", "quests");
+export const questsDir = (root: string) => metadataPath(root, "quests");
 
 const objectiveSchema = z.object({
   id: z.string().regex(/^o\d{1,3}$/),

@@ -42,7 +42,7 @@ test("app window: pop out, record a trip from it, point, dock back, reopen where
     // Point mode from the window's header.
     await aw.getByRole("button", { name: "Point at something in your app" }).click();
     await guest.getByRole("button", { name: "Add Todo" }).hover();
-    await waitFor("the hover label", async () => (await guest.locator('[data-shrike-point="tag"]').textContent()) === "button · Add Todo", 5000);
+    await waitFor("the hover label", async () => (await guest.locator('[data-traceon-point="tag"]').textContent()) === "button · Add Todo", 5000);
     await guest.getByRole("button", { name: "Add Todo" }).click();
     await win.getByRole("dialog", { name: "Ask your agent" }).waitFor();
     await waitFor("point mode to end", async () => (await aw.getByRole("button", { name: "Point at something in your app" }).getAttribute("aria-pressed")) === "false", 5000);

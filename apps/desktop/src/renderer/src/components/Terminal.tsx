@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { useRun } from "../stores/run.ts";
 import { useProject } from "../stores/project.ts";
 import { parseAnsi } from "../lib/ansi.ts";

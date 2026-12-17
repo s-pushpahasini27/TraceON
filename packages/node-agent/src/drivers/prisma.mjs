@@ -87,12 +87,12 @@ function subclass(QueryEngine) {
         return log?.apply(this, arguments);
       };
       super(cfg && typeof cfg === "object" ? { ...cfg, logQueries: true } : cfg, logged, ...rest);
-      Object.defineProperties(this, { __shrikeOpen: { value: open }, __shrikePlace: { value: where }, __shrikeTables: { value: tables } });
+      Object.defineProperties(this, { __traceonOpen: { value: open }, __traceonPlace: { value: where }, __traceonTables: { value: tables } });
     }
 
     query(body) {
       const rec = { sql: [] };
-      const where = this.__shrikePlace;
+      const where = this.__traceonPlace;
       if (!where) return super.query(...arguments);
       let req;
       return libCall(
@@ -100,14 +100,14 @@ function subclass(QueryEngine) {
         () => {
           req = JSON.parse(String(body));
           const first = req.batch?.[0] ?? req;
-          rec.table = this.__shrikeTables[first.modelName];
+          rec.table = this.__traceonTables[first.modelName];
           const sel = first.query?.selection ?? {};
           rec.fields = sel.$scalars ? undefined : Object.keys(sel).filter((k) => sel[k] === true);
           const statement = `${first.modelName ?? ""}${first.modelName ? "." : ""}${first.action ?? "query"}${req.batch ? ` (+${req.batch.length - 1} in a batch)` : ""}`;
           return { origin: "db", kind: "db_query", name: statement, db: { system: where.system, statement }, place: where.place };
         },
         () => {
-          this.__shrikeOpen.push(rec);
+          this.__traceonOpen.push(rec);
           // The engine's log line can land a moment after the result; wait for it, at most 25 ms.
           const p = super.query(...arguments).then((v) =>
             rec.sql.some((x) => !QUIET.test(x.text))
@@ -118,7 +118,7 @@ function subclass(QueryEngine) {
                   rec.wake = go;
                 }),
           );
-          const off = () => this.__shrikeOpen.splice(this.__shrikeOpen.indexOf(rec) >>> 0, 1);
+          const off = () => this.__traceonOpen.splice(this.__traceonOpen.indexOf(rec) >>> 0, 1);
           p.then(off, off);
           return p;
         },
@@ -164,19 +164,19 @@ function subclass(QueryEngine) {
 /** Wraps process.dlopen so Prisma's query engine addon gets a recording QueryEngine. */
 export function hookPrismaEngine() {
   const dlopen = process.dlopen;
-  if (typeof dlopen !== "function" || dlopen.__shrike) return;
+  if (typeof dlopen !== "function" || dlopen.__traceon) return;
   const patched = function (module, filename) {
     const r = dlopen.apply(this, arguments);
     try {
       const QE = module?.exports?.QueryEngine;
-      if (/query[_-]engine/i.test(String(filename)) && typeof QE === "function" && !QE.__shrike) {
+      if (/query[_-]engine/i.test(String(filename)) && typeof QE === "function" && !QE.__traceon) {
         const Sub = subclass(QE);
-        Object.defineProperty(Sub, "__shrike", { value: true });
+        Object.defineProperty(Sub, "__traceon", { value: true });
         module.exports.QueryEngine = Sub;
       }
     } catch {}
     return r;
   };
-  Object.defineProperty(patched, "__shrike", { value: true });
+  Object.defineProperty(patched, "__traceon", { value: true });
   process.dlopen = patched;
 }

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { BuildStage, GhIssue, Quest, QuestAct, QuestObjective } from "@shrike/schema";
+import type { BuildStage, GhIssue, Quest, QuestAct, QuestObjective } from "@traceon/schema";
 import { api, call, errorMessage } from "../lib/api.ts";
 import { useAgent } from "../stores/agent.ts";
 import { useProject } from "../stores/project.ts";
@@ -10,7 +10,7 @@ import { useWorkspaces } from "../workspaces/store.ts";
 import { ask } from "../hud/commands.ts";
 import { objectivePrompt, planGoal, recordPrompt, workspaceName, type RailMode } from "./logic.ts";
 
-// QB: the quest board's state. Quests live in main (.shrike/quests); this keeps the list, the pick and the board.
+// QB: the quest board's state. Quests live in main (.traceon/quests); this keeps the list, the pick and the board.
 
 interface QuestsUi {
   list: Quest[];
@@ -105,7 +105,7 @@ export const useQuests = create<QuestsUi>((set, get) => ({
     if (!project) return;
     const flow = useUi.getState().flows.find((f) => f.id === o.flowId);
     await get().act(q.id, { kind: "sent", objective: o.id, workspace: workspaceName(o) });
-    // ponytail: the quest stays in this checkout's .shrike/quests; the new workspace gets the objective as its first prompt
+    // ponytail: the quest stays in this checkout's .traceon/quests; the new workspace gets the objective as its first prompt
     await ws.create({ project, from: { kind: "name", name: workspaceName(o) } }, { open: true, runSkill: true, prompt: objectivePrompt(q, o, flow) });
   },
   record: (q, o) => askOrQueue(recordPrompt(q, o)),

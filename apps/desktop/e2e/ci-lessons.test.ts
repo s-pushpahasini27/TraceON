@@ -42,7 +42,7 @@ const GOOD = "export const sum = (a, b) => a + b;\n";
 const BAD = "export const sum = (a, b) => a + b + 'BUG';\n";
 
 test("ci lessons: map, learn, pre-flight, a surprise from CI, then a match that keeps the lesson", { timeout: 300_000 }, async () => {
-  const base = mkdtempSync(join(tmpdir(), "shrike-e2e-ci-"));
+  const base = mkdtempSync(join(tmpdir(), "traceon-e2e-ci-"));
   const proj = join(base, "ci-demo");
   const w = (rel: string, text: string) => (mkdirSync(dirname(join(proj, rel)), { recursive: true }), writeFileSync(join(proj, rel), text));
   w("package.json", JSON.stringify({ name: "ci-demo", private: true, type: "module" }));
@@ -62,10 +62,10 @@ test("ci lessons: map, learn, pre-flight, a surprise from CI, then a match that 
   gitIn(proj, "switch", "-qc", "fix/sum");
   w("src/sum.mjs", BAD); // the change pre-flight looks at: red here
 
-  const gh = mkdtempSync(join(tmpdir(), "shrike-e2e-gh-"));
+  const gh = mkdtempSync(join(tmpdir(), "traceon-e2e-gh-"));
   writeFileSync(join(gh, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-ci.mjs")}" "$@"\n`, { mode: 0o755 });
   const claude = fakeClaude(30);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(gh, "gh"), SHRIKE_FAKE_GH_DIR: gh, SHRIKE_CI_POLL_MS: "400", ...claude.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(gh, "gh"), TRACEON_FAKE_GH_DIR: gh, TRACEON_CI_POLL_MS: "400", ...claude.env });
   try {
     await win.emulateMedia({ reducedMotion: "no-preference" });
     await openFolder(win);
@@ -88,7 +88,7 @@ test("ci lessons: map, learn, pre-flight, a surprise from CI, then a match that 
 
     // CI2: Learn this CI writes the project's lessons skill (v1)
     await view.getByRole("button", { name: "Learn this CI" }).click();
-    const skillFile = join(proj, ".shrike", "skills", "ci-lessons.md");
+    const skillFile = join(proj, ".traceon", "skills", "ci-lessons.md");
     await waitFor("the lessons skill", () => existsSync(skillFile), 60_000);
     assert.match(readFileSync(skillFile, "utf8"), /### Typecheck[\s\S]*1\. `node scripts\/check\.mjs`[\s\S]*## Legs/);
     await view.getByText(/ci-lessons v1/).waitFor({ timeout: 20_000 });
@@ -128,7 +128,7 @@ test("ci lessons: map, learn, pre-flight, a surprise from CI, then a match that 
     await sleep(250);
     await shot(app, "05-surprise-snap", "ci");
     await win.keyboard.press("Escape");
-    const drafts = await win.evaluate(() => window.shrike.listSkillDrafts());
+    const drafts = await win.evaluate(() => window.traceon.listSkillDrafts());
     assert.ok(drafts.some((d) => d.skillId === "ci-lessons" && d.status === "pending" && /CI went red on Typecheck after the pre-flight said green/.test(d.reason)), JSON.stringify(drafts));
 
     // the next pre-flight tries the draft; red here and red in CI: they agree, so the lesson is kept

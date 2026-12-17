@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { ApprovalRequest } from "@shrike/schema";
+import type { ApprovalRequest } from "@traceon/schema";
 import { createWorkspaces } from "./workspaces.ts";
 import { git } from "./worktrees.ts";
 
@@ -12,7 +12,7 @@ const commit = (cwd: string, m: string) => git(cwd, [...ID, "commit", "-qam", m]
 
 /** origin (bare) with trunk, feature/cart and a PR ref; a clone with a local branch. */
 async function repos(): Promise<{ main: string; origin: string; dir: string }> {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "shrike-ws-")));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "traceon-ws-")));
   const origin = join(dir, "origin.git");
   const main = join(dir, "shop");
   await git(dir, ["init", "-q", "--bare", "-b", "trunk", origin]);
@@ -72,7 +72,7 @@ test("WS1/WS2: list, create from PR (fake gh) / branch / name, offsets, groups, 
   assert.ok(src.branches.some((b) => b.name === "local-x" && !b.remote));
 
   const pr = await ws.create({ project: main, from: { kind: "smart", text: "#7" } });
-  assert.deepEqual([pr.name, pr.branch, pr.kind, pr.pr?.number, pr.group, pr.portOffset], ["pr-7", "pr-cart", "shrike", 7, "review", 100]);
+  assert.deepEqual([pr.name, pr.branch, pr.kind, pr.pr?.number, pr.group, pr.portOffset], ["pr-7", "pr-cart", "traceon", 7, "review", 100]);
   assert.ok(ghCalls.includes("pr checkout"));
   const pr8 = await ws.create({ project: main, from: { kind: "pr", number: 8 } });
   assert.deepEqual([pr8.name, pr8.branch], ["pr-8", "pr-8"], "gh couldn't check it out: git fetches pull/8/head itself");
@@ -93,7 +93,7 @@ test("WS1/WS2: list, create from PR (fake gh) / branch / name, offsets, groups, 
   await git(main, ["worktree", "add", "-q", join(dir, "outside"), "local-x"]);
   const all = await ws.list();
   assert.equal(all[0]!.name, "main");
-  assert.deepEqual(all.map((w) => `${w.name}:${w.kind}`).sort(), ["feature-cart:shrike", "main:main", "outside:git", "pr-7:shrike", "try-cents:shrike"], "worktrees made outside TRACEON show too");
+  assert.deepEqual(all.map((w) => `${w.name}:${w.kind}`).sort(), ["feature-cart:traceon", "main:main", "outside:git", "pr-7:traceon", "try-cents:traceon"], "worktrees made outside TRACEON show too");
   assert.equal(all.find((w) => w.name === "main")!.changes, 1);
 
   // agent dots: a run belongs to the folder open when it started
@@ -139,7 +139,7 @@ test("WS1/WS2: list, create from PR (fake gh) / branch / name, offsets, groups, 
 });
 
 test("WS1: a folder that isn't a git repo is one plain row; projects are remembered most recent first", async () => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "shrike-ws-plain-")));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "traceon-ws-plain-")));
   const plain = join(dir, "plain");
   const other = join(dir, "other");
   for (const p of [plain, other]) mkdirSync(p);
@@ -150,7 +150,7 @@ test("WS1: a folder that isn't a git repo is one plain row; projects are remembe
   assert.deepEqual((await ws.list()).map((w) => [w.project, w.current]), [["other", true], ["plain", false]]);
 });
 test("removing a remembered project preserves its source folder and can be undone by opening it again", async () => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "traceon-forget-")));
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "traceon-forget-")));
   const root = join(dir, "project");
   mkdirSync(root);
   writeFileSync(join(root, "app.py"), "print('kept')");

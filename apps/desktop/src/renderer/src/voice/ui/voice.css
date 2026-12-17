@@ -156,7 +156,7 @@
   background: color-mix(in srgb, var(--abyss) 94%, transparent);
   backdrop-filter: blur(8px);
   font: 500 15px/1.35 var(--f-display);
-  animation: shrike-rise 160ms var(--ease-out);
+  animation: traceon-rise 160ms var(--ease-out);
 }
 .v-strip[data-phase="listening"],
 .v-strip[data-phase="hearing"] {

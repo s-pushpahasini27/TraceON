@@ -1,7 +1,7 @@
 import { useRun } from "../stores/run.ts";
 import { useState, type FormEvent } from "react";
 import { ChevronDown, ChevronRight, Copy, ExternalLink, Play, RotateCw, Square } from "lucide-react";
-import type { StartAsk, StartPlan, StartStep, ToolNeed } from "@shrike/schema";
+import type { StartAsk, StartPlan, StartStep, ToolNeed } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { toast } from "../stores/ui.ts";
 import { cx } from "../components/ui.tsx";

@@ -10,11 +10,11 @@ import type { Page } from "playwright";
 import { fakeClaude, fixtureCopy, gitIn, key, launch, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
 function fakeGh() {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-e2e-fakegh-lessons-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-e2e-fakegh-lessons-"));
   const bin = join(dir, "gh");
   writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-lessons.mjs")}" "$@"\n`, { mode: 0o755 });
   const calls = (): string[][] => (existsSync(join(dir, "calls.log")) ? readFileSync(join(dir, "calls.log"), "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
-  return { env: { SHRIKE_GH_BIN: bin, SHRIKE_FAKE_GH_DIR: dir }, calls, stage: (n: number) => writeFileSync(join(dir, "stage"), String(n)) };
+  return { env: { TRACEON_GH_BIN: bin, TRACEON_FAKE_GH_DIR: dir }, calls, stage: (n: number) => writeFileSync(join(dir, "stage"), String(n)) };
 }
 
 const lessonsTab = async (win: Page) => {
@@ -28,7 +28,7 @@ const lessonsTab = async (win: Page) => {
 const refresh = async (win: Page) => {
   const panel = await lessonsTab(win);
   await panel.getByRole("button", { name: "Refresh: read new review activity" }).click();
-  await waitFor("the refresh to finish", async () => !(await win.evaluate(() => window.shrike.reviewLessons().then((v) => v.busy))), 30_000);
+  await waitFor("the refresh to finish", async () => !(await win.evaluate(() => window.traceon.reviewLessons().then((v) => v.busy))), 30_000);
   return panel;
 };
 const theme = async (win: Page, name: string) => {
@@ -45,8 +45,8 @@ test("review lessons: mine, cluster, chips, Learn from this, the gate, self-chec
   gitIn(proj, "switch", "-q", "-c", "feature/save");
   const gh = fakeGh();
   const cc = fakeClaude(60);
-  const { app, win, userData, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, ...gh.env, ...cc.env });
-  const skill = join(proj, ".shrike/skills/review-lessons.md");
+  const { app, win, userData, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, ...gh.env, ...cc.env });
+  const skill = join(proj, ".traceon/skills/review-lessons.md");
   const version = () => Number(/^version: (\d+)$/m.exec(readFileSync(skill, "utf8"))?.[1]);
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
@@ -108,7 +108,7 @@ test("review lessons: mine, cluster, chips, Learn from this, the gate, self-chec
     gh.stage(3);
     panel = await refresh(win);
     await loading.getByText("Waiting for a reviewer").waitFor();
-    const rewritten = await win.evaluate(() => window.shrike.reviewLessons().then((v) => v.lessons.find((l) => l.id === "missing-loading-state")));
+    const rewritten = await win.evaluate(() => window.traceon.reviewLessons().then((v) => v.lessons.find((l) => l.id === "missing-loading-state")));
     assert.equal(rewritten?.status, "not-working");
     assert.match(rewritten!.fix[0]!, /from the click until the answer comes back/);
     await shot(app, "lessons-05-not-working", "rl");
@@ -129,13 +129,13 @@ test("review lessons: mine, cluster, chips, Learn from this, the gate, self-chec
     await win.keyboard.press("Escape");
 
     // RL9: five reviewed PRs without it since TRACEON learned it: [Lesson Mastered] and XP, once
-    const xp = await win.evaluate(() => window.shrike.getProgress().then((p) => p.xp));
+    const xp = await win.evaluate(() => window.traceon.getProgress().then((p) => p.xp));
     gh.stage(4);
     await refresh(win);
     const mastered = win.getByRole("status", { name: /Lesson mastered: /i });
     await mastered.waitFor({ timeout: 20_000 });
     await shot(app, "lessons-07-mastered", "rl");
-    assert.ok((await win.evaluate(() => window.shrike.getProgress().then((p) => p.xp))) >= xp + 50);
+    assert.ok((await win.evaluate(() => window.traceon.getProgress().then((p) => p.xp))) >= xp + 50);
     await waitFor("the mastered lessons to show S", async () => (await loading.getAttribute("data-rank")) === "S", 10_000);
     await sleep(3500);
     await shot(app, "lessons-08-after", "rl");

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Copy, Ellipsis, FolderOpen, FolderPlus, GitBranch, Globe, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Square, SquareTerminal, Trash2, X } from "lucide-react";
-import type { Workspace } from "@shrike/schema";
+import type { Workspace } from "@traceon/schema";
 import { cx, IconButton, Kbd, Spinner } from "../components/ui.tsx";
 import { Dot, Elapsed } from "../components/Activity.tsx";
 import { toast } from "../stores/ui.ts";
@@ -29,7 +29,7 @@ const folder = (root: string) => {
   return p.startsWith("~") ? p : p.split("/").pop() || "/";
 };
 const initials = (s: string) => {
-  const words = s.replace(/^shrike\//, "").split(/[^a-z0-9]+/i).filter(Boolean);
+  const words = s.replace(/^traceon\//, "").split(/[^a-z0-9]+/i).filter(Boolean);
   return (words.length > 1 ? words[0]![0]! + words[1]![0]! : (words[0] ?? "?").slice(0, 2)).toUpperCase();
 };
 

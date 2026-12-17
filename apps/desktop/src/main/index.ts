@@ -2,8 +2,8 @@ import "./traceon-key.ts";
 import { app, BrowserWindow, screen, type WebContents } from "electron";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { color } from "@shrike/design";
-import { redactText } from "@shrike/redact";
+import { color } from "@traceon/design";
+import { redactText } from "@traceon/redact";
 import { stopAllAgents } from "./agent.ts";
 import { appView, runner, shutdown } from "./host.ts";
 import { reapOrphans, trackGroups } from "./runner.ts";
@@ -18,15 +18,6 @@ let win: BrowserWindow | undefined;
 let appWin: BrowserWindow | undefined; // the user's app in its own window (detached from the dock)
 const ICON = join(import.meta.dirname, "../../resources/icon.png"); // B-brand4: the dot-bust app icon (design-system/brand/icon.py)
 
-// Keep existing projects and settings in the same profile after the display name changes.
-const currentProfile = app.getPath("userData");
-const appData = app.getPath("appData");
-const profile = app.isPackaged && currentProfile === join(appData, "TRACEON")
-  ? join(appData, "Shrike")
-  : currentProfile;
-mkdirSync(profile, { recursive: true });
-app.setName("TRACEON");
-app.setPath("userData", profile);
 
 // A bug in main is logged and TRACEON keeps running: no "A JavaScript error occurred" dialog, no crash that leaves the user's app orphaned.
 function logError(kind: string, err: unknown): void {
@@ -97,7 +88,7 @@ function guard(wc: WebContents): void {
 }
 
 const appWinFile = () => join(app.getPath("userData"), "app-window.json");
-const appWindowChanged = (open: boolean) => win?.webContents.send("shrike:event:app:window", open);
+const appWindowChanged = (open: boolean) => win?.webContents.send("traceon:event:app:window", open);
 
 function openAppWindow(): void {
   if (appWin) return void (appWin.isMinimized() ? appWin.restore() : appWin.focus());
@@ -160,7 +151,7 @@ function createWindow(): void {
   wc.on("before-input-event", (e, i) => {
     if (i.type !== "keyDown" || !(i.meta || i.control) || i.shift || i.alt || i.key.toLowerCase() !== "w") return;
     e.preventDefault();
-    wc.send("shrike:event:shortcut", "close-tab");
+    wc.send("traceon:event:shortcut", "close-tab");
   });
   // Test windows appear without taking keyboard focus from whatever the owner is doing.
   if (!headless) win.once("ready-to-show", () => (automated ? win?.showInactive() : win?.show()));

@@ -1,4 +1,4 @@
-import type { AgentRunInfo, ChainDef, ChainNodeKind, ChainRun, ChainStep, UpNextItem, UpNextWhen } from "@shrike/schema";
+import type { AgentRunInfo, ChainDef, ChainNodeKind, ChainRun, ChainStep, UpNextItem, UpNextWhen } from "@traceon/schema";
 
 // P: prompt chains. Pure, so main's engine (main/chains.ts) and the renderer share it and node:test covers it.
 

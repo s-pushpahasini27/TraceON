@@ -1,10 +1,11 @@
+import { metadataPath } from "@traceon/schema/metadata-path";
 import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { writeAtomic } from "./state-file.ts";
-import type { MemoryNote } from "@shrike/schema";
+import type { MemoryNote } from "@traceon/schema";
 
-// A5: .shrike/memory.md, a plain list people can read and edit. One note per "- " line:
+// A5: .traceon/memory.md, a plain list people can read and edit. One note per "- " line:
 //   - userId must be a number (server/todos.controller.ts:18) <!-- id:ab12 by:agent at:1760000000000 -->
 // Lines a person adds by hand (no comment) still load; their id is a hash of the text.
 
@@ -12,7 +13,7 @@ const HEADER = "# TRACEON memory\n\nThings TRACEON's agent learned about this pr
 const META = /\s*<!--\s*id:(\S+)\s+by:(agent|user)\s+at:(\d+)\s*-->\s*$/;
 const WHERE = /\s*\(([^()\s]+?):(\d+)\)\s*$|\s*\(([^()\s:]+\.[\w]+)\)\s*$/;
 
-export const memoryPath = (root: string) => join(root, ".shrike", "memory.md");
+export const memoryPath = (root: string) => metadataPath(root, "memory.md");
 
 function noteOf(raw: string): MemoryNote | undefined {
   const m = /^\s*[-*]\s+(.+)$/.exec(raw);

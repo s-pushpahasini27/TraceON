@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FileDiff, GitBranch, X } from "lucide-react";
-import type { GitState, PullRequest } from "@shrike/schema";
+import type { GitState, PullRequest } from "@traceon/schema";
 import { conflictHunks, GH_SETUP, mergeBlocker, type ConflictHunk } from "../../../main/github.ts";
 import { api } from "../lib/api.ts";
 import { useActions } from "../stores/actions.ts";
 import { useAgent } from "../stores/agent.ts";
-import { shrikeFiles, useGit, useGitBridge } from "../stores/git.ts";
+import { traceonFiles, useGit, useGitBridge } from "../stores/git.ts";
 import { useUi } from "../stores/ui.ts";
 import { cx, IconButton, Kbd, Spinner } from "../components/ui.tsx";
 import { openPrPanel, PrDrawer } from "../pr/index.ts"; // pr-ci: PR1–PR10
@@ -135,7 +135,7 @@ function Changes({ state, quiet }: { state: GitState; quiet: boolean }) {
   const busy = useGit((s) => s.busy);
   const picked = useGit((s) => s.picked);
   const checkpoints = useAgent((s) => s.checkpoints);
-  const ours = useMemo(() => new Set(shrikeFiles(state)), [state, checkpoints]);
+  const ours = useMemo(() => new Set(traceonFiles(state)), [state, checkpoints]);
   const chosen = new Set(picked ?? ours);
   const trip = useActions((s) => s.order.map((id) => s.byId[id]).find((a) => a?.status === "error"));
   const proved = useUi((s) => s.sdlc?.stages.prove === "done"); // "works again" only once the re-run says so

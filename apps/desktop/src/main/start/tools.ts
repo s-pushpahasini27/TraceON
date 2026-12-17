@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ToolNeed } from "@shrike/schema";
+import type { ToolNeed } from "@traceon/schema";
 import { spawnShell } from "../platform.ts";
 
 // Missing tools (docs/14): what a project needs on this computer, checked before Claude starts it. TRACEON never installs a

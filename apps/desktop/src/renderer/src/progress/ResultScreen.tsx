@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { QuestResult, StartReward } from "@shrike/schema";
+import type { QuestResult, StartReward } from "@traceon/schema";
 import { api } from "../lib/api.ts";
 import { cx } from "../components/ui.tsx";
 import { useActions } from "../stores/actions.ts";

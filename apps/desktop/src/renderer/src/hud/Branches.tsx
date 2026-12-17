@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useState, type KeyboardEvent, type RefObject } from "react";
 import { X } from "lucide-react";
-import type { AgentRunInfo, AgentStep } from "@shrike/schema";
-import { cssColor as color } from "@shrike/design";
-import { branchFinding } from "@shrike/agent/branches";
+import type { AgentRunInfo, AgentStep } from "@traceon/schema";
+import { cssColor as color } from "@traceon/design";
+import { branchFinding } from "@traceon/agent/branches";
 import { branchLines, branchState, useAgent } from "../stores/agent.ts";
 import { tripFor, useThread } from "../stores/thread.ts";
 import { lineDiff } from "../lib/hud.ts";

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { BrainId, CreateWorkspace, Workspace } from "@shrike/schema";
+import type { BrainId, CreateWorkspace, Workspace } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { useProject } from "../stores/project.ts";
 import { useRun } from "../stores/run.ts";
@@ -32,7 +32,7 @@ interface WorkspacesState {
   action(path: string, a: "folder" | "terminal" | "stop"): Promise<void>;
 }
 
-const KEY = "shrike.rail.collapsed";
+const KEY = "traceon.rail.collapsed";
 const readCollapsed = () => {
   try {
     return localStorage.getItem(KEY) === "1";

@@ -1,5 +1,5 @@
 {
-  "name": "@shrike/schema",
+  "name": "@traceon/schema",
   "version": "0.0.0",
   "license": "MIT",
   "maintainers": ["TRACEON <234796845+s-pushpahasini27@users.noreply.github.com>"],
@@ -11,6 +11,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./metadata-path": "./src/metadata-path.ts"
   }
 }

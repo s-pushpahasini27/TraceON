@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, ChevronRight, ExternalLink, Minus, RotateCcw, X } from "lucide-react";
-import type { PrCheck, PrView } from "@shrike/schema";
+import type { PrCheck, PrView } from "@traceon/schema";
 import { api, errorMessage } from "../lib/api.ts";
 import { cx, Spinner } from "../components/ui.tsx";
 import { useNow } from "../components/Activity.tsx";

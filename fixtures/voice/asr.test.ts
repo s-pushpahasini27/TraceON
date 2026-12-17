@@ -11,11 +11,11 @@ import { noiseWav } from "./eval.ts";
 // ASR gates (docs/16, "Hearing"): the real helper fed fixtures/voice in real time, the way the mic feeds it.
 // Push-to-talk: every corpus clip, released at the end of its audio (--autostop). Hands-free: mid-sentence pauses stay
 // one turn, finished ones fire fast, and two minutes of fan noise open no turn. Skips without the helper or the models.
-//   node --test fixtures/voice/asr.test.ts          (SHRIKE_MODELS=<dir> for models outside the dev app's userData)
+//   node --test fixtures/voice/asr.test.ts          (TRACEON_MODELS=<dir> for models outside the dev app's userData)
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const BIN = process.env.SHRIKE_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
-const MODELS = process.env.SHRIKE_MODELS ?? join(homedir(), "Library/Application Support/@shrike/desktop/models");
+const BIN = process.env.TRACEON_VOICE_BIN ?? join(HERE, "../../apps/desktop/native/voice/build/TraceonVoice.app/Contents/MacOS/TraceonVoice");
+const MODELS = process.env.TRACEON_MODELS ?? join(homedir(), "Library/Application Support/@traceon/desktop/models");
 const HINT: Record<string, string> = { en: "en", hi: "hi", hinglish: "hi", "hinglish-roman": "hi", es: "es", fr: "fr", de: "de", ja: "ja" };
 const GATES = { finalP50: 160, finalP95: 250, footprintMB: 1024, warmLoadMs: 1500, pauseP50: 300, idleCpu: 5, speakingCpu: 150 };
 const skip = !existsSync(BIN) ? "helper not built (apps/desktop/native/voice/build.sh)" : !existsSync(join(MODELS, "asr/ready")) ? `speech model not in ${MODELS}` : false;

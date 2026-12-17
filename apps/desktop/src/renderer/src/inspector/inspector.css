@@ -1,4 +1,4 @@
-/* I1-I7 place inspector (design-system/README.md "Place inspector"). Colours from @shrike/design via theme.css. */
+/* I1-I7 place inspector (design-system/README.md "Place inspector"). Colours from @traceon/design via theme.css. */
 
 /* I1: lane headers are buttons; the open lane's label is the one bright thing in the header. */
 .th-lanehead span > button.th-lanebtn { all: unset; display: inherit; flex-direction: inherit; align-items: inherit; gap: inherit; max-width: 100%; cursor: pointer; border-radius: 5px; padding: 1px 4px; margin: -1px -4px; }

@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AgentStep } from "@shrike/schema";
-import { createStreamParser } from "@shrike/agent";
+import type { AgentStep } from "@traceon/schema";
+import { createStreamParser } from "@traceon/agent";
 import { createContextTracker } from "./context.ts";
 
 const fixture = readFileSync(join(import.meta.dirname, "../../../../packages/agent/test/fixtures/claude-xray.jsonl"), "utf8");

@@ -1,7 +1,7 @@
 // Databases the page talks to directly (docs/13 DB, "see it run" in the browser): Supabase (PostgREST, auth) and
 // Firestore (WebChannel streams and REST). Their requests become db_query events on the database's own lane.
 // Pure: no window access, so test/data.test.ts runs it in Node. Mirrors node-agent drivers/http.mjs for Supabase.
-import type { Cell, DataChange, DebugEvent, Place } from "@shrike/schema";
+import type { Cell, DataChange, DebugEvent, Place } from "@traceon/schema";
 
 export type DataKind = "supabase" | "firestore" | "skip";
 type Headers = Record<string, string>;

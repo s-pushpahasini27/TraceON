@@ -1,6 +1,6 @@
 // Layout audit: drives the built app through every screen and state, shoots each at 1100x700, 1440x900 and 1920x1200 in the
 // themes (layout.ts matrix), and runs box checks (overlap, covered, occluded, clipped, off-screen, cramped, floating layers).
-// Screenshots go to $SHRIKE_E2E_SHOTS/layout-audit (marked copies outline what was found); results.jsonl has every finding.
+// Screenshots go to $TRACEON_E2E_SHOTS/layout-audit (marked copies outline what was found); results.jsonl has every finding.
 // LAYOUT_ONLY=a,b runs only those scenes' sweeps (the driving still happens); LAYOUT_QUICK=1 shoots Abyss and Daylight at 1440x900.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ElectronApplication, Page } from "playwright";
 import { addTodoAction, dismissResult, fakeClaude, fixtureCopy, freePort, gitIn, key, launch, listening, mcpClient, SHOTS, sleep, typeTodo, waitFor } from "./helpers.ts";
-import type { ThemeId } from "@shrike/design";
+import type { ThemeId } from "@traceon/design";
 import { sweep, type Allow, type Size, type Sweep } from "./layout.ts";
 
 const OUT = join(SHOTS, "layout-audit");
@@ -68,10 +68,10 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
   gitIn(proj, "push", "-q", "origin", "HEAD:refs/pull/5/head");
   gitIn(proj, "checkout", "-q", "main");
   gitIn(proj, "branch", "-qD", "dark-list");
-  const ghDir = mkdtempSync(join(tmpdir(), "shrike-e2e-lgh-"));
+  const ghDir = mkdtempSync(join(tmpdir(), "traceon-e2e-lgh-"));
   writeFileSync(join(ghDir, "gh"), `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, "fake-gh-journey.mjs")}" "$@"\n`, { mode: 0o755 });
   const cc = fakeClaude(120);
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj, SHRIKE_GH_BIN: join(ghDir, "gh"), SHRIKE_FAKE_GH_DIR: ghDir, FAKE_CRITIQUE_SCORES: "5,9,5,5", ...cc.env });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj, TRACEON_GH_BIN: join(ghDir, "gh"), TRACEON_FAKE_GH_DIR: ghDir, FAKE_CRITIQUE_SCORES: "5,9,5,5", ...cc.env });
   const audit = auditor(app, win);
   current = win;
   const QUICK: [Size, ThemeId][] = [[{ w: 1100, h: 700 }, "abyss"], [{ w: 1440, h: 900 }, "abyss"], [{ w: 1440, h: 900 }, "daylight"]];
@@ -95,7 +95,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
     await scene("result-screen", async () => {
       await win.getByRole("button", { name: "Open a folder" }).click();
       await win.getByRole("banner").getByRole("button", { name: "Run", exact: true }).click();
-      await waitFor("the start quest", async () => (await win.evaluate(() => window.shrike.getStartPlan()))?.state === "ready", 120_000);
+      await waitFor("the start quest", async () => (await win.evaluate(() => window.traceon.getStartPlan()))?.state === "ready", 120_000);
       await systemWindow("after-start");
       const chip = win.locator(".xr-chip");
       if (!(await win.locator(".xr-scrim").count())) await chip.click({ timeout: 10_000 });
@@ -255,7 +255,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
       await win.getByRole("region", { name: "Found it" }).waitFor({ timeout: 60_000 });
       await sleep(800);
       await audit("found-it");
-      await waitFor("the run to finish", async () => (await win.evaluate(() => window.shrike.listRuns())).some((r) => r.status === "done"), 60_000);
+      await waitFor("the run to finish", async () => (await win.evaluate(() => window.traceon.listRuns())).some((r) => r.status === "done"), 60_000);
       const mcp = await mcpClient(app); // the agent's patch, over TRACEON's own MCP server (as journey.test does)
       void mcp.call("propose_patch", { files: [{ path: "server/todos.controller.ts", edits: [{ oldText: "insertTodo({ title, userId: req.body.user });", newText: "insertTodo({ title, userId: req.body.userId });" }] }], rationale: "The page sends userId, so read userId." }).catch(() => {}).finally(() => mcp.close());
       await win.getByRole("button", { name: /Apply fix/ }).waitFor({ timeout: 60_000 });
@@ -275,7 +275,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
 
     await scene("apply-fix", async () => {
       await win.getByRole("button", { name: /Apply fix/ }).click({ timeout: 10_000 });
-      await waitFor("the run to end", async () => (await win.evaluate(() => window.shrike.listRuns())).every((r) => r.status !== "running"), 60_000);
+      await waitFor("the run to end", async () => (await win.evaluate(() => window.traceon.listRuns())).every((r) => r.status !== "running"), 60_000);
       await sleep(2500);
       await audit("fix-applied");
       await systemWindow("after-fix");
@@ -283,9 +283,9 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
 
     await scene("up-next", async () => {
       await win.evaluate(async () => {
-        await window.shrike.pauseUpNext(true);
-        await window.shrike.queuePrompt("write the tests for adding a todo with a really long prompt that wraps", { on: "finished" });
-        await window.shrike.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 3_600_000 });
+        await window.traceon.pauseUpNext(true);
+        await window.traceon.queuePrompt("write the tests for adding a todo with a really long prompt that wraps", { on: "finished" });
+        await window.traceon.queuePrompt("Check the logs for warnings", { on: "time", at: Date.now() + 3_600_000 });
       });
       await win.getByRole("region", { name: "Up next" }).getByRole("listitem").nth(1).waitFor({ timeout: 10_000 });
       await win.locator('aside[aria-label="Agent"], [aria-label="Up next"]').first().hover().catch(() => {});
@@ -313,7 +313,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
       await audit("chain-running", undefined, QUICK);
       const toast = win.getByRole("status", { name: /^(Next up|Critique|Chain complete)/ }).first();
       await waitFor("the chain to finish", async () => {
-        const c = (await win.evaluate(() => window.shrike.getChains())).chain;
+        const c = (await win.evaluate(() => window.traceon.getChains())).chain;
         return c && (c.state === "done" || c.state === "stopped");
       }, 120_000);
       await sleep(300);
@@ -324,7 +324,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
     });
 
     await scene("options", async () => {
-      await waitFor("the agent idle", async () => (await win.evaluate(() => window.shrike.listRuns())).every((r) => r.status !== "running"), 60_000);
+      await waitFor("the agent idle", async () => (await win.evaluate(() => window.traceon.listRuns())).every((r) => r.status !== "running"), 60_000);
       await blur(win);
       await win.keyboard.press("Meta+k");
       const ask = win.getByRole("dialog", { name: "Ask your agent" });
@@ -357,7 +357,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
       await sleep(600);
       await audit("fix-card-mockup");
       await fix.getByRole("button", { name: /Apply fix/ }).click();
-      await waitFor("the run to end", async () => (await win.evaluate(() => window.shrike.listRuns())).every((r) => r.status !== "running"), 60_000);
+      await waitFor("the run to end", async () => (await win.evaluate(() => window.traceon.listRuns())).every((r) => r.status !== "running"), 60_000);
       await systemWindow("after-options");
     });
 
@@ -432,9 +432,9 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
       }
       if (await dlg.isVisible().catch(() => false)) await dlg.getByRole("button", { name: "Cancel" }).click();
       await dlg.waitFor({ state: "detached", timeout: 5000 });
-      await waitFor("back on main", async () => !(await win.evaluate(() => window.shrike.getProject()))?.root.includes("/.shrike/worktrees/"), 5000).catch(async () => {
+      await waitFor("back on main", async () => !(await win.evaluate(() => window.traceon.getProject()))?.root.includes("/.traceon/worktrees/"), 5000).catch(async () => {
         await win.getByRole("navigation", { name: "Workspaces" }).getByRole("button", { name: /^main/ }).click();
-        await waitFor("on main", async () => !(await win.evaluate(() => window.shrike.getProject()))?.root.includes("/.shrike/worktrees/"), 30_000);
+        await waitFor("on main", async () => !(await win.evaluate(() => window.traceon.getProject()))?.root.includes("/.traceon/worktrees/"), 30_000);
       });
       await sleep(800);
       await audit("rail-expanded");
@@ -615,7 +615,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
 
     await scene("race", async () => {
       if (!brokenId) throw new Error("no broken trip");
-      void win.evaluate((id) => window.shrike.startRace(id, 2), brokenId).catch((e) => console.error(`startRace: ${(e as Error).message}`));
+      void win.evaluate((id) => window.traceon.startRace(id, 2), brokenId).catch((e) => console.error(`startRace: ${(e as Error).message}`));
       await win.getByRole("button", { name: /^Allow/ }).click({ timeout: 20_000 }); // "Let both try?" asks first
       const race = win.getByRole("region", { name: "Fix race" });
       await race.waitFor({ timeout: 60_000 });
@@ -637,7 +637,7 @@ test("layout audit: every screen and state at three sizes and six themes", { tim
 test("layout audit: the place inspector on shop-app (cache, service, outside)", { timeout: 900_000 }, async () => {
   const [sw, sa, su, sp] = [await freePort(), await freePort(), await freePort(), await freePort()];
   const proj = fixtureCopy("shop-app", { ports: { 5180: sw, 4100: sa, 4101: su, 4199: sp } });
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   const audit = auditor(app, win);
   current = win;
   const lane = (text: RegExp) => win.locator(".th-lanehead button.th-lanebtn", { hasText: text });

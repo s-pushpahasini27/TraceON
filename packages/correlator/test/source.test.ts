@@ -37,7 +37,7 @@ const stackAt = (url: string, line: number, column: number) =>
   [
     "Error",
     "    at window.fetch (<anonymous>:1:2045)",
-    "    at patched (http://localhost:5173/__shrike/browser-agent.js:1:99)",
+    "    at patched (http://localhost:5173/__traceon/browser-agent.js:1:99)",
     `    at async createTodo (${url}:${line}:${column})`,
     "    at onSubmit (http://localhost:5173/src/TodoForm.tsx:20:5)",
   ].join("\n");
@@ -123,7 +123,7 @@ test("Turbopack dev chunks: index maps are read and library frames inside the ch
 });
 
 test("a page served from web/ (Vite root in a top folder) resolves to web/src/...", async () => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-src-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-src-"));
   mkdirSync(join(root, "web/src"), { recursive: true });
   writeFileSync(join(root, "web/src/api.ts"), TS);
   const c = compile("api.ts", "inline"); // Vite's map names the file relative to its own URL

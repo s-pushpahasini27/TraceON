@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { OptionsAnswer, OptionsSession } from "@shrike/schema";
+import type { OptionsAnswer, OptionsSession } from "@traceon/schema";
 import { api, call } from "../lib/api.ts";
 import { toast } from "../stores/ui.ts";
 import { joinCards, toggleCard } from "./logic.ts";

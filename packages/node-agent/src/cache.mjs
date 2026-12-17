@@ -8,7 +8,7 @@ import { libCall } from "./runtime.mjs";
 import { projectRoot } from "./stack.mjs";
 
 // A key segment that looks like a token (long, letters and digits) is hidden: "session:[redacted]".
-// ponytail: a UUID stays visible ("todos:<uuid>" is a record id, as in @shrike/redact); a UUID session id slips through.
+// ponytail: a UUID stays visible ("todos:<uuid>" is a record id, as in @traceon/redact); a UUID session id slips through.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function safeKey(key) {
   const s = typeof key === "string" || typeof key === "number" ? String(key) : preview(key);
@@ -53,8 +53,8 @@ export function patchIoredis(mod) {
   const Redis = mod?.default ?? mod?.Redis ?? mod;
   const proto = Redis?.prototype;
   const orig = proto?.sendCommand;
-  if (typeof orig !== "function" || proto.__shrike) return;
-  Object.defineProperty(proto, "__shrike", { value: true });
+  if (typeof orig !== "function" || proto.__traceon) return;
+  Object.defineProperty(proto, "__traceon", { value: true });
   const patched = function sendCommand(command, ...rest) {
     const op = String(command?.name ?? "").toLowerCase();
     if (!op || sent.has(command) || (!READS.has(op) && !WRITES.has(op))) return orig.call(this, command, ...rest);
@@ -116,8 +116,8 @@ function lruPlace(cache, source) {
 
 export function patchLru(mod) {
   const proto = mod?.LRUCache?.prototype;
-  if (!proto || proto.__shrike) return;
-  Object.defineProperty(proto, "__shrike", { value: true });
+  if (!proto || proto.__traceon) return;
+  Object.defineProperty(proto, "__traceon", { value: true });
   for (const op of ["get", "set", "has", "delete"]) {
     const orig = proto[op];
     if (typeof orig !== "function") continue;

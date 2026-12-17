@@ -1,4 +1,4 @@
-import type { SkillEvent } from "@shrike/schema";
+import type { SkillEvent } from "@traceon/schema";
 
 // A short synthesized chime: soft sine notes, rising. No audio files.
 const NOTES: Record<SkillEvent["kind"], number[]> = {

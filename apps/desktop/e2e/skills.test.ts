@@ -1,11 +1,11 @@
 // S1–S5 in the built app: the shelf with built-in, project and Claude Code skills (read-only), an improvement that waits
-// as a draft (the file is untouched until its outcome), save as a skill. The real skill run (S3 checklist) needs SHRIKE_E2E_AGENT=1.
+// as a draft (the file is untouched until its outcome), save as a skill. The real skill run (S3 checklist) needs TRACEON_E2E_AGENT=1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { Skill, SkillDraft } from "@shrike/schema";
+import type { Skill, SkillDraft } from "@traceon/schema";
 import { claudeSkillsListing, fixtureCopy, key, launch, mcpClient, openFolder, shot, sleep, waitFor } from "./helpers.ts";
 
 const SKILL = `---
@@ -22,17 +22,17 @@ const claudeCount = existsSync(claudeDir) ? readdirSync(claudeDir).filter((d) =>
 
 test("skills: shelf, Claude Code import (read-only), an improvement waits as a draft, save as a skill, run with a checklist", { timeout: 900_000 }, async () => {
   const before = claudeSkillsListing();
-  const personal = join(homedir(), ".shrike", "skills");
+  const personal = join(homedir(), ".traceon", "skills");
   const personalBefore = existsSync(personal) ? readdirSync(personal).sort().join(",") : null;
   const proj = fixtureCopy("todo-app");
-  mkdirSync(join(proj, ".shrike", "skills"), { recursive: true });
-  writeFileSync(join(proj, ".shrike", "skills", "check-routes.md"), SKILL);
+  mkdirSync(join(proj, ".traceon", "skills"), { recursive: true });
+  writeFileSync(join(proj, ".traceon", "skills", "check-routes.md"), SKILL);
 
-  const { app, win, cleanup } = await launch({ SHRIKE_OPEN_FOLDER: proj });
+  const { app, win, cleanup } = await launch({ TRACEON_OPEN_FOLDER: proj });
   try {
     await win.emulateMedia({ reducedMotion: "reduce" });
     await openFolder(win);
-    const call = <T,>(fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.shrike as any)[f](...a), [fn, args] as const) as Promise<T>;
+    const call = <T,>(fn: string, ...args: unknown[]) => win.evaluate(([f, a]) => (window.traceon as any)[f](...a), [fn, args] as const) as Promise<T>;
 
     // S1 + S2: K opens the shelf; it asks once about the Claude Code skills.
     await key(win, "k");
@@ -69,7 +69,7 @@ test("skills: shelf, Claude Code import (read-only), an improvement waits as a d
 
     // S4: the agent proposes an improvement. It waits as a draft; the skill file is untouched until the outcome is verified.
     const mcp = await mcpClient(app);
-    const file0 = readFileSync(join(proj, ".shrike", "skills", "check-routes.md"), "utf8");
+    const file0 = readFileSync(join(proj, ".traceon", "skills", "check-routes.md"), "utf8");
     const after = "1. Check the server answers on its port before anything else.\n2. List the project's routes with list_routes.\n3. Read server/todos.controller.ts with read_file.\n4. Say in one plain sentence what POST /api/todos does, then stop.";
     assert.match(await mcp.call("propose_skill_update", { skillId: "check-routes", reason: "Learned: check the server answers first", after }), /./);
     const drafts = await waitFor("the pending draft", async () => {
@@ -80,7 +80,7 @@ test("skills: shelf, Claude Code import (read-only), an improvement waits as a d
     assert.match(mine.reason, /check the server answers first/i);
     assert.equal(await win.getByRole("region", { name: "Learned something" }).count(), 0, "no Keep card");
     await assert.rejects(call("answerSkillProposal", mine.id, true), /keeps it by itself/);
-    assert.equal(readFileSync(join(proj, ".shrike", "skills", "check-routes.md"), "utf8"), file0, "the skill file is untouched");
+    assert.equal(readFileSync(join(proj, ".traceon", "skills", "check-routes.md"), "utf8"), file0, "the skill file is untouched");
     await shot(app, "skills-04-draft", "v5");
 
     // A Claude Code skill's improvement, discarded: nothing is written anywhere.
@@ -92,11 +92,11 @@ test("skills: shelf, Claude Code import (read-only), an improvement waits as a d
     }
     await mcp.close();
 
-    // S5: save a flow as a skill; it lands in .shrike/skills and on the shelf. Secrets are never written.
+    // S5: save a flow as a skill; it lands in .traceon/skills and on the shelf. Secrets are never written.
     const flow = await call<{ id: string }>("saveFlow", "Create Sam", [{ type: "request", request: { method: "POST", url: "/api/todos", headers: { "content-type": "application/json" }, body: '{"title":"buy milk"}' } }]);
     const saved = await call<Skill>("saveAsSkill", { flowId: flow.id });
     assert.equal(saved.source, "project");
-    const file = readFileSync(join(proj, ".shrike", "skills", `${saved.id}.md`), "utf8");
+    const file = readFileSync(join(proj, ".traceon", "skills", `${saved.id}.md`), "utf8");
     assert.match(file, /POST \/api\/todos/);
     await key(win, "k");
     await shelf.locator(`[data-skill="${saved.id}"]`).waitFor();
@@ -106,8 +106,8 @@ test("skills: shelf, Claude Code import (read-only), an improvement waits as a d
     await shelf.waitFor({ state: "detached" });
 
     // S3: a real skill run with Claude Code; the checklist ticks as it goes.
-    if (process.env.SHRIKE_E2E_AGENT === "1") {
-      await win.evaluate(() => window.shrike.on("agent:status", (i) => i.status !== "running" && ((window as any).__runEnd = i.status)));
+    if (process.env.TRACEON_E2E_AGENT === "1") {
+      await win.evaluate(() => window.traceon.on("agent:status", (i) => i.status !== "running" && ((window as any).__runEnd = i.status)));
       await key(win, "k");
       await shelf.locator('[data-skill="check-routes"]').getByRole("button", { name: "Run" }).click();
       const steps = win.getByRole("complementary", { name: "Check the todo routes steps" });

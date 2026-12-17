@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AgentRunInfo, ChainDef, ChainEvent } from "@shrike/schema";
+import type { AgentRunInfo, ChainDef, ChainEvent } from "@traceon/schema";
 import { createChains, critiqueAsk } from "./chains.ts";
 import { blankChain, parseScore } from "../renderer/src/chains/logic.ts";
 

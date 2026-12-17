@@ -3,7 +3,7 @@ import { useProject } from "../stores/project.ts";
 import { diagnoseTrace } from "../../../../../../packages/trace-analysis/src/diagnosis.ts";
 import { useAgent } from "../stores/agent.ts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import type { PlacedStation } from "../lib/thread-layout.ts";
 import { CODE_FG, highlight, type Token } from "../lib/highlight.ts";
 import { codeRange, codeTarget, inlineChips, resendSpec, stationEvents } from "./logic.ts";
@@ -55,7 +55,7 @@ export function DiveCard({ view, st, at, width }: { view: ActionView; st: Placed
     if (!target || external) return;
     let live = true;
     setCode(null);
-    window.shrike
+    window.traceon
       .readFile(target.file)
       .then((text) => {
         if (!live) return;

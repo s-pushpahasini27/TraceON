@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { ActionView } from "@shrike/schema";
+import type { ActionView } from "@traceon/schema";
 import { Spinner } from "../components/ui.tsx";
 import { formatBytes } from "../lib/format.ts";
 import { cacheMarks, formatTtl, type CacheMark } from "./logic.ts";

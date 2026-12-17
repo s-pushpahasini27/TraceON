@@ -7,7 +7,7 @@ Optional paid layer, not started. TRACEON works fully without it.
 - Accounts (Better Auth: GitHub, Google, email link)
 - Billing (Stripe subscriptions)
 - Hosted key for the built-in agent, metered per user
-- Share links: upload a redacted `.shriketrace`, private link, expiry, revoke
+- Share links: upload a redacted `.traceontrace`, private link, expiry, revoke
 - Web viewer for shared recordings (read-only timeline, code snapshot, replay)
 
 ## Planned layout

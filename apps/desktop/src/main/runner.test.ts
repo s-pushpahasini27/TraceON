@@ -5,7 +5,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
-import type { RunStatus } from "@shrike/schema";
+import type { RunStatus } from "@traceon/schema";
 import { detectUrl, exitHint, liveUrlOf, portTaken, reapOrphans, Runner, trackGroups } from "./runner.ts";
 import { startTimeOf } from "./platform.ts";
 
@@ -35,12 +35,12 @@ test("detectUrl prefers Vite's Local: line", () => {
 });
 
 test("runner starts a dev command, detects the URL, injects env and stops the group", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-run-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-run-"));
   writeFileSync(
     join(root, "server.mjs"),
     `import http from "node:http";
 const s = http.createServer((q, r) => r.end("ok")).listen(0, "127.0.0.1", () => {
-  console.log("env", process.env.SHRIKE_TOKEN, process.env.NODE_OPTIONS);
+  console.log("env", process.env.TRACEON_TOKEN, process.env.NODE_OPTIONS);
   console.log("  Local: http://localhost:" + s.address().port + "/");
 });`,
   );
@@ -123,10 +123,10 @@ const until = async (what: string, fn: () => boolean, ms = 15000) => {
 };
 
 test("several processes: per-process env, output and state; a declared outside one runs plain; Stop kills every group", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-run-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-run-"));
   const [webPort, payPort] = [await freePort(), await freePort()];
-  const srv = (port: number) => `require("http").createServer((q, r) => r.end("ok")).listen(${port}, "127.0.0.1", () => console.log("up", process.env.SHRIKE_SERVICE, process.env.NODE_OPTIONS ?? "plain"))`;
-  const quiet = `console.log("worker", process.env.SHRIKE_SERVICE); setInterval(() => {}, 1000)`;
+  const srv = (port: number) => `require("http").createServer((q, r) => r.end("ok")).listen(${port}, "127.0.0.1", () => console.log("up", process.env.TRACEON_SERVICE, process.env.NODE_OPTIONS ?? "plain"))`;
+  const quiet = `console.log("worker", process.env.TRACEON_SERVICE); setInterval(() => {}, 1000)`;
   const register = join(root, "register.mjs");
   writeFileSync(register, "");
   const per: Record<string, string> = {};
@@ -169,7 +169,7 @@ test("several processes: per-process env, output and state; a declared outside o
 });
 
 test("backend-only: no page to wait for; a process failing after start marks only itself; one failing while starting fails the run; Run again restarts cleanly", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-run-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-run-"));
   const port = await freePort();
   const project = {
     root,
@@ -237,7 +237,7 @@ test("W2: port offset shifts local URLs and env, so two runs of one project sit 
   assert.equal(shiftUrl("http://127.0.0.1:4100/health", 200), "http://127.0.0.1:4300/health");
   assert.equal(shiftUrl("https://api.stripe.com:443/x", 100), "https://api.stripe.com:443/x");
   assert.deepEqual(portEnv({ appUrl: "http://localhost:5173", processes: [{ name: "pay-ments", command: "x", url: "http://localhost:4199/health" }, { name: "w", command: "y" }] }, "http://localhost:3001", 100), {
-    SHRIKE_PORT_OFFSET: "100",
+    TRACEON_PORT_OFFSET: "100",
     APP_PORT: "5273",
     SERVER_PORT: "3101",
     PAY_MENTS_PORT: "4299",
@@ -248,8 +248,8 @@ test("W2: port offset shifts local URLs and env, so two runs of one project sit 
   await new Promise((res) => probe.once("listening", res));
   const port = (probe.address() as { port: number }).port;
   probe.close();
-  const root = mkdtempSync(join(tmpdir(), "shrike-off-"));
-  writeFileSync(join(root, "s.mjs"), `import http from "node:http"; http.createServer((q, r) => r.end(process.env.SHRIKE_PORT_OFFSET + " " + process.env.API_PORT)).listen(Number(process.env.PORT), "127.0.0.1");`);
+  const root = mkdtempSync(join(tmpdir(), "traceon-off-"));
+  writeFileSync(join(root, "s.mjs"), `import http from "node:http"; http.createServer((q, r) => r.end(process.env.TRACEON_PORT_OFFSET + " " + process.env.API_PORT)).listen(Number(process.env.PORT), "127.0.0.1");`);
   const project = { root, name: "t", devCommand: "x", routes: [], processes: [{ name: "api", command: "node s.mjs", url: `http://127.0.0.1:${port}/` }], expectedPlaces: [] };
   const env = { nodeAgentRegister: join(root, "none.mjs"), ingestUrl: "http://127.0.0.1:1", token: "t" };
   writeFileSync(env.nodeAgentRegister, "");
@@ -270,7 +270,7 @@ test("W2: port offset shifts local URLs and env, so two runs of one project sit 
 });
 
 test("the project's .env reaches each process (the shell's env and TRACEON win); a blank command is refused in plain words", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-env-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-env-"));
   writeFileSync(join(root, ".env"), "GREETING=from-root\nDB_HOST=root-db\nHOME=nope\n");
   const { mkdirSync } = await import("node:fs");
   mkdirSync(join(root, "api"));
@@ -289,7 +289,7 @@ test("the project's .env reaches each process (the shell's env and TRACEON win);
 });
 
 test("OpenTelemetry SDKs in recorded processes export to TRACEON; a project's own exporter settings win", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-otel-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-otel-"));
   const { mkdirSync } = await import("node:fs");
   mkdirSync(join(root, "own"));
   writeFileSync(join(root, "own", ".env"), "OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318\n");
@@ -306,13 +306,13 @@ test("OpenTelemetry SDKs in recorded processes export to TRACEON; a project's ow
     { nodeAgentRegister: register, ingestUrl: "http://127.0.0.1:9", token: "tok" },
   );
   await until("both environment reports", () => out.includes("[py] http:") && out.includes("[own] http:"));
-  assert.match(out, /\[py\] http:\/\/127\.0\.0\.1:9\|http\/protobuf\|x-shrike-token=tok\|py\|otlp\|none/);
+  assert.match(out, /\[py\] http:\/\/127\.0\.0\.1:9\|http\/protobuf\|x-traceon-token=tok\|py\|otlp\|none/);
   assert.match(out, /\[own\] http:\/\/collector:4318\|\|\|\|\|/);
   await r.stop();
 });
 
 test("python-agent goes first on PYTHONPATH, before the project's own; a declared outside process runs plain", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-py-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-py-"));
   writeFileSync(join(root, ".env"), `PYTHONPATH=/proj/lib${delimiter}/agent\n`);
   let out = "";
   const r = new Runner({ onStatus: () => {}, onOutput: (c) => (out += c) });
@@ -329,7 +329,7 @@ test("python-agent goes first on PYTHONPATH, before the project's own; a declare
 });
 
 test("a command not found in a project with no node_modules says to install first", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-noinstall-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-noinstall-"));
   const r = new Runner({ onStatus: () => {}, onOutput: () => {} });
   t.after(() => r.killNow());
   await r.start({ root, name: "t", devCommand: "nest-not-installed start --watch", routes: [], processes: [], expectedPlaces: [] }, { nodeAgentRegister: "/x.mjs", ingestUrl: "http://127.0.0.1:1", token: "t" });
@@ -345,8 +345,8 @@ test("lastProblem finds the child's real error past a bare `Error:` and stack fr
 });
 
 test("R3 services: added one at a time, one exiting leaves the others, stopService kills that group, stop kills the rest", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-svc-"));
-  writeFileSync(join(root, "a.mjs"), `setInterval(() => {}, 1000); console.log("a up", process.env.SHRIKE_SERVICE, process.env.PC_DISABLE_TUI, process.env.NODE_OPTIONS ?? "plain");`);
+  const root = mkdtempSync(join(tmpdir(), "traceon-svc-"));
+  writeFileSync(join(root, "a.mjs"), `setInterval(() => {}, 1000); console.log("a up", process.env.TRACEON_SERVICE, process.env.PC_DISABLE_TUI, process.env.NODE_OPTIONS ?? "plain");`);
   const env = { nodeAgentRegister: join(root, "a.mjs"), ingestUrl: "http://127.0.0.1:1", token: "t" };
   const project = { root, name: "t", devCommand: "", routes: [], processes: [], expectedPlaces: [], declaredPlaces: { "localhost:9": { kind: "outside" as const, name: "Pay double" } } };
   const r = new Runner({ onStatus: () => {}, onOutput: () => {} });
@@ -379,7 +379,7 @@ test("R3 services: added one at a time, one exiting leaves the others, stopServi
 });
 
 test("a service's URL comes only from this computer's addresses in its output (not Nix's download host)", async (t) => {
-  const root = mkdtempSync(join(tmpdir(), "shrike-svc-url-"));
+  const root = mkdtempSync(join(tmpdir(), "traceon-svc-url-"));
   const env = { nodeAgentRegister: join(root, "x.mjs"), ingestUrl: "http://127.0.0.1:1", token: "t" };
   const project = { root, name: "t", devCommand: "", routes: [], processes: [], expectedPlaces: [] };
   const r = new Runner({ onStatus: () => {}, onOutput: () => {} });
@@ -416,7 +416,7 @@ test("reliability: a port held by something that isn't a web server counts as ta
 });
 
 test("reliability: the next launch ends process groups a killed TRACEON left running, and nobody else's", { skip: process.platform === "win32" }, async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), "shrike-reap-"));
+  const dir = mkdtempSync(join(tmpdir(), "traceon-reap-"));
   const file = join(dir, "process-groups.json");
   trackGroups(file);
   const r = new Runner({ onStatus: () => {}, onOutput: () => {} });

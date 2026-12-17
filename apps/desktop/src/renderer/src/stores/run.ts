@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AppSide, RunStatus } from "@shrike/schema";
+import type { AppSide, RunStatus } from "@traceon/schema";
 import { call } from "../lib/api.ts";
 import { useStart } from "../start/store.ts";
 
