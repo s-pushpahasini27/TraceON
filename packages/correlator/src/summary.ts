@@ -117,7 +117,7 @@ function subject(view: View): string {
   return /[.!?]$/.test(s) ? s : `${s}.`;
 }
 
-function outcome(view: View): string {
+function outcome(view: View, flags: ActionView["flags"]): string {
   const reqs: TimelineNode[] = [];
   walk(view.tree, (n) => {
     if (n.event.kind === "http_request") reqs.push(n);
@@ -126,14 +126,13 @@ function outcome(view: View): string {
   if (outside && (view.status === "error" || reqs.some((n) => (httpStatus(n) ?? 0) >= 400))) return `${outsideText(outside)}.`;
   const fiveHundred = reqs.map(httpStatus).find((s) => s !== undefined && s >= 500);
   if (fiveHundred !== undefined) return `The server returned an error (${fiveHundred}).`;
-  const blocked = findFlags(view).find((f) => f.kind === "blocked_request");
+  const blocked = flags.find((f) => f.kind === "blocked_request");
   if (blocked) return blocked.message;
   const noResponse = reqs.find((n) => n.event.status === "error" && httpStatus(n) === undefined);
   if (noResponse) return `The call to ${reqName(noResponse.event)} got no response.`;
   const events = allEvents(view.tree);
   const err = events.find((e) => e.kind === "error");
   if (err) return `${err.origin === "browser" ? "The page" : "The server"} hit an error: ${errMsg(err)}.`;
-  const flags = findFlags(view);
   const swallowed = flags.find((f) => f.kind === "swallowed_error");
   if (swallowed) return `It looked like it worked, but ${events.find((e) => e.id === swallowed.eventId)?.name ?? "something"} failed.`;
   const failed = anyFailure(view);
@@ -149,7 +148,7 @@ function outcome(view: View): string {
 
 const anyFailure = (view: View): DebugEvent | undefined => allEvents(view.tree).find(isFailure);
 
-export function summarize(view: View): WhatHappened {
+export function summarize(view: View, flags = findFlags(view)): WhatHappened {
   const steps: WhatHappenedStep[] = [];
   const said = new Set<string>();
   for (const n of view.tree) addSteps(n, undefined, steps, said);
@@ -162,7 +161,7 @@ export function summarize(view: View): WhatHappened {
   }
   const count = (k: DebugEvent["kind"]) => events.filter((e) => e.kind === k).length;
   return {
-    headline: `${subject(view)} ${outcome(view)}`,
+    headline: `${subject(view)} ${outcome(view, flags)}`,
     steps,
     stats: {
       files: files.size,
