@@ -32,24 +32,6 @@ export function trunc(s: string, n = 160): string {
   return t.length > n ? t.slice(0, n - 1) + "…" : t;
 }
 
-export function walk(
-  nodes: TimelineNode[],
-  fn: (node: TimelineNode, parent: TimelineNode | undefined, depth: number) => void,
-  parent?: TimelineNode,
-  depth = 0,
-): void {
-  for (const n of nodes) {
-    fn(n, parent, depth);
-    walk(n.children, fn, n, depth + 1);
-  }
-}
-
-export function allEvents(nodes: TimelineNode[]): DebugEvent[] {
-  const out: DebugEvent[] = [];
-  walk(nodes, (n) => out.push(n.event));
-  return out;
-}
-
 export const reqName = (e: DebugEvent): string => (e.http ? `${e.http.method} ${e.http.url}` : e.name);
 
 export const isFailure = (e: DebugEvent): boolean =>
@@ -114,31 +96,25 @@ export function httpStatus(n: TimelineNode): number | undefined {
   return undefined;
 }
 
-// http_requests not nested under another http_request (browser fetches, or server requests sent from outside); data: also the page's data calls (Supabase).
-export function topRequests(nodes: TimelineNode[], data = false): TimelineNode[] {
-  const out: TimelineNode[] = [];
-  const visit = (ns: TimelineNode[]) => {
-    for (const n of ns) {
-      if (n.event.kind === "http_request" || (data && n.event.http)) out.push(n);
-      else visit(n.children);
-    }
-  };
-  visit(nodes);
-  return out;
-}
-
-// Deepest failure along the first failing chain, so a rethrown error points at where it started.
-export function firstFailure(nodes: TimelineNode[]): TimelineNode | undefined {
-  for (const n of nodes) {
-    const deeper = firstFailure(n.children);
-    if (deeper) return deeper;
-    if (isFailure(n.event)) return n;
+function* traverse(roots: TimelineNode[], stopAt?: (event: DebugEvent) => boolean) {
+  const stack = roots.slice().reverse();
+  while (stack.length) {
+    const node = stack.pop()!;
+    yield node;
+    if (stopAt?.(node.event)) continue;
+    for (let i = node.children.length - 1; i >= 0; i--) stack.push(node.children[i]!);
   }
-  return undefined;
 }
 
-export function hasFailedFnWithMessage(nodes: TimelineNode[], msg: string): boolean {
-  return nodes.some(
-    (n) => (n.event.kind === "function" && n.event.status === "error" && errMsg(n.event) === msg) || hasFailedFnWithMessage(n.children, msg),
-  );
+export function allEvents(roots: TimelineNode[]): DebugEvent[] {
+  return Array.from(traverse(roots), node => node.event);
+}
+
+export function topRequests(roots: TimelineNode[], data = false): TimelineNode[] {
+  const boundary = (event: DebugEvent) => event.kind === "http_request" || (data && !!event.http);
+  const requests: TimelineNode[] = [];
+  for (const node of traverse(roots, boundary)) {
+    if (boundary(node.event)) requests.push(node);
+  }
+  return requests;
 }

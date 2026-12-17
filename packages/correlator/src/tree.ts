@@ -1,6 +1,7 @@
 import type { ActionView, DebugEvent, TimelineNode } from "@traceon/schema";
 import { findFlags } from "./flags.ts";
 import { summarize } from "./summary.ts";
+import { indexTimeline } from "./traversal.ts";
 import { endOf } from "./util.ts";
 
 type SpanIndex = Map<string, DebugEvent>;
@@ -149,9 +150,10 @@ export function buildActionView(rootEvent: DebugEvent, events: DebugEvent[], com
     trigger: root.trigger ?? "click",
     status: failed ? "error" : "ok",
   };
-  const flags = findFlags(action);
+  const spansInOrder = indexTimeline(tree);
+  const flags = findFlags(action, spansInOrder);
   if (!failed && flags.some(flag => flag.kind === "slow" || flag.kind === "slow_outside")) {
     action.status = "slow";
   }
-  return { ...action, flags, summary: summarize(action, flags) };
+  return { ...action, flags, summary: summarize(action, flags, spansInOrder) };
 }

@@ -24,4 +24,18 @@ The main TraceON additions are [trace analysis and selection](../packages/trace-
 
 The new [timeline builder](../packages/correlator/src/tree.ts) implements the existing action-view contract. It indexes the latest update per span within the selected trace. Removing childless spans from a working set identifies cycles without repeatedly walking the same ancestors. The builder then processes parents before their children and redirects descendants of duplicate database spans to the retained operation. A separate pass computes duration and outcome. The summary reuses the flags already calculated for the timeline.
 
-The [regression cases](../packages/correlator/test/timeline.test.ts) check trace isolation, cyclic links, separate database operations and the parent links exported to AI analysis. The recorder implementations, source resolution, flags, formatting, comparison logic and most summary logic still come from the upstream foundation.
+The [regression cases](../packages/correlator/test/timeline.test.ts) check trace isolation, cyclic links, separate database operations and the parent links exported to AI analysis.
+
+## Second replacement
+
+The [timeline index](../packages/correlator/src/traversal.ts) records each event's position, the end of its subtree, and its enclosing request. When the traversal leaves a subtree, it records the first application handler, the failing descendant and whether the same exception propagated through a caller. This preserves the relationship between a failure and the function that first reported it, even for deeply nested calls.
+
+Three TraceON components now use this index.
+
+- [Warning detection](../packages/correlator/src/flags.ts) groups repeated queries by request, database and normalized SQL. It identifies slow descendants, failed work inside successful requests, repeated requests, cache misses, blocked requests and empty results.
+- [Trace summaries](../packages/correlator/src/summary.ts) produce the headline, ordered steps and counts. The summary emits each response after its nested calls finish.
+- [Agent formatting](../packages/correlator/src/format.ts) renders the ordered events, source locations, failure details, event IDs and warnings for tool clients. Gemini receives structured events through the [trace analysis package](../packages/trace-analysis/src/).
+
+The [regression tests](../packages/correlator/test/analysis.test.ts) exercise a 5,000-call chain, independent failures with the same message, database grouping, cache errors, network failures and malformed URLs.
+
+The runtime recorders, redaction, source resolution, comparison logic, portions of the shared utilities and much of the desktop app still include inherited code. The table above describes the original comparison at `afa4abd`.

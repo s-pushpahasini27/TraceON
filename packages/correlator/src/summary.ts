@@ -1,176 +1,185 @@
-import type { ActionView, DebugEvent, TimelineNode, WhatHappened, WhatHappenedStep } from "@traceon/schema";
+import type { ActionView, DebugEvent, Flag, WhatHappened, WhatHappenedStep } from "@traceon/schema";
 import { findFlags } from "./flags.ts";
+import { indexTimeline, type Span } from "./traversal.ts";
 import {
-  allEvents, callPath, calleeOf, errMsg, fmtMs, hasFailedFnWithMessage, httpStatus, isFailure, outsideName, refusalMessage, reqName,
-  serviceName, targetName, topRequests, walk, withWord,
+  callPath, calleeOf, errMsg, fmtMs, httpStatus, isFailure, outsideName, refusalMessage,
+  reqName, serviceName, targetName, withWord,
 } from "./util.ts";
 
-type View = Omit<ActionView, "summary" | "flags">;
+type View = Omit<ActionView, "flags" | "summary">;
 
-const isWrite = (sql: string): boolean => /^\s*(insert|update|delete|replace|upsert|merge|create|alter|drop)\b/i.test(sql);
-
-function replyStep(status: number, e: DebugEvent): WhatHappenedStep {
-  const text = status >= 500 ? `Server returned an error (${status})` : status >= 400 ? `Server said no (${withWord(status)})` : `Server replied ${withWord(status)}`;
-  return { ok: status < 400, text, eventId: e.id, ...(e.source ? { source: e.source } : {}) };
-}
-
-const step = (ok: boolean, text: string, e: DebugEvent, source = e.source): WhatHappenedStep => ({
-  ok,
-  text,
-  eventId: e.id,
-  ...(source ? { source } : {}),
-});
-
-function handlerOf(n: TimelineNode): DebugEvent | undefined {
-  let found: DebugEvent | undefined;
-  walk(n.children, (c) => {
-    if (!found && c.event.kind === "function" && !c.event.framework) found = c.event;
-  });
-  return found;
-}
-
-function addSteps(n: TimelineNode, parent: TimelineNode | undefined, steps: WhatHappenedStep[], said: Set<string>): void {
-  const e = n.event;
-  const recurse = () => {
-    for (const c of n.children) addSteps(c, n, steps, said);
-  };
-  if (e.kind === "http_request" && e.origin === "server") {
-    const joined = parent?.event.kind === "http_request" || parent?.event.kind === "external_call";
-    const who = serviceName(e) ?? "Server";
-    steps.push(step(true, joined ? `${who} received it` : `${who} received ${reqName(e)}`, e, handlerOf(n)?.source ?? e.source));
-    recurse();
-    if (e.http?.status !== undefined) steps.push(replyStep(e.http.status, e));
-    return;
+function dependency(event: DebugEvent): string {
+  const host = outsideName(event);
+  const status = event.http?.status;
+  if (status === undefined) {
+    if (event.status !== "error") return `Called ${host} (${callPath(event)})`;
+    const reason = errMsg(event);
+    return reason ? `${host} did not answer: ${reason}` : `${host} did not answer`;
   }
-  if (e.kind === "http_request") {
-    steps.push(step(true, `Browser sent ${reqName(e)}`, e));
-    recurse();
-    const hasServer = n.children.some((c) => c.event.kind === "http_request" && c.event.origin === "server");
-    if (e.http?.status !== undefined) {
-      if (!hasServer) steps.push(replyStep(e.http.status, e));
-    } else if (e.status === "error" && !hasServer) {
-      steps.push(step(false, `${reqName(e)} got no response`, e));
+  if (status < 400) return `${host} replied ${withWord(status)} (${callPath(event)})`;
+  if (status >= 500) return `${host} had an error (${status})`;
+  const reason = refusalMessage(event);
+  return reason ? `${host} refused: ${reason}` : `${host} refused (${withWord(status)})`;
+}
+
+function reply(event: DebugEvent): string {
+  const status = event.http?.status;
+  if (status === undefined) return `${reqName(event)} got no response`;
+  if (status < 400) return "Server replied " + withWord(status);
+  if (status < 500) return "Server said no (" + withWord(status) + ")";
+  return `Server returned an error (${status})`;
+}
+
+function stepsFor(spans: Span[]): WhatHappenedStep[] {
+  const steps: WhatHappenedStep[] = [];
+  const reported = new Set<string>();
+  const replies: Span[] = [];
+
+  function add(event: DebugEvent, ok: boolean, text: string, source = event.source) {
+    const step: WhatHappenedStep = { eventId: event.id, text, ok };
+    if (source) step.source = source;
+    steps.push(step);
+  }
+
+  for (const span of spans) {
+    const { event, node, parent } = span;
+    const message = errMsg(event);
+    switch (event.kind) {
+      case "http_request": {
+        const server = event.origin === "server";
+        if (server) {
+          const linked = parent?.event.kind === "http_request" || parent?.event.kind === "external_call";
+          const destination = linked ? "it" : reqName(event);
+          add(event, true, `${serviceName(event) ?? "Server"} received ${destination}`, span.handler?.source ?? event.source);
+        } else {
+          add(event, true, "Browser sent " + reqName(event));
+        }
+        const expectsReply = event.http?.status !== undefined || (!server && event.status === "error");
+        if (expectsReply && (server || !calleeOf(node))) replies.push(span);
+        break;
+      }
+      case "external_call":
+        if (calleeOf(node)) {
+          add(event, true, `Called ${targetName(node)} (${callPath(event)})`);
+        } else {
+          add(event, event.status !== "error", dependency(event));
+          if (message) reported.add(message);
+        }
+        break;
+      case "cache_op":
+        if (event.status === "error") add(event, false, "The cache failed: " + (message || event.name));
+        else if (event.cache?.hit === true) add(event, true, "The cache answered (hit): " + event.name);
+        else if (event.cache?.hit === false) add(event, true, "The cache had nothing (miss): " + event.name);
+        break;
+      case "function":
+        if (event.status === "error" && !span.rethrow) {
+          const reason = message ? ": " + message : "";
+          add(event, false, event.name + " failed" + reason, event.callSite ?? event.source);
+          reported.add(message);
+        }
+        break;
+      case "db_query":
+        if (event.status === "error") {
+          const write = /^\s*(?:insert|update|delete|replace|upsert|merge|create|alter|drop)\b/i.test(event.db?.statement ?? event.name);
+          const detail = message && !reported.has(message) ? ": " + message : "";
+          add(event, false, (write ? "Database refused the change" : "Database query failed") + detail);
+          reported.add(message);
+        }
+        break;
+      case "error":
+        if (!reported.has(message)) {
+          const actor = event.origin === "browser" ? "The page" : "The server";
+          add(event, false, actor + " hit an error: " + message);
+          reported.add(message);
+        }
+        break;
     }
-    return;
-  }
-  if (e.kind === "external_call") {
-    const callee = calleeOf(n);
-    if (callee) {
-      steps.push(step(true, `Called ${targetName(n)} (${callPath(e)})`, e));
-      recurse();
-      return;
+
+    // A single leaf can close several requests. Emit their replies inside out.
+    while (replies.at(-1)?.end === span.start + 1) {
+      const response = replies.pop()!.event;
+      add(response, (response.http?.status ?? 500) < 400, reply(response));
     }
-    steps.push(outsideStep(e));
-    said.add(errMsg(e));
-    return;
   }
-  if (e.kind === "cache_op") {
-    if (e.status === "error") steps.push(step(false, `The cache failed: ${errMsg(e) || e.name}`, e));
-    else if (e.cache?.hit === true) steps.push(step(true, `The cache answered (hit): ${e.name}`, e));
-    else if (e.cache?.hit === false) steps.push(step(true, `The cache had nothing (miss): ${e.name}`, e));
-    return;
-  }
-  const msg = errMsg(e);
-  if (e.kind === "function" && e.status === "error" && !hasFailedFnWithMessage(n.children, msg)) {
-    steps.push(step(false, msg ? `${e.name} failed: ${msg}` : `${e.name} failed`, e, e.callSite ?? e.source)); // the line that called it, where the bad value went in
-    said.add(msg);
-  } else if (e.kind === "db_query" && e.status === "error") {
-    const base = isWrite(e.db?.statement ?? e.name) ? "Database refused the change" : "Database query failed";
-    steps.push(step(false, msg && !said.has(msg) ? `${base}: ${msg}` : base, e));
-    said.add(msg);
-  } else if (e.kind === "error" && !said.has(msg)) {
-    steps.push(step(false, `${e.origin === "browser" ? "The page hit an error" : "The server hit an error"}: ${msg}`, e));
-    said.add(msg);
-  }
-  recurse();
-}
-
-// One external_call to a host TRACEON doesn't instrument.
-function outsideText(e: DebugEvent): string {
-  const who = outsideName(e);
-  const status = e.http?.status;
-  if (status === undefined) return e.status === "error" ? `${who} did not answer${errMsg(e) ? `: ${errMsg(e)}` : ""}` : `Called ${who} (${callPath(e)})`;
-  if (status >= 500) return `${who} had an error (${status})`;
-  if (status >= 400) {
-    const why = refusalMessage(e);
-    return `${who} refused${why ? `: ${why}` : ` (${withWord(status)})`}`;
-  }
-  return `${who} replied ${withWord(status)} (${callPath(e)})`;
-}
-
-const outsideStep = (e: DebugEvent): WhatHappenedStep => step(e.status !== "error", outsideText(e), e);
-
-// A failed call to an outside host, when nothing instrumented sat behind it.
-function outsideFailure(view: View): DebugEvent | undefined {
-  let found: DebugEvent | undefined;
-  walk(view.tree, (n) => {
-    if (!found && n.event.kind === "external_call" && n.event.status === "error" && !calleeOf(n)) found = n.event;
-  });
-  return found;
+  return steps;
 }
 
 function subject(view: View): string {
-  const l = view.label.trim();
-  const m = /^(Clicked|Submitted|Sent|Typed|Opened) (.+)$/.exec(l);
-  let s = l;
-  if (m && m[1] !== "Opened") s = `${view.trigger === "agent" ? "The agent" : "You"} ${m[1]!.toLowerCase()} ${m[2]}`;
-  return /[.!?]$/.test(s) ? s : `${s}.`;
+  const actor = view.trigger === "agent" ? "The agent" : "You";
+  const label = view.label.trim().replace(/^(Clicked|Submitted|Sent|Typed) (?=.)/, verb => actor + " " + verb.toLowerCase());
+  return /[.!?]$/.test(label) ? label : label + ".";
 }
 
-function outcome(view: View, flags: ActionView["flags"]): string {
-  const reqs: TimelineNode[] = [];
-  walk(view.tree, (n) => {
-    if (n.event.kind === "http_request") reqs.push(n);
-  });
-  const outside = outsideFailure(view);
-  if (outside && (view.status === "error" || reqs.some((n) => (httpStatus(n) ?? 0) >= 400))) return `${outsideText(outside)}.`;
-  const fiveHundred = reqs.map(httpStatus).find((s) => s !== undefined && s >= 500);
-  if (fiveHundred !== undefined) return `The server returned an error (${fiveHundred}).`;
-  const blocked = flags.find((f) => f.kind === "blocked_request");
-  if (blocked) return blocked.message;
-  const noResponse = reqs.find((n) => n.event.status === "error" && httpStatus(n) === undefined);
-  if (noResponse) return `The call to ${reqName(noResponse.event)} got no response.`;
-  const events = allEvents(view.tree);
-  const err = events.find((e) => e.kind === "error");
-  if (err) return `${err.origin === "browser" ? "The page" : "The server"} hit an error: ${errMsg(err)}.`;
-  const swallowed = flags.find((f) => f.kind === "swallowed_error");
-  if (swallowed) return `It looked like it worked, but ${events.find((e) => e.id === swallowed.eventId)?.name ?? "something"} failed.`;
-  const failed = anyFailure(view);
-  if (failed) return `${failed.name} failed.`;
-  const fourHundred = reqs.map(httpStatus).find((s) => s !== undefined && s >= 400);
-  if (fourHundred !== undefined) return `The server said no (${withWord(fourHundred)}).`;
-  if (!view.complete) return `Still running (${fmtMs(view.durationMs)} so far).`;
-  const empty = flags.find((f) => f.kind === "empty_result" && f.message.includes(" 0 rows"));
-  if (empty) return `It looked like it worked, but ${empty.message.split(". ")[0]}.`;
-  if (view.status === "slow" || flags.some((f) => f.kind === "slow")) return `It worked, but it was slow (${fmtMs(view.durationMs)}).`;
-  return `Everything worked (${fmtMs(view.durationMs)}).`;
-}
-
-const anyFailure = (view: View): DebugEvent | undefined => allEvents(view.tree).find(isFailure);
-
-export function summarize(view: View, flags = findFlags(view)): WhatHappened {
-  const steps: WhatHappenedStep[] = [];
-  const said = new Set<string>();
-  for (const n of view.tree) addSteps(n, undefined, steps, said);
-  const events = allEvents(view.tree);
-  const files = new Set<string>();
-  for (const e of [view.root, ...events]) {
-    if (e.framework) continue;
-    if (e.source?.file) files.add(e.source.file);
-    if (e.callSite?.file && !e.callSite.file.includes("node_modules")) files.add(e.callSite.file);
+function headline(view: View, spans: Span[], flags: Flag[]): string {
+  let outside: DebugEvent | undefined;
+  let unavailable: DebugEvent | undefined;
+  let rejection: number | undefined;
+  let serverError: number | undefined;
+  let exception: DebugEvent | undefined;
+  let failed: DebugEvent | undefined;
+  for (const { event, node } of spans) {
+    if (event.kind === "http_request") {
+      const status = httpStatus(node);
+      if (status === undefined && event.status === "error") unavailable ??= event;
+      if (status !== undefined && status >= 400) rejection ??= status;
+      if (status !== undefined && status >= 500) serverError ??= status;
+    }
+    if (event.kind === "external_call" && event.status === "error" && !calleeOf(node)) outside ??= event;
+    if (event.kind === "error") exception ??= event;
+    if (isFailure(event)) failed ??= event;
   }
-  const count = (k: DebugEvent["kind"]) => events.filter((e) => e.kind === k).length;
+
+  if (outside && (view.status === "error" || rejection)) return dependency(outside) + ".";
+  if (serverError) return `The server returned an error (${serverError}).`;
+  const blocked = flags.find(flag => flag.kind === "blocked_request");
+  if (blocked) return blocked.message;
+  if (unavailable) return `The call to ${reqName(unavailable)} got no response.`;
+  if (exception) {
+    const actor = exception.origin === "browser" ? "The page" : "The server";
+    return `${actor} hit an error: ${errMsg(exception)}.`;
+  }
+  const hidden = flags.find(flag => flag.kind === "swallowed_error");
+  if (hidden) {
+    const cause = spans.find(span => span.event.id === hidden.eventId);
+    return `It looked like it worked, but ${cause?.event.name ?? "something"} failed.`;
+  }
+  if (failed) return failed.name + " failed.";
+  if (rejection) return `The server said no (${withWord(rejection)}).`;
+  const elapsed = fmtMs(view.durationMs);
+  if (!view.complete) return `Still running (${elapsed} so far).`;
+  const empty = flags.find(flag => flag.kind === "empty_result" && flag.message.includes(" 0 rows"));
+  if (empty) return `It looked like it worked, but ${empty.message.split(". ")[0]}.`;
+  if (view.status === "slow" || flags.some(flag => flag.kind === "slow")) return `It worked, but it was slow (${elapsed}).`;
+  return `Everything worked (${elapsed}).`;
+}
+
+function statistics(root: DebugEvent, spans: Span[], duration: number): WhatHappened["stats"] {
+  const files = new Set<string>();
+  const counts = { files: 0, functions: 0, requests: 0, queries: 0, logs: 0, errors: 0, totalMs: Math.round(duration) };
+  function recordFiles(event: DebugEvent) {
+    if (event.framework) return;
+    if (event.source?.file) files.add(event.source.file);
+    const caller = event.callSite?.file;
+    if (caller && !caller.includes("node_modules")) files.add(caller);
+  }
+  recordFiles(root);
+  for (const { event, request } of spans) {
+    recordFiles(event);
+    if (event.kind === "function" && !event.framework) counts.functions++;
+    if (event.kind === "http_request" && !request) counts.requests++;
+    if (event.kind === "db_query") counts.queries++;
+    if (event.kind === "log") counts.logs++;
+    if (event.kind === "error" || event.status === "error") counts.errors++;
+  }
+  counts.files = files.size;
+  return counts;
+}
+
+export function summarize(view: View, flags?: Flag[], spans = indexTimeline(view.tree)): WhatHappened {
+  const outcome = headline(view, spans, flags ?? findFlags(view, spans));
   return {
-    headline: `${subject(view)} ${outcome(view, flags)}`,
-    steps,
-    stats: {
-      files: files.size,
-      functions: events.filter((e) => e.kind === "function" && !e.framework).length,
-      requests: topRequests(view.tree).length,
-      queries: count("db_query"),
-      logs: count("log"),
-      errors: events.filter((e) => e.status === "error" || e.kind === "error").length,
-      totalMs: Math.round(view.durationMs),
-    },
+    headline: subject(view) + " " + outcome,
+    stats: statistics(view.root, spans, view.durationMs),
+    steps: stepsFor(spans),
   };
 }
